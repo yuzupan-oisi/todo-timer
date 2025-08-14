@@ -18,3 +18,6 @@
 
 # 環境変数ファイル
 .env
+
+# プルリクエスト自動生成物
+/docs/pull_requests
