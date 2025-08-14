@@ -1,0 +1,23 @@
+# Node / Next.js
+/frontend/node_modules
+/frontend/.next
+/frontend/out
+
+# Python
+/backend/__pycache__
+/backend/.venv
+/backend/venv
+
+# Docker
+/db-data
+
+# IDE / OS
+.vscode
+.idea
+.DS_Store
+
+# 環境変数ファイル
+.env
+
+# プルリクエスト自動生成物
+/docs/pull_requests
