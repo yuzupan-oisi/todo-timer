@@ -5,3 +5,4 @@ SQLAlchemy
 pytest
 cryptography
 pytest-cov
+ruff
