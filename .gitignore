@@ -1,12 +1,11 @@
+# Python
+__pycache__/
+.pytest_cache/
+
 # Node / Next.js
 /frontend/node_modules
 /frontend/.next
 /frontend/out
-
-# Python
-/backend/__pycache__
-/backend/.venv
-/backend/venv
 
 # Docker
 /db-data
@@ -21,3 +20,7 @@
 
 # プルリクエスト自動生成物
 /docs/pull_requests
+
+# Python Coverage
+.coverage
+htmlcov/

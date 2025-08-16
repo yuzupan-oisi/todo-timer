@@ -11,7 +11,7 @@ TODOリストと各TODOの時間管理を同時に行うソフトウェアです
 本プロジェクトで採用している主要な技術は以下の通りです。
 
 - **フロントエンド:** [React (Next.js)](https://nextjs.org/)
-- **バックエンド:** [Python (FastAPI)](https://fastapi.tiangolo.com/)
+- **バックエンド:** [Python (FastAPI)](https://fastapi.tiangolo.com/) で構築するREST API
 - **データベース:** [MySQL](https://www.mysql.com/)
 - **開発・実行環境:** [Docker](https://www.docker.com/) / [Docker Compose](https://docs.docker.com/compose/)
 - **テスト:**

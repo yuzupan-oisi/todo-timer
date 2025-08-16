@@ -10,9 +10,6 @@ COPY package*.json ./
 # 依存パッケージをインストール
 RUN npm install
 
-# アプリケーションコードをコピー
-COPY . .
-
 # Next.jsが使用するポートを公開
 EXPOSE 3000
 
