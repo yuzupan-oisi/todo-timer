@@ -4,3 +4,4 @@ PyMySQL
 SQLAlchemy
 pytest
 cryptography
+pytest-cov
