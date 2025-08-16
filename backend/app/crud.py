@@ -2,6 +2,8 @@ from sqlalchemy.orm import Session
 from . import models, schemas
 
 def create_task(db: Session, task: schemas.TaskCreate):
-    # This is a placeholder. The actual implementation will be done in the "Green" phase.
-    # For now, it returns a hardcoded dictionary, which will cause tests to fail on DB checks.
-    return models.Task(id=999, title="dummy", description="dummy")
+    db_task = models.Task(title=task.title, description=task.description)
+    db.add(db_task)
+    db.commit()
+    db.refresh(db_task)
+    return db_task

@@ -18,8 +18,7 @@ engine = create_engine(
 )
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-# Create tables before tests run
-Base.metadata.create_all(bind=engine)
+
 
 # Override the get_db dependency to use the test database
 def override_get_db():
@@ -31,24 +30,29 @@ def override_get_db():
 
 app.dependency_overrides[get_db] = override_get_db
 
+@pytest.fixture(scope="module")
+def setup_database():
+    """
+    Fixture to create and drop tables once per test module.
+    """
+    Base.metadata.create_all(bind=engine)
+    yield
+    Base.metadata.drop_all(bind=engine)
+
 @pytest.fixture(scope="function")
-def db_session():
+def db_session(setup_database): # Make db_session depend on setup_database
     """
     Fixture to create and teardown the database for each test function.
     """
-    # Create all tables
-    Base.metadata.create_all(bind=engine)
     db = TestingSessionLocal()
     try:
         yield db
     finally:
         db.close()
-        # Drop all tables after the test
-        Base.metadata.drop_all(bind=engine)
 
 
 @pytest.fixture(scope="module")
-def client():
+def client(setup_database): # Make client depend on setup_database
     """
     Fixture to provide a TestClient instance for the application.
     """
