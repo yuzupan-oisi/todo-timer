@@ -6,12 +6,17 @@ from ..dependencies import get_db
 
 router = APIRouter()
 
-@router.post("/api/tasks", response_model=schemas.Task, status_code=201)
-def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db)):
-    """
-    新しいタスクを作成します。
+@router.post("/api/tasks", response_model=schemas.Task, status_code=201,
+             summary="新しいタスクを作成",
+             description="タスク管理システムに新しいタスクを登録します。タイトルは必須で、説明は任意です。")
+def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db)) -> schemas.Task:
+    """新しいタスクを作成するAPIエンドポイント。
 
-    - **title**: タスクのタイトル (必須)
-    - **description**: タスクの説明 (任意)
+    Args:
+        task: リクエストボディから受け取るタスクデータ。
+        db: データベースセッション。
+
+    Returns:
+        作成されたタスクの情報。
     """
     return crud.create_task(db=db, task=task)
