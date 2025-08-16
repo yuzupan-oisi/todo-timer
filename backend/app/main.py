@@ -1,17 +1,14 @@
-from fastapi import FastAPI, Depends
-from sqlalchemy.orm import Session
+from fastapi import FastAPI
 
-from . import crud, models, schemas
+from . import models
 from .database import engine
-from .dependencies import get_db
+from .routers import tasks
 
 models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
 
-@app.post("/api/tasks", response_model=schemas.Task, status_code=201)
-def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db)):
-    return crud.create_task(db=db, task=task)
+app.include_router(tasks.router)
 
 @app.get("/")
 def read_root():

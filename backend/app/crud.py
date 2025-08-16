@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from . import models, schemas
 
-def create_task(db: Session, task: schemas.TaskCreate):
+def create_task(db: Session, task: schemas.TaskCreate) -> models.Task:
     db_task = models.Task(title=task.title, description=task.description)
     db.add(db_task)
     db.commit()

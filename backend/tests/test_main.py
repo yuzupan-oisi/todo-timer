@@ -25,6 +25,7 @@ def test_create_task_success_full(client: TestClient, db_session: Session):
     db_task = db_session.query(models.Task).filter_by(id=data["id"]).first()
     assert db_task is not None
     assert db_task.title == task_data["title"]
+    assert db_task.description == task_data["description"]
 
 
 def test_create_task_success_title_only(client: TestClient, db_session: Session):
