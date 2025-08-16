@@ -1,4 +1,6 @@
-fastapi
+fastapi[all]
 uvicorn[standard]
 PyMySQL
 SQLAlchemy
+pytest
+cryptography
