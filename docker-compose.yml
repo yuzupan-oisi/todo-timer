@@ -28,6 +28,7 @@ services:
       - db
     environment:
       - DATABASE_URL=mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db/${MYSQL_DATABASE}
+      - PYTHONPATH=/app
     restart: always
 
   # 3. Frontend Service (Next.js)

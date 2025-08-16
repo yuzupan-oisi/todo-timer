@@ -7,6 +7,3 @@ WORKDIR /app
 # 依存パッケージをインストール
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-
-# アプリケーションコードをコピー
-COPY ./app /app
