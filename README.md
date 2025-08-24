@@ -49,6 +49,51 @@ graph TD
     style DB fill:#ffe6cc,stroke:#333,stroke-width:2px
 ```
 
+## アプリケーションの起動とアクセス
+
+このアプリケーションはDocker Composeを使用して起動します。
+
+### 初回セットアップ
+
+1.  `.env`ファイルの準備:
+    プロジェクトルートに`.env`ファイルを作成し、以下の環境変数を設定してください。
+    ```
+    MYSQL_ROOT_PASSWORD=your_root_password
+    MYSQL_DATABASE=your_database_name
+    MYSQL_USER=your_user_name
+    MYSQL_PASSWORD=your_password
+    ```
+    これらの値は、開発環境に合わせて適宜変更してください。
+
+### アプリケーションの起動
+
+1.  Docker Composeの実行:
+    プロジェクトルートディレクトリで以下のコマンドを実行します。
+
+    初回起動時やイメージの再ビルドが必要な場合:
+    ```bash
+    docker-compose up --build
+    ```
+    2回目以降の起動時（イメージの再ビルドが不要な場合）:
+    ```bash
+    docker-compose up
+    ```
+    これにより、フロントエンド、バックエンド、データベースの各サービスが起動します。
+    初回起動時には、Dockerイメージのビルドとデータベースの初期化が行われるため、時間がかかる場合があります。
+
+### アクセス先
+
+サービスが正常に起動した後、以下のURLで各サービスにアクセスできます。
+
+-   **フロントエンド (Next.js):** `http://localhost:3000`
+-   **バックエンド (FastAPI):** `http://localhost:8000` (APIドキュメントは `http://localhost:8000/docs` で確認できます)
+-   **データベース (SQLite):** MySQL Workbench, DBeaverなどのGUIツールを使用する場合、以下の接続情報で接続できます。
+    *   **ホスト名**: `127.0.0.1` または `localhost`
+    *   **ポート番号**: `3306`
+    *   **ユーザー名**: `.env`ファイルで設定した`MYSQL_USER`
+    *   **パスワード**: `.env`ファイルで設定した`MYSQL_PASSWORD`
+    *   **データベース名**: `.env`ファイルで設定した`MYSQL_DATABASE`
+
 ## 開発方法
 GEMINI CLI を用いる。
 AIコーディングエージェントの特徴から、以下のような開発を行う。
