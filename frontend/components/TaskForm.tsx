@@ -1,8 +1,9 @@
-'use client';
-import { useTaskForm } from '@/hooks/useTaskForm';
+"use client";
+import { useTaskForm } from "@/hooks/useTaskForm";
 
 export default function TaskForm() {
-  const { title, setTitle, message, isSubmitting, handleSubmit } = useTaskForm();
+  const { title, setTitle, message, isSubmitting, handleSubmit } =
+    useTaskForm();
 
   return (
     <form onSubmit={handleSubmit}>

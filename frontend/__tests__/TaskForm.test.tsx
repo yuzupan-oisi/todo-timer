@@ -82,7 +82,9 @@ describe("TaskForm", () => {
 
   test("ネットワークエラーが発生した場合、エラーメッセージが表示されるべき", async () => {
     // Arrange
-    global.fetch.mockImplementationOnce(() => Promise.reject(new Error("Network error")));
+    global.fetch.mockImplementationOnce(() =>
+      Promise.reject(new Error("Network error")),
+    );
     const user = userEvent.setup();
     render(<TaskForm />);
     const input = screen.getByLabelText(/タスク名/i);
