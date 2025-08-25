@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 from . import models, schemas
 
+
 def create_task(db: Session, task: schemas.TaskCreate) -> models.Task:
     """新しいタスクをデータベースに保存します。
 
