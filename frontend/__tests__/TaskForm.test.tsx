@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import TaskForm from "../components/TaskForm";
+import { API_ROUTES } from "../lib/constants";
 
 // Mock the global fetch function
 global.fetch = jest.fn(() =>
@@ -41,7 +42,7 @@ describe("TaskForm", () => {
     await user.click(submitButton);
 
     // Assert: API call
-    expect(fetch).toHaveBeenCalledWith("/api/tasks/", {
+    expect(fetch).toHaveBeenCalledWith(API_ROUTES.TASKS, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

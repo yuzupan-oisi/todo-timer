@@ -1,7 +1,15 @@
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
-  const backendUrl = process.env.BACKEND_URL || "http://backend:8000";
+  const backendUrl = process.env.BACKEND_URL;
+  if (!backendUrl) {
+    console.error("BACKEND_URL is not defined");
+    return NextResponse.json(
+      { message: "Internal Server Error" },
+      { status: 500 },
+    );
+  }
+
   const body = await request.json();
 
   try {

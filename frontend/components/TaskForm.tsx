@@ -1,38 +1,8 @@
-"use client";
-
-import { useState, FormEvent } from "react";
+'use client';
+import { useTaskForm } from '@/hooks/useTaskForm';
 
 export default function TaskForm() {
-  const [title, setTitle] = useState("");
-  const [message, setMessage] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setMessage("");
-
-    try {
-      const res = await fetch("/api/tasks", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ title }),
-      });
-
-      if (res.ok) {
-        setTitle("");
-        setMessage("タスクを登録しました");
-      } else {
-        setMessage("エラーが発生しました");
-      }
-    } catch {
-      setMessage("エラーが発生しました");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  const { title, setTitle, message, isSubmitting, handleSubmit } = useTaskForm();
 
   return (
     <form onSubmit={handleSubmit}>
