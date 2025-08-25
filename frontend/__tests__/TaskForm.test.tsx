@@ -4,13 +4,7 @@ import TaskForm from "../components/TaskForm";
 import { API_ROUTES } from "../lib/constants";
 
 // Mock the global fetch function
-global.fetch = jest.fn(() =>
-  Promise.resolve({
-    ok: true,
-    json: () =>
-      Promise.resolve({ id: 1, title: "New Task", description: null }),
-  }),
-) as jest.Mock;
+global.fetch = jest.fn();
 
 describe("TaskForm", () => {
   beforeEach(() => {
@@ -30,6 +24,13 @@ describe("TaskForm", () => {
 
   test("有効なタスク名を入力してフォームを送信すると、APIが呼ばれ、入力欄がクリアされ、成功メッセージが表示されるべき", async () => {
     // Arrange
+    global.fetch.mockImplementationOnce(() =>
+      Promise.resolve({
+        ok: true,
+        json: () =>
+          Promise.resolve({ id: 1, title: "New Task", description: null }),
+      }),
+    );
     const user = userEvent.setup();
     render(<TaskForm />);
     const input = screen.getByLabelText(/タスク名/i);
@@ -55,5 +56,44 @@ describe("TaskForm", () => {
 
     // Assert: Success message is shown
     expect(await screen.findByText("タスクを登録しました")).toBeInTheDocument();
+  });
+
+  test("APIリクエストが失敗した場合、エラーメッセージが表示されるべき", async () => {
+    // Arrange
+    global.fetch.mockImplementationOnce(() =>
+      Promise.resolve({
+        ok: false,
+        json: () => Promise.resolve({ message: "Internal Server Error" }),
+      }),
+    );
+    const user = userEvent.setup();
+    render(<TaskForm />);
+    const input = screen.getByLabelText(/タスク名/i);
+    const submitButton = screen.getByRole("button", { name: /登録/i });
+
+    // Act
+    await user.type(input, "新しいタスク");
+    await user.click(submitButton);
+
+    // Assert
+    expect(await screen.findByText("エラーが発生しました")).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith(API_ROUTES.TASKS, expect.anything());
+  });
+
+  test("ネットワークエラーが発生した場合、エラーメッセージが表示されるべき", async () => {
+    // Arrange
+    global.fetch.mockImplementationOnce(() => Promise.reject(new Error("Network error")));
+    const user = userEvent.setup();
+    render(<TaskForm />);
+    const input = screen.getByLabelText(/タスク名/i);
+    const submitButton = screen.getByRole("button", { name: /登録/i });
+
+    // Act
+    await user.type(input, "新しいタスク");
+    await user.click(submitButton);
+
+    // Assert
+    expect(await screen.findByText("エラーが発生しました")).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith(API_ROUTES.TASKS, expect.anything());
   });
 });
