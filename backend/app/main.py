@@ -10,9 +10,11 @@ app = FastAPI()
 
 app.include_router(tasks.router)
 
+
 @app.get("/")
 def read_root():
     return {"message": "Backend is running!"}
+
 
 @app.get("/api/hello")
 def hello_world():

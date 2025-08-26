@@ -8,7 +8,7 @@ __pycache__/
 /frontend/out
 
 # Docker
-/db-data
+/db/data/
 
 # IDE / OS
 .vscode
