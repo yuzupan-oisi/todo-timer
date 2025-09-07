@@ -49,6 +49,7 @@ services:
     depends_on:
       - backend
     environment:
+      - WATCHPACK_POLLING=true
       - BACKEND_URL=http://backend:8000
     restart: always
 
