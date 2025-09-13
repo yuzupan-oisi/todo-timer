@@ -1,77 +1,103 @@
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
-from app import models
+from app import crud, schemas
 
-def test_get_categories_with_data(client: TestClient, db_session: Session):
-    """
-    Scenario: カテゴリー一覧取得 (データあり)
-    """
-    # Arrange
-    category1 = models.Category(name="仕事")
-    category2 = models.Category(name="プライベート")
-    db_session.add(category1)
-    db_session.add(category2)
-    db_session.commit()
-    db_session.refresh(category1)
-    db_session.refresh(category2)
 
-    # Act
+def test_read_categories(client: TestClient, db_session: Session):
+    """
+    GIVEN: 1つのカテゴリーと、そのカテゴリーに属する2つのタスクがDBに存在する
+    WHEN: GET /api/categories を呼び出す
+    THEN: ステータスコード200と、タスクを含むカテゴリーのリストが返される
+    """
+    # GIVEN
+    category1 = crud.create_category(
+        db_session, schemas.CategoryCreate(name="Category 1", position=1.0)
+    )
+    crud.create_task(
+        db_session,
+        schemas.TaskCreate(
+            title="Task 1", position=1.0, category_id=category1.id, status="todo"
+        ),
+    )
+    crud.create_task(
+        db_session,
+        schemas.TaskCreate(
+            title="Task 2", position=2.0, category_id=category1.id, status="todo"
+        ),
+    )
+    crud.create_category(
+        db_session, schemas.CategoryCreate(name="Category 2", position=2.0)
+    )
+
+    # WHEN
     response = client.get("/api/categories")
 
-    # Assert
+    # THEN
     assert response.status_code == 200
     data = response.json()
     assert len(data) == 2
-    assert data[0]["name"] == "仕事"
-    assert data[1]["name"] == "プライベート"
+    assert data[0]["name"] == "Category 1"
+    assert data[0]["position"] == 1.0
+    assert len(data[0]["tasks"]) == 2
+    assert data[0]["tasks"][0]["title"] == "Task 1"
+    assert data[1]["name"] == "Category 2"
+    assert len(data[1]["tasks"]) == 0
 
-def test_get_categories_no_data(client: TestClient, db_session: Session):
+
+def test_read_tasks(client: TestClient, db_session: Session):
     """
-    Scenario: カテゴリーが存在しない場合
+    GIVEN: 2つのタスクがDBに存在する
+    WHEN: GET /api/tasks を呼び出す
+    THEN: ステータスコード200と、2つのタスクのリストが返される
     """
-    # Arrange: データベースにカテゴリーがないことを確認 (fixtureでクリーンアップされるため不要)
+    # GIVEN
+    category = crud.create_category(
+        db_session, schemas.CategoryCreate(name="Test Category", position=1.0)
+    )
+    crud.create_task(
+        db_session,
+        schemas.TaskCreate(title="Task A", position=1.0, category_id=category.id, status="todo"),
+    )
+    crud.create_task(
+        db_session,
+        schemas.TaskCreate(title="Task B", position=2.0, category_id=category.id, status="todo"),
+    )
 
-    # Act
-    response = client.get("/api/categories")
-
-    # Assert
-    assert response.status_code == 200
-    data = response.json()
-    assert data == []
-
-def test_get_tasks_with_data(client: TestClient, db_session: Session):
-    """
-    Scenario: タスク一覧取得 (データあり)
-    """
-    # Arrange
-    task1 = models.Task(title="API設計", description="タスク一覧取得APIの設計を行う")
-    task2 = models.Task(title="テストコード実装", description="テストコードを実装する")
-    db_session.add(task1)
-    db_session.add(task2)
-    db_session.commit()
-    db_session.refresh(task1)
-    db_session.refresh(task2)
-
-    # Act
+    # WHEN
     response = client.get("/api/tasks")
 
-    # Assert
+    # THEN
     assert response.status_code == 200
     data = response.json()
     assert len(data) == 2
-    assert data[0]["title"] == "API設計"
-    assert data[1]["title"] == "テストコード実装"
+    assert data[0]["title"] == "Task A"
+    assert data[0]["position"] == 1.0
+    assert data[1]["title"] == "Task B"
 
-def test_get_tasks_no_data(client: TestClient, db_session: Session):
+
+def test_create_task(client: TestClient, db_session: Session):
     """
-    Scenario: タスクが存在しない場合
+    GIVEN: タスク作成用のJSONデータ
+    WHEN: POST /api/tasks を呼び出す
+    THEN: ステータスコード201と、作成されたタスクの情報が返される
     """
-    # Arrange: データベースにタスクがないことを確認 (fixtureでクリーンアップされるため不要)
+    # GIVEN
+    category = crud.create_category(
+        db_session, schemas.CategoryCreate(name="Test Category", position=1.0)
+    )
+    task_data = {
+        "title": "New Task",
+        "position": 1.0,
+        "category_id": category.id,
+        "status": "todo",
+    }
 
-    # Act
-    response = client.get("/api/tasks")
+    # WHEN
+    response = client.post("/api/tasks", json=task_data)
 
-    # Assert
-    assert response.status_code == 200
+    # THEN
+    assert response.status_code == 201
     data = response.json()
-    assert data == []
+    assert data["title"] == "New Task"
+    assert "id" in data
+    assert data["category_id"] == category.id

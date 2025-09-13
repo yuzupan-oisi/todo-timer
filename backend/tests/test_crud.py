@@ -1,65 +1,78 @@
-from sqlalchemy.orm import Session
-from app import crud, models, schemas
-from app.database import Base, engine
 import pytest
+from sqlalchemy.orm import Session
+from app import crud, schemas, models
 
-# テスト用のデータベースをセットアップ
-@pytest.fixture(name="db_session")
-def db_session_fixture():
-    Base.metadata.create_all(bind=engine)
-    db = Session(bind=engine)
-    try:
-        yield db
-    finally:
-        db.close()
-        Base.metadata.drop_all(bind=engine)
 
-def test_get_categories_no_data(db_session: Session):
+def test_create_category(db_session: Session):
     """
-    カテゴリーが一つも存在しない場合に空のリストが返されることをテスト
+    GIVEN: カテゴリー作成用のデータ
+    WHEN: crud.create_category を呼び出す
+    THEN: 新しいカテゴリーが作成され、DBに保存される
     """
-    categories = crud.get_categories(db_session)
-    assert categories == []
+    category_in = schemas.CategoryCreate(name="Test Category", position=1.0)
+    db_category = crud.create_category(db_session, category=category_in)
+    assert db_category.name == "Test Category"
+    assert db_category.position == 1.0
+    assert db_category.id is not None
 
-def test_get_categories_with_data(db_session: Session):
+
+def test_get_categories(db_session: Session):
     """
-    複数のカテゴリーが存在する場合に正しく取得できることをテスト
+    GIVEN: 2つのカテゴリーがDBに存在する
+    WHEN: crud.get_categories を呼び出す
+    THEN: 2つのカテゴリーがリストで返される
     """
-    category1 = models.Category(name="仕事")
-    category2 = models.Category(name="プライベート")
-    db_session.add(category1)
-    db_session.add(category2)
-    db_session.commit()
-    db_session.refresh(category1)
-    db_session.refresh(category2)
+    crud.create_category(
+        db_session, schemas.CategoryCreate(name="Category 1", position=1.0)
+    )
+    crud.create_category(
+        db_session, schemas.CategoryCreate(name="Category 2", position=2.0)
+    )
 
     categories = crud.get_categories(db_session)
     assert len(categories) == 2
-    assert categories[0].name == "仕事"
-    assert categories[1].name == "プライベート"
+    assert categories[0].name == "Category 1"
+    assert categories[1].name == "Category 2"
 
-def test_get_tasks_no_data(db_session: Session):
-    """
-    タスクが一つも存在しない場合に空のリストが返されることをテスト
-    """
-    tasks = crud.get_tasks(db_session)
-    assert tasks == []
 
-def test_get_tasks_with_data(db_session: Session):
+def test_create_task(db_session: Session):
     """
-    複数のタスクが存在する場合に正しく取得できることをテスト
+    GIVEN: タスク作成用のデータ
+    WHEN: crud.create_task を呼び出す
+    THEN: 新しいタスクが作成され、DBに保存される
     """
-    # タスクモデルの定義が必要だが、ここでは仮に既存のTaskモデルを使用
-    # 実際には、テストデータとして適切なTaskモデルのインスタンスを作成する
-    task1 = models.Task(title="API設計", description="タスク一覧取得APIの設計を行う")
-    task2 = models.Task(title="テストコード実装", description="テストコードを実装する")
-    db_session.add(task1)
-    db_session.add(task2)
-    db_session.commit()
-    db_session.refresh(task1)
-    db_session.refresh(task2)
+    category = crud.create_category(
+        db_session, schemas.CategoryCreate(name="Test Category", position=1.0)
+    )
+    task_in = schemas.TaskCreate(
+        title="Test Task", position=1.0, category_id=category.id
+    )
+    db_task = crud.create_task(db_session, task=task_in)
+    assert db_task.title == "Test Task"
+    assert db_task.position == 1.0
+    assert db_task.category_id == category.id
+    assert db_task.id is not None
+
+
+def test_get_tasks(db_session: Session):
+    """
+    GIVEN: 2つのタスクがDBに存在する
+    WHEN: crud.get_tasks を呼び出す
+    THEN: 2つのタスクがリストで返される
+    """
+    category = crud.create_category(
+        db_session, schemas.CategoryCreate(name="Test Category", position=1.0)
+    )
+    crud.create_task(
+        db_session,
+        schemas.TaskCreate(title="Task 1", position=1.0, category_id=category.id),
+    )
+    crud.create_task(
+        db_session,
+        schemas.TaskCreate(title="Task 2", position=2.0, category_id=category.id),
+    )
 
     tasks = crud.get_tasks(db_session)
     assert len(tasks) == 2
-    assert tasks[0].title == "API設計"
-    assert tasks[1].title == "テストコード実装"
+    assert tasks[0].title == "Task 1"
+    assert tasks[1].title == "Task 2"

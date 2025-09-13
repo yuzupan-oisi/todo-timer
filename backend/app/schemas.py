@@ -1,23 +1,56 @@
-from pydantic import BaseModel, ConfigDict, Field  # Import Field
+from pydantic import BaseModel, ConfigDict, Field
+from datetime import datetime
+from typing import List, Optional
 
-import datetime
+from .models import TaskStatus
 
 
-# Shared properties
+# TimeLog Schemas (今回はAPIで直接返さないが、Taskスキーマの関連として定義)
+class TimeLog(BaseModel):
+    id: int
+    task_id: int
+    start_time: datetime
+    end_time: Optional[datetime] = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+# Task Schemas
 class TaskBase(BaseModel):
-    title: str = Field(min_length=1)  # Add min_length validation
-    description: str | None = None
+    title: str = Field(max_length=255)
+    status: TaskStatus
+    position: float
 
 
-# Properties to receive on item creation
 class TaskCreate(TaskBase):
+    category_id: int
+
+
+class Task(TaskBase):
+    id: int
+    category_id: int
+    completed_at: Optional[datetime] = None
+    created_at: datetime
+    updated_at: datetime
+    time_logs: List[TimeLog] = []
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+# Category Schemas
+class CategoryBase(BaseModel):
+    name: str = Field(max_length=255)
+    position: float
+
+
+class CategoryCreate(CategoryBase):
     pass
 
 
-# Properties to return to client
-class Task(TaskBase):
+class Category(CategoryBase):
     id: int
-    created_at: datetime.datetime
-    updated_at: datetime.datetime
+    created_at: datetime
+    updated_at: datetime
+    tasks: List[Task] = []
 
     model_config = ConfigDict(from_attributes=True)
