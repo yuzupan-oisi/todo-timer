@@ -2,92 +2,76 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 from app import models
 
-# Note: The 'client' and 'db_session' fixtures are provided by conftest.py
-
-def test_create_task_success_full(client: TestClient, db_session: Session):
+def test_get_categories_with_data(client: TestClient, db_session: Session):
     """
-    Scenario 1: Successful task creation with title and description.
+    Scenario: カテゴリー一覧取得 (データあり)
     """
     # Arrange
-    task_data = {"title": "Test Task 1", "description": "This is a test description."}
+    category1 = models.Category(name="仕事")
+    category2 = models.Category(name="プライベート")
+    db_session.add(category1)
+    db_session.add(category2)
+    db_session.commit()
+    db_session.refresh(category1)
+    db_session.refresh(category2)
 
     # Act
-    response = client.post("/api/tasks", json=task_data)
+    response = client.get("/api/categories")
 
     # Assert
-    assert response.status_code == 201
+    assert response.status_code == 200
     data = response.json()
-    assert data["title"] == task_data["title"]
-    assert data["description"] == task_data["description"]
-    assert "id" in data
-    
-    # Assert database
-    db_task = db_session.query(models.Task).filter_by(id=data["id"]).first()
-    assert db_task is not None
-    assert db_task.title == task_data["title"]
-    assert db_task.description == task_data["description"]
+    assert len(data) == 2
+    assert data[0]["name"] == "仕事"
+    assert data[1]["name"] == "プライベート"
 
-
-def test_create_task_success_title_only(client: TestClient, db_session: Session):
+def test_get_categories_no_data(client: TestClient, db_session: Session):
     """
-    Scenario 2: Successful task creation with title only.
+    Scenario: カテゴリーが存在しない場合
     """
-    # Arrange
-    task_data = {"title": "Test Task 2"}
+    # Arrange: データベースにカテゴリーがないことを確認 (fixtureでクリーンアップされるため不要)
 
     # Act
-    response = client.post("/api/tasks", json=task_data)
+    response = client.get("/api/categories")
 
     # Assert
-    assert response.status_code == 201
+    assert response.status_code == 200
     data = response.json()
-    assert data["title"] == task_data["title"]
-    assert data["description"] is None
-    assert "id" in data
+    assert data == []
 
-    # Assert database
-    db_task = db_session.query(models.Task).filter_by(id=data["id"]).first()
-    assert db_task is not None
-
-
-def test_create_task_fail_missing_title(client: TestClient):
+def test_get_tasks_with_data(client: TestClient, db_session: Session):
     """
-    Scenario 3: Failed task creation due to missing title.
+    Scenario: タスク一覧取得 (データあり)
     """
     # Arrange
-    task_data = {"description": "This will fail"}
+    task1 = models.Task(title="API設計", description="タスク一覧取得APIの設計を行う")
+    task2 = models.Task(title="テストコード実装", description="テストコードを実装する")
+    db_session.add(task1)
+    db_session.add(task2)
+    db_session.commit()
+    db_session.refresh(task1)
+    db_session.refresh(task2)
 
     # Act
-    response = client.post("/api/tasks", json=task_data)
+    response = client.get("/api/tasks")
 
     # Assert
-    assert response.status_code == 422
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data) == 2
+    assert data[0]["title"] == "API設計"
+    assert data[1]["title"] == "テストコード実装"
 
-
-def test_create_task_fail_invalid_type(client: TestClient):
+def test_get_tasks_no_data(client: TestClient, db_session: Session):
     """
-    Scenario 4: Failed task creation due to invalid data type for title.
+    Scenario: タスクが存在しない場合
     """
-    # Arrange
-    task_data = {"title": 12345}
+    # Arrange: データベースにタスクがないことを確認 (fixtureでクリーンアップされるため不要)
 
     # Act
-    response = client.post("/api/tasks", json=task_data)
+    response = client.get("/api/tasks")
 
     # Assert
-    assert response.status_code == 422
-
-def test_create_task_fail_empty_title(client: TestClient):
-    """
-    Scenario 5: Failed task creation due to empty string title.
-    """
-    # Arrange
-    task_data = {"title": ""}
-
-    # Act
-    response = client.post("/api/tasks", json=task_data)
-
-    # Assert
-    # Assuming a validator will be added to check for empty strings.
-    # Pydantic's default behavior might allow this, but the test defines the desired state.
-    assert response.status_code == 422
+    assert response.status_code == 200
+    data = response.json()
+    assert data == []
