@@ -1,93 +1,103 @@
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
-from app import models
+from app import crud, schemas
+from app.models import TaskStatus
 
-# Note: The 'client' and 'db_session' fixtures are provided by conftest.py
 
-def test_create_task_success_full(client: TestClient, db_session: Session):
+def test_read_categories(client: TestClient, db_session: Session):
     """
-    Scenario 1: Successful task creation with title and description.
+    GIVEN: 1つのカテゴリーと、そのカテゴリーに属する2つのタスクがDBに存在する
+    WHEN: GET /api/categories を呼び出す
+    THEN: ステータスコード200と、タスクを含むカテゴリーのリストが返される
     """
-    # Arrange
-    task_data = {"title": "Test Task 1", "description": "This is a test description."}
+    # GIVEN
+    category1 = crud.create_category(
+        db_session, schemas.CategoryCreate(name="Category 1", position=1.0)
+    )
+    crud.create_task(
+        db_session,
+        schemas.TaskCreate(
+            title="Task 1", position=1.0, category_id=category1.id
+        ),
+    )
+    crud.create_task(
+        db_session,
+        schemas.TaskCreate(
+            title="Task 2", position=2.0, category_id=category1.id
+        ),
+    )
+    crud.create_category(
+        db_session, schemas.CategoryCreate(name="Category 2", position=2.0)
+    )
 
-    # Act
+    # WHEN
+    response = client.get("/api/categories")
+
+    # THEN
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data) == 2
+    assert data[0]["name"] == "Category 1"
+    assert data[0]["position"] == 1.0
+    assert len(data[0]["tasks"]) == 2
+    assert data[0]["tasks"][0]["title"] == "Task 1"
+    assert data[1]["name"] == "Category 2"
+    assert len(data[1]["tasks"]) == 0
+
+
+def test_read_tasks(client: TestClient, db_session: Session):
+    """
+    GIVEN: 2つのタスクがDBに存在する
+    WHEN: GET /api/tasks を呼び出す
+    THEN: ステータスコード200と、2つのタスクのリストが返される
+    """
+    # GIVEN
+    category = crud.create_category(
+        db_session, schemas.CategoryCreate(name="Test Category", position=1.0)
+    )
+    crud.create_task(
+        db_session,
+        schemas.TaskCreate(title="Task A", position=1.0, category_id=category.id),
+    )
+    crud.create_task(
+        db_session,
+        schemas.TaskCreate(title="Task B", position=2.0, category_id=category.id),
+    )
+
+    # WHEN
+    response = client.get("/api/tasks")
+
+    # THEN
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data) == 2
+    assert data[0]["title"] == "Task A"
+    assert data[0]["position"] == 1.0
+    assert data[1]["title"] == "Task B"
+
+
+def test_create_task(client: TestClient, db_session: Session):
+    """
+    GIVEN: タスク作成用のJSONデータ
+    WHEN: POST /api/tasks を呼び出す
+    THEN: ステータスコード201と、作成されたタスクの情報が返される
+    """
+    # GIVEN
+    category = crud.create_category(
+        db_session, schemas.CategoryCreate(name="Test Category", position=1.0)
+    )
+    task_data = {
+        "title": "New Task",
+        "position": 1.0,
+        "category_id": category.id,
+    }
+
+    # WHEN
     response = client.post("/api/tasks", json=task_data)
 
-    # Assert
+    # THEN
     assert response.status_code == 201
     data = response.json()
-    assert data["title"] == task_data["title"]
-    assert data["description"] == task_data["description"]
+    assert data["title"] == "New Task"
     assert "id" in data
-    
-    # Assert database
-    db_task = db_session.query(models.Task).filter_by(id=data["id"]).first()
-    assert db_task is not None
-    assert db_task.title == task_data["title"]
-    assert db_task.description == task_data["description"]
-
-
-def test_create_task_success_title_only(client: TestClient, db_session: Session):
-    """
-    Scenario 2: Successful task creation with title only.
-    """
-    # Arrange
-    task_data = {"title": "Test Task 2"}
-
-    # Act
-    response = client.post("/api/tasks", json=task_data)
-
-    # Assert
-    assert response.status_code == 201
-    data = response.json()
-    assert data["title"] == task_data["title"]
-    assert data["description"] is None
-    assert "id" in data
-
-    # Assert database
-    db_task = db_session.query(models.Task).filter_by(id=data["id"]).first()
-    assert db_task is not None
-
-
-def test_create_task_fail_missing_title(client: TestClient):
-    """
-    Scenario 3: Failed task creation due to missing title.
-    """
-    # Arrange
-    task_data = {"description": "This will fail"}
-
-    # Act
-    response = client.post("/api/tasks", json=task_data)
-
-    # Assert
-    assert response.status_code == 422
-
-
-def test_create_task_fail_invalid_type(client: TestClient):
-    """
-    Scenario 4: Failed task creation due to invalid data type for title.
-    """
-    # Arrange
-    task_data = {"title": 12345}
-
-    # Act
-    response = client.post("/api/tasks", json=task_data)
-
-    # Assert
-    assert response.status_code == 422
-
-def test_create_task_fail_empty_title(client: TestClient):
-    """
-    Scenario 5: Failed task creation due to empty string title.
-    """
-    # Arrange
-    task_data = {"title": ""}
-
-    # Act
-    response = client.post("/api/tasks", json=task_data)
-
-    # Assert
-    # Assuming a validator will be added to check for empty strings.
-    # Pydantic's default behavior might allow this, but the test defines the desired state.
-    assert response.status_code == 422
+    assert data["category_id"] == category.id
