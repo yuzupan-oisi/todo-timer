@@ -2,7 +2,6 @@ from sqlalchemy import (
     Column,
     Integer,
     String,
-    Text,
     DateTime,
     Float,
     Enum as SQLAlchemyEnum,
@@ -43,11 +42,11 @@ class Task(Base):
     __tablename__ = "tasks"
 
     id = Column(Integer, primary_key=True, index=True)
-    category_id = Column(Integer, ForeignKey("categories.id", ondelete="CASCADE"), nullable=False)
-    title = Column(String(255), nullable=False)
-    status = Column(
-        SQLAlchemyEnum(TaskStatus), nullable=False, default=TaskStatus.todo
+    category_id = Column(
+        Integer, ForeignKey("categories.id", ondelete="CASCADE"), nullable=False
     )
+    title = Column(String(255), nullable=False)
+    status = Column(SQLAlchemyEnum(TaskStatus), nullable=False, default=TaskStatus.todo)
     position = Column(Float, nullable=False)
     completed_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, nullable=False, server_default=func.now())
@@ -66,7 +65,9 @@ class TimeLog(Base):
     __tablename__ = "time_logs"
 
     id = Column(Integer, primary_key=True, index=True)
-    task_id = Column(Integer, ForeignKey("tasks.id", ondelete="CASCADE"), nullable=False)
+    task_id = Column(
+        Integer, ForeignKey("tasks.id", ondelete="CASCADE"), nullable=False
+    )
     start_time = Column(DateTime, nullable=False)
     end_time = Column(DateTime, nullable=True)
 

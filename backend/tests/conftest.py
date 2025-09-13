@@ -22,11 +22,15 @@ TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engin
 
 # Override the get_db dependency to use the test database
 def override_get_db():
+    connection = engine.connect()
+    transaction = connection.begin()
+    db = TestingSessionLocal(bind=connection)
     try:
-        db = TestingSessionLocal()
         yield db
     finally:
         db.close()
+        transaction.rollback()
+        connection.close()
 
 app.dependency_overrides[get_db] = override_get_db
 
@@ -40,15 +44,20 @@ def setup_database():
     Base.metadata.drop_all(bind=engine)
 
 @pytest.fixture(scope="function")
-def db_session(setup_database): # Make db_session depend on setup_database
+def db_session(setup_database):
     """
-    Fixture to create and teardown the database for each test function.
+    Fixture to create a new database session for each test function,
+    and roll back all changes after the test completes.
     """
-    db = TestingSessionLocal()
+    connection = engine.connect()
+    transaction = connection.begin()
+    db = TestingSessionLocal(bind=connection)
     try:
         yield db
     finally:
         db.close()
+        transaction.rollback()
+        connection.close()
 
 
 @pytest.fixture(scope="module")

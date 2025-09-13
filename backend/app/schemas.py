@@ -18,7 +18,6 @@ class TimeLog(BaseModel):
 # Task Schemas
 class TaskBase(BaseModel):
     title: str = Field(max_length=255)
-    status: TaskStatus
     position: float
 
 
@@ -29,6 +28,7 @@ class TaskCreate(TaskBase):
 class Task(TaskBase):
     id: int
     category_id: int
+    status: TaskStatus  # Taskモデルにstatusを追加
     completed_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime

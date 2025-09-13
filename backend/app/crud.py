@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 from typing import List
 
 from . import models, schemas
+from .models import TaskStatus
 
 
 # Category CRUD
@@ -15,9 +16,7 @@ def get_categories(
     return db.query(models.Category).offset(skip).limit(limit).all()
 
 
-def create_category(
-    db: Session, category: schemas.CategoryCreate
-) -> models.Category:
+def create_category(db: Session, category: schemas.CategoryCreate) -> models.Category:
     """
     新しいカテゴリーを作成します。
     """
@@ -40,7 +39,7 @@ def create_task(db: Session, task: schemas.TaskCreate) -> models.Task:
     """
     新しいタスクを作成します。
     """
-    db_task = models.Task(**task.model_dump())
+    db_task = models.Task(**task.model_dump(), status=TaskStatus.todo)
     db.add(db_task)
     db.commit()
     db.refresh(db_task)

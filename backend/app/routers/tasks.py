@@ -37,4 +37,5 @@ def create_task(
     """
     新しいタスクを作成するAPIエンドポイント。
     """
+    # statusはcrud関数内で初期化されるため、ここでは渡さない
     return crud.create_task(db=db, task=task)

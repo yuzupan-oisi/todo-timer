@@ -1,6 +1,7 @@
 import pytest
 from sqlalchemy.orm import Session
-from app import crud, schemas, models
+from app import crud, schemas
+from app.models import TaskStatus
 
 
 def test_create_category(db_session: Session):
