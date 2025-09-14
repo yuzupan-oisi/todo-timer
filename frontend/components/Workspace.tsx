@@ -3,61 +3,19 @@
 
 import React from "react";
 import CategoryList from "./CategoryList";
-
-// Placeholder components for now, will be moved to their own files later
-const CreateCategoryButton = () => (
-  <div className="border border-gray-700 p-2 ml-4">
-    <p>CreateCategoryButton</p>
-  </div>
-);
-
-const CompletedTaskItem = () => (
-  <div className="border border-gray-700 p-2 ml-20 mt-2">CompletedTaskItem</div>
-);
-
-const CompletedTaskList = () => (
-  <div className="border border-gray-700 p-2 ml-16 mt-2">
-    <p>CompletedTaskList</p>
-    <CompletedTaskItem />
-  </div>
-);
-
-const CompletedTaskHeader = () => (
-  <div className="border border-gray-700 p-2 ml-16 mt-2">
-    CompletedTaskHeader
-  </div>
-);
-
-const CompletedTaskSection = () => (
-  <div className="border border-gray-700 p-2 ml-12 mt-2">
-    <p>CompletedTaskSection</p>
-    <CompletedTaskHeader />
-    <CompletedTaskList />
-  </div>
-);
-
-const TrashItem = () => (
-  <div className="border border-gray-700 p-2 ml-20 mt-2">TrashItem</div>
-);
-
-const TrashList = () => (
-  <div className="border border-gray-700 p-2 ml-16 mt-2">
-    <p>TrashList</p>
-    <TrashItem />
-  </div>
-);
-
-const TrashHeader = () => (
-  <div className="border border-gray-700 p-2 ml-16 mt-2">TrashHeader</div>
-);
-
-const TrashSection = () => (
-  <div className="border border-gray-700 p-2 ml-12 mt-2">
-    <p>TrashSection</p>
-    <TrashHeader />
-    <TrashList />
-  </div>
-);
+import CreateCategoryButton from "./CreateCategoryButton"; // Import CreateCategoryButton
+import CompletedTaskItem from "./CompletedTaskItem"; // Import CompletedTaskItem
+import CompletedTaskList from "./CompletedTaskList"; // Import CompletedTaskList
+import CompletedTaskHeader from "./CompletedTaskHeader"; // Import CompletedTaskHeader
+import CompletedTaskSection from "./CompletedTaskSection"; // Import CompletedTaskSection
+import TrashItem from "./TrashItem"; // Import TrashItem
+import TrashList from "./TrashList"; // Import TrashList
+import TrashHeader from "./TrashHeader"; // Import TrashHeader
+import TrashSection from "./TrashSection"; // Import TrashSection
+import CurrentTaskDisplay from "./CurrentTaskDisplay"; // Import CurrentTaskDisplay
+import TimerDisplay from "./TimerDisplay"; // Import TimerDisplay
+import TimerControls from "./TimerControls"; // Import TimerControls
+import Timer from "./Timer"; // Import Timer
 
 interface Task {
   id: number; // idをnumberに変更
@@ -86,28 +44,6 @@ const TaskPanel: React.FC<{ categories: Category[] }> = ({ categories }) => (
     <div className="border border-gray-700 p-2 space-y-4">
       <CategorySection categories={categories} />
     </div>
-  </div>
-);
-
-const CurrentTaskDisplay = () => (
-  <div className="border border-gray-700 p-2">
-    <h3 className="text-gray-200">CurrentTaskDisplay</h3>
-  </div>
-);
-
-const TimerDisplay = () => (
-  <div className="border border-gray-700 p-2 ml-4 mt-2">TimerDisplay</div>
-);
-
-const TimerControls = () => (
-  <div className="border border-gray-700 p-2 ml-4 mt-2">TimerControls</div>
-);
-
-const Timer = () => (
-  <div className="border border-gray-700 p-2">
-    <h3 className="text-gray-200">Timer</h3>
-    <TimerDisplay />
-    <TimerControls />
   </div>
 );
 

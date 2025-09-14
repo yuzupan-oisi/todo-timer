@@ -3,6 +3,8 @@
 
 import React from "react";
 import TaskList from "./TaskList";
+import CompletedTaskSection from "./CompletedTaskSection"; // Import CompletedTaskSection
+import TrashSection from "./TrashSection"; // Import TrashSection
 
 interface Task {
   id: number;
@@ -22,6 +24,8 @@ const CategoryItem: React.FC<CategoryItemProps> = ({ category }) => {
     <div className="border border-gray-700 p-2 ml-8 mt-2">
       <p>{category.name}</p>
       <TaskList tasks={category.tasks} />
+      <CompletedTaskSection /> {/* Render CompletedTaskSection */}
+      <TrashSection /> {/* Render TrashSection */}
     </div>
   );
 };
