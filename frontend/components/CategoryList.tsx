@@ -6,10 +6,11 @@ import CategoryItem from "./CategoryItem"; // CategoryItemをインポート
 interface Task {
   id: number;
   title: string; // CategoryItemに渡すタスクの型に合わせる
+  category_id: number; // Add category_id
 }
 
 interface Category {
-  id: number; // idをnumberに変更
+  id: number;
   name: string;
   tasks: Task[]; // CategoryItemに渡すタスクの型に合わせる
 }

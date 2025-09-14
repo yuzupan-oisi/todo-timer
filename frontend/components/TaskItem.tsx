@@ -1,14 +1,15 @@
 // frontend/components/TaskItem.tsx
 // frontend/components/TaskItem.tsx
-"use client";
+'use client';
 // frontend/components/TaskItem.tsx
 
-import React from "react";
+import React from 'react';
 
 interface TaskItemProps {
   task: {
-    id: number; // idをnumberに変更
-    title: string; // nameをtitleに変更
+    id: number;
+    title: string;
+    category_id: number; // Add category_id
     // 他のタスクプロパティもここに追加
   };
 }

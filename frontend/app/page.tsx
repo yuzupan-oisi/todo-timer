@@ -10,38 +10,50 @@ const Header = () => (
 );
 
 interface Task {
-  id: number; // idをnumberに変更
-  title: string; // nameをtitleに変更
+  id: number;
+  title: string;
+  category_id: number; // Add category_id for mapping
 }
 
 interface Category {
-  id: number; // idをnumberに変更
+  id: number;
   name: string;
-  tasks: Task[];
+  tasks: Task[]; // Tasks will be nested after fetching
 }
 
-// ダミーデータ
-const dummyCategories: Category[] = [
-  {
-    id: 1,
-    name: "仕事", // 日本語のカテゴリー名に変更
-    tasks: [
-      { id: 101, title: "資料作成" }, // 日本語のタスク名に変更
-      { id: 102, title: "会議" },
-    ],
-  },
-  {
-    id: 2,
-    name: "プライベート", // 日本語のカテゴリー名に変更
-    tasks: [
-      { id: 201, title: "買い物" }, // 日本語のタスク名に変更
-    ],
-  },
-];
+async function getCategoriesAndTasks(): Promise<Category[]> {
+  try {
+    const categoriesResponse = await fetch("http://backend:8000/categories", { cache: 'no-store' });
+    const tasksResponse = await fetch("http://backend:8000/tasks", { cache: 'no-store' });
 
-export default function MainPage() {
-  // 実際にはここでAPIからデータをフェッチする
-  const categories = dummyCategories;
+    if (!categoriesResponse.ok) {
+      throw new Error(`Failed to fetch categories: ${categoriesResponse.statusText}`);
+    }
+    if (!tasksResponse.ok) {
+      throw new Error(`Failed to fetch tasks: ${tasksResponse.statusText}`);
+    }
+
+    const categoriesData: Category[] = await categoriesResponse.json();
+    const tasksData: Task[] = await tasksResponse.json();
+
+    // Map tasks to their respective categories
+    const categoriesWithTasks: Category[] = categoriesData.map(category => ({
+      ...category,
+      tasks: tasksData.filter(task => task.category_id === category.id)
+    }));
+
+    return categoriesWithTasks;
+  } catch (error) {
+    console.error("Error fetching data:", error);
+    // Return empty array or handle error gracefully
+    return [];
+  }
+}
+
+export const dynamic = 'force-dynamic';
+
+export default async function MainPage() {
+  const categories = await getCategoriesAndTasks();
 
   return (
     <div className="h-screen flex flex-col bg-gray-900 text-gray-300">

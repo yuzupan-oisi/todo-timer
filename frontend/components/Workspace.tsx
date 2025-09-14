@@ -3,27 +3,28 @@
 
 import React from "react";
 import CategoryList from "./CategoryList";
-import CreateCategoryButton from "./CreateCategoryButton"; // Import CreateCategoryButton
-import CompletedTaskItem from "./CompletedTaskItem"; // Import CompletedTaskItem
-import CompletedTaskList from "./CompletedTaskList"; // Import CompletedTaskList
-import CompletedTaskHeader from "./CompletedTaskHeader"; // Import CompletedTaskHeader
-import CompletedTaskSection from "./CompletedTaskSection"; // Import CompletedTaskSection
-import TrashItem from "./TrashItem"; // Import TrashItem
-import TrashList from "./TrashList"; // Import TrashList
-import TrashHeader from "./TrashHeader"; // Import TrashHeader
-import TrashSection from "./TrashSection"; // Import TrashSection
-import CurrentTaskDisplay from "./CurrentTaskDisplay"; // Import CurrentTaskDisplay
-import TimerDisplay from "./TimerDisplay"; // Import TimerDisplay
-import TimerControls from "./TimerControls"; // Import TimerControls
-import Timer from "./Timer"; // Import Timer
+import CreateCategoryButton from "./CreateCategoryButton";
+import CompletedTaskItem from "./CompletedTaskItem";
+import CompletedTaskList from "./CompletedTaskList";
+import CompletedTaskHeader from "./CompletedTaskHeader";
+import CompletedTaskSection from "./CompletedTaskSection";
+import TrashItem from "./TrashItem";
+import TrashList from "./TrashList";
+import TrashHeader from "./TrashHeader";
+import TrashSection from "./TrashSection";
+import CurrentTaskDisplay from "./CurrentTaskDisplay";
+import TimerDisplay from "./TimerDisplay";
+import TimerControls from "./TimerControls";
+import Timer from "./Timer";
 
 interface Task {
-  id: number; // idをnumberに変更
-  title: string; // nameをtitleに変更
+  id: number;
+  title: string;
+  category_id: number;
 }
 
 interface Category {
-  id: number; // idをnumberに変更
+  id: number;
   name: string;
   tasks: Task[];
 }

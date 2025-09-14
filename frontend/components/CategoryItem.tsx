@@ -9,11 +9,12 @@ import TrashSection from "./TrashSection"; // Import TrashSection
 interface Task {
   id: number;
   title: string; // TaskListに渡すタスクの型に合わせる
+  category_id: number; // Add category_id
 }
 
 interface CategoryItemProps {
   category: {
-    id: number; // idをnumberに変更
+    id: number;
     name: string;
     tasks: Task[]; // TaskListに渡すタスクの型に合わせる
   };
