@@ -23,8 +23,8 @@ interface Category {
 
 async function getCategoriesAndTasks(): Promise<Category[]> {
   try {
-    const categoriesResponse = await fetch("http://backend:8000/categories", { cache: 'no-store' });
-    const tasksResponse = await fetch("http://backend:8000/tasks", { cache: 'no-store' });
+    const categoriesResponse = await fetch("http://backend:8000/api/categories", { cache: 'no-store' });
+    const tasksResponse = await fetch("http://backend:8000/api/tasks", { cache: 'no-store' });
 
     if (!categoriesResponse.ok) {
       throw new Error(`Failed to fetch categories: ${categoriesResponse.statusText}`);
