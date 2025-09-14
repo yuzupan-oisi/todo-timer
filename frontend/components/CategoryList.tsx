@@ -1,17 +1,36 @@
+'use client';
+
 import React from 'react';
+import CategoryItem from './CategoryItem'; // CategoryItemをインポート
 
-// ダミーの型定義
-type Category = {
+interface Task {
   id: number;
+  title: string; // CategoryItemに渡すタスクの型に合わせる
+}
+
+interface Category {
+  id: number; // idをnumberに変更
   name: string;
-};
+  tasks: Task[]; // CategoryItemに渡すタスクの型に合わせる
+}
 
-type Props = {
+interface CategoryListProps {
   categories: Category[];
-};
+}
 
-const CategoryList = ({ categories }: Props) => {
-  return <div></div>;
+const CategoryList: React.FC<CategoryListProps> = ({ categories }) => {
+  return (
+    <div className="border border-gray-700 p-2 ml-4">
+      <p>CategoryList</p>
+      {categories.length === 0 ? (
+        <p>カテゴリーがありません。</p> // 日本語のメッセージに変更
+      ) : (
+        categories.map((category) => (
+          <CategoryItem key={category.id} category={category} />
+        ))
+      )}
+    </div>
+  );
 };
 
 export default CategoryList;

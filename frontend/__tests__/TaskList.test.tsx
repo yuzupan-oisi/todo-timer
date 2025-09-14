@@ -1,20 +1,33 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import TaskList from '../components/TaskList';
-
-// ダミーの型定義
-type Task = {
-  id: number;
-  title: string;
-  category_id: number;
-};
+import TaskList, { type Task } from '../components/TaskList';
 
 describe('TaskList', () => {
   it('渡されたタスクのリストを表示する', () => {
     const tasks: Task[] = [
-      { id: 1, title: '資料作成', category_id: 1 },
-      { id: 2, title: '買い物', category_id: 2 },
+      {
+        id: 1,
+        title: '資料作成',
+        position: 1,
+        category_id: 1,
+        status: 'todo',
+        completed_at: null,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        time_logs: [],
+      },
+      {
+        id: 2,
+        title: '買い物',
+        position: 2,
+        category_id: 2,
+        status: 'todo',
+        completed_at: null,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        time_logs: [],
+      },
     ];
     render(<TaskList tasks={tasks} />);
     expect(screen.getByText('資料作成')).toBeInTheDocument();
@@ -24,6 +37,6 @@ describe('TaskList', () => {
   it('タスクが空の場合にメッセージを表示する', () => {
     const tasks: Task[] = [];
     render(<TaskList tasks={tasks} />);
-    expect(screen.getByText('タスクがありません')).toBeInTheDocument();
+    expect(screen.getByText('タスクがありません。')).toBeInTheDocument();
   });
 });

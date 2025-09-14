@@ -1,3 +1,5 @@
+import Workspace from '../components/Workspace';
+
 // プレースホルダーコンポーネント
 // 各コンポーネントは今後 `components/` ディレクトリに個別のファイルとして実装される想定
 
@@ -7,140 +9,44 @@ const Header = () => (
   </header>
 );
 
-const CreateCategoryButton = () => (
-  <div className="border border-gray-700 p-2 ml-4">
-    <p>CreateCategoryButton</p>
-  </div>
-);
+interface Task {
+  id: number; // idをnumberに変更
+  title: string; // nameをtitleに変更
+}
 
-const TaskItem = () => <div className="border border-gray-700 p-2 ml-16 mt-2">TaskItem</div>;
+interface Category {
+  id: number; // idをnumberに変更
+  name: string;
+  tasks: Task[];
+}
 
-const TaskList = () => (
-  <div className="border border-gray-700 p-2 ml-12 mt-2">
-    <p>TaskList</p>
-    <TaskItem />
-  </div>
-);
-
-const CompletedTaskItem = () => (
-  <div className="border border-gray-700 p-2 ml-20 mt-2">CompletedTaskItem</div>
-);
-
-const CompletedTaskList = () => (
-  <div className="border border-gray-700 p-2 ml-16 mt-2">
-    <p>CompletedTaskList</p>
-    <CompletedTaskItem />
-  </div>
-);
-
-const CompletedTaskHeader = () => (
-  <div className="border border-gray-700 p-2 ml-16 mt-2">CompletedTaskHeader</div>
-);
-
-const CompletedTaskSection = () => (
-  <div className="border border-gray-700 p-2 ml-12 mt-2">
-    <p>CompletedTaskSection</p>
-    <CompletedTaskHeader />
-    <CompletedTaskList />
-  </div>
-);
-
-const TrashItem = () => <div className="border border-gray-700 p-2 ml-20 mt-2">TrashItem</div>;
-
-const TrashList = () => (
-  <div className="border border-gray-700 p-2 ml-16 mt-2">
-    <p>TrashList</p>
-    <TrashItem />
-  </div>
-);
-
-const TrashHeader = () => <div className="border border-gray-700 p-2 ml-16 mt-2">TrashHeader</div>;
-
-const TrashSection = () => (
-  <div className="border border-gray-700 p-2 ml-12 mt-2">
-    <p>TrashSection</p>
-    <TrashHeader />
-    <TrashList />
-  </div>
-);
-
-const CategoryItem = () => (
-  <div className="border border-gray-700 p-2 ml-8 mt-2">
-    <p>CategoryItem</p>
-    <TaskList />
-    <CompletedTaskSection />
-    <TrashSection />
-  </div>
-);
-
-const CategoryList = () => (
-  <div className="border border-gray-700 p-2 ml-4">
-    <p>CategoryList</p>
-    <CategoryItem />
-  </div>
-);
-
-const CategorySection = () => (
-  <>
-    <h3 className="text-gray-200">CategorySection</h3>
-    <CreateCategoryButton />
-    <CategoryList />
-  </>
-);
-
-const TaskPanel = () => (
-  <div className="w-2/3 p-4 border-r border-gray-700 overflow-y-auto">
-    <h2 className="text-lg font-semibold mb-4 text-gray-100">TaskPanel</h2>
-    <div className="border border-gray-700 p-2 space-y-4">
-      <CategorySection />
-    </div>
-  </div>
-);
-
-const CurrentTaskDisplay = () => (
-  <div className="border border-gray-700 p-2">
-    <h3 className="text-gray-200">CurrentTaskDisplay</h3>
-  </div>
-);
-
-const TimerDisplay = () => (
-  <div className="border border-gray-700 p-2 ml-4 mt-2">TimerDisplay</div>
-);
-
-const TimerControls = () => (
-  <div className="border border-gray-700 p-2 ml-4 mt-2">TimerControls</div>
-);
-
-const Timer = () => (
-  <div className="border border-gray-700 p-2">
-    <h3 className="text-gray-200">Timer</h3>
-    <TimerDisplay />
-    <TimerControls />
-  </div>
-);
-
-const SidePanel = () => (
-  <div className="w-1/3 p-4 overflow-y-auto">
-    <h2 className="text-lg font-semibold mb-4 text-gray-100">SidePanel</h2>
-    <div className="border border-gray-700 p-2 space-y-4">
-      <CurrentTaskDisplay />
-      <Timer />
-    </div>
-  </div>
-);
-
-const Workspace = () => (
-  <main className="flex flex-1 overflow-hidden">
-    <TaskPanel />
-    <SidePanel />
-  </main>
-);
+// ダミーデータ
+const dummyCategories: Category[] = [
+  {
+    id: 1,
+    name: '仕事', // 日本語のカテゴリー名に変更
+    tasks: [
+      { id: 101, title: '資料作成' }, // 日本語のタスク名に変更
+      { id: 102, title: '会議' },
+    ],
+  },
+  {
+    id: 2,
+    name: 'プライベート', // 日本語のカテゴリー名に変更
+    tasks: [
+      { id: 201, title: '買い物' }, // 日本語のタスク名に変更
+    ],
+  },
+];
 
 export default function MainPage() {
+  // 実際にはここでAPIからデータをフェッチする
+  const categories = dummyCategories;
+
   return (
     <div className="h-screen flex flex-col bg-gray-900 text-gray-300">
       <Header />
-      <Workspace />
+      <Workspace categories={categories} />
     </div>
   );
 }
