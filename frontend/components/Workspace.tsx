@@ -1,8 +1,8 @@
-'use client';
+"use client";
 // frontend/components/Workspace.tsx
 
-import React from 'react';
-import CategoryList from './CategoryList';
+import React from "react";
+import CategoryList from "./CategoryList";
 
 // Placeholder components for now, will be moved to their own files later
 const CreateCategoryButton = () => (
@@ -23,7 +23,9 @@ const CompletedTaskList = () => (
 );
 
 const CompletedTaskHeader = () => (
-  <div className="border border-gray-700 p-2 ml-16 mt-2">CompletedTaskHeader</div>
+  <div className="border border-gray-700 p-2 ml-16 mt-2">
+    CompletedTaskHeader
+  </div>
 );
 
 const CompletedTaskSection = () => (
@@ -68,7 +70,9 @@ interface Category {
   tasks: Task[];
 }
 
-const CategorySection: React.FC<{ categories: Category[] }> = ({ categories }) => (
+const CategorySection: React.FC<{ categories: Category[] }> = ({
+  categories,
+}) => (
   <>
     <h3 className="text-gray-200">CategorySection</h3>
     <CreateCategoryButton />

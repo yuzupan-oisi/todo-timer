@@ -1,14 +1,14 @@
-import React from 'react';
-import { render, screen } from '@testing-library/react';
-import '@testing-library/jest-dom';
-import CategoryList, { type Category } from '../components/CategoryList';
+import React from "react";
+import { render, screen } from "@testing-library/react";
+import "@testing-library/jest-dom";
+import CategoryList, { type Category } from "../components/CategoryList";
 
-describe('CategoryList', () => {
-  it('渡されたカテゴリーのリストを表示する', () => {
+describe("CategoryList", () => {
+  it("渡されたカテゴリーのリストを表示する", () => {
     const categories: Category[] = [
       {
         id: 1,
-        name: '仕事',
+        name: "仕事",
         position: 1,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
@@ -16,7 +16,7 @@ describe('CategoryList', () => {
       },
       {
         id: 2,
-        name: 'プライベート',
+        name: "プライベート",
         position: 2,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
@@ -24,13 +24,13 @@ describe('CategoryList', () => {
       },
     ];
     render(<CategoryList categories={categories} />);
-    expect(screen.getByText('仕事')).toBeInTheDocument();
-    expect(screen.getByText('プライベート')).toBeInTheDocument();
+    expect(screen.getByText("仕事")).toBeInTheDocument();
+    expect(screen.getByText("プライベート")).toBeInTheDocument();
   });
 
-  it('カテゴリーが空の場合にメッセージを表示する', () => {
+  it("カテゴリーが空の場合にメッセージを表示する", () => {
     const categories: Category[] = [];
     render(<CategoryList categories={categories} />);
-    expect(screen.getByText('カテゴリーがありません。')).toBeInTheDocument();
+    expect(screen.getByText("カテゴリーがありません。")).toBeInTheDocument();
   });
 });

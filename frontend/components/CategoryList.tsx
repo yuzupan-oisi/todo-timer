@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React from 'react';
-import CategoryItem from './CategoryItem'; // CategoryItemをインポート
+import React from "react";
+import CategoryItem from "./CategoryItem"; // CategoryItemをインポート
 
 interface Task {
   id: number;

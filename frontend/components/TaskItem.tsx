@@ -1,9 +1,9 @@
 // frontend/components/TaskItem.tsx
 // frontend/components/TaskItem.tsx
-'use client';
+"use client";
 // frontend/components/TaskItem.tsx
 
-import React from 'react';
+import React from "react";
 
 interface TaskItemProps {
   task: {

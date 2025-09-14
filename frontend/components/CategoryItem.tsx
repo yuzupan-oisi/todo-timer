@@ -1,8 +1,8 @@
-'use client';
+"use client";
 // frontend/components/CategoryItem.tsx
 
-import React from 'react';
-import TaskList from './TaskList';
+import React from "react";
+import TaskList from "./TaskList";
 
 interface Task {
   id: number;
