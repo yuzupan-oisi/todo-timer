@@ -16,8 +16,7 @@ interface TaskListProps {
 
 const TaskList: React.FC<TaskListProps> = ({ tasks }) => {
   return (
-    <div className="border border-gray-700 p-2 ml-12 mt-2">
-      <p>TaskList</p>
+    <div className="border border-gray-700 p-2">
       {tasks.length === 0 ? (
         <p>タスクがありません。</p> // 日本語のメッセージに変更
       ) : (
