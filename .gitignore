@@ -1,26 +1,36 @@
-# Python
+# Dependencies
+/node_modules
+/frontend/node_modules
+
+# Build artifacts
+/frontend/.next/
+/frontend/out/
+/frontend/coverage/
+
+# Python cache
 __pycache__/
 .pytest_cache/
-
-# Node / Next.js
-/frontend/node_modules
-/frontend/.next
-/frontend/out
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Docker
 /db/data/
 
 # IDE / OS
-.vscode
-.idea
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db
 
-# 環境変数ファイル
+# Environment variables
 .env
+.env*.local
 
-# プルリクエスト自動生成物
-/docs/pull_requests
+# Logs
+npm-debug.log*
+yarn-error.log*
+yarn-debug.log*
 
-# Python Coverage
-.coverage
-htmlcov/
+# Pull request artifacts
+/docs/pull_requests/
