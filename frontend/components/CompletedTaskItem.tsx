@@ -25,13 +25,13 @@ const CompletedTaskItem: React.FC<CompletedTaskItemProps> = ({ task }) => {
         {/* check_circle アイコンボタン */}
         <IconButton iconName={isHovered ? 'undo' : 'done'}/>
         {/* タスク名表示 */}
-        <span className="text-base font-medium text-gray-500">{task.title}</span>
+        <span className="text-base font-medium text-primary-500">{task.title}</span>
       </div>
 
       {/* 右寄せ */}
       <div className="flex items-center space-x-2">
         {/* 時間表示 */}
-        <span className="text-base font-medium text-gray-500">00:00</span>
+        <span className="text-base font-medium text-primary-500">00:00</span>
         {/* delete アイコンボタン */}
         <IconButton iconName="more_vert"/>
       </div>
