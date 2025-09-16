@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { Button } from '@/components/ui/button';
+import React, { useState } from 'react';
+import { IconButton } from '@/components/ui/icon-button';
 
 interface CompletedTaskItemProps {
   task: {
@@ -12,22 +12,28 @@ interface CompletedTaskItemProps {
 }
 
 const CompletedTaskItem: React.FC<CompletedTaskItemProps> = ({ task }) => {
+  const [isHovered, setIsHovered] = useState(false);
+
   return (
-    <div className="flex items-center justify-between p-2 hover:bg-gray-100/10">
+    <div
+      className="flex items-center justify-between p-2 hover:bg-gray-100/10"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
       {/* 左寄せ */}
       <div className="flex items-center space-x-2">
         {/* check_circle アイコンボタン */}
-        <Button variant="ghost" size="sm" className="material-icons">done</Button>
+        <IconButton iconName={isHovered ? 'undo' : 'done'}/>
         {/* タスク名表示 */}
-        <span className="text-base font-medium line-through text-gray-500">{task.title}</span>
+        <span className="text-base font-medium text-gray-500">{task.title}</span>
       </div>
 
       {/* 右寄せ */}
       <div className="flex items-center space-x-2">
         {/* 時間表示 */}
-        <span className="text-gray-500">00:00</span>
+        <span className="text-base font-medium text-gray-500">00:00</span>
         {/* delete アイコンボタン */}
-        <Button variant="ghost" size="sm" className="material-icons">more_vert</Button>
+        <IconButton iconName="more_vert"/>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/icon-button';
 
 interface TaskItemProps {
   task: {
@@ -17,17 +17,17 @@ const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
       {/* 左寄せ */}
       <div className="flex items-center space-x-2">
         {/* play_arrow アイコンボタン */}
-        <Button variant="ghost" size="sm" className="material-icons">play_arrow</Button>
+        <IconButton iconName="play_arrow"/>
         {/* タスク名表示 */}
-        <span className="text-base font-medium">{task.title}</span>
+        <span className="text-base font-medium text-primary-500">{task.title}</span>
       </div>
 
       {/* 右寄せ */}
       <div className="flex items-center space-x-2">
         {/* 時間表示 */}
-        <span className="text-primary-500">00:00</span>
+        <span className="text-base font-medium text-primary-500">00:00</span>
         {/* more_vert アイコンボタン */}
-        <Button variant="ghost" size="sm" className="material-icons">more_vert</Button>
+        <IconButton iconName="more_vert"/>
       </div>
     </div>
   );
