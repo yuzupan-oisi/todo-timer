@@ -22,7 +22,7 @@ interface CategoryItemProps {
 
 const CategoryItem: React.FC<CategoryItemProps> = ({ category }) => {
   return (
-    <div className="border border-gray-700 p-2 ml-8 mt-2">
+    <div className="border border-gray-700 p-2 min-w-170">
       <p>{category.name}</p>
       <TaskList tasks={category.tasks} />
       <CompletedTaskSection /> {/* Render CompletedTaskSection */}

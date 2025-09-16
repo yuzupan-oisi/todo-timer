@@ -16,14 +16,14 @@ const TrashItem: React.FC<TrashItemProps> = ({ task }) => {
 
   return (
     <div
-      className="flex items-center justify-between p-2 hover:bg-gray-100/10"
+      className="flex items-center justify-between p-1 hover:bg-gray-100/10"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* 左寄せ */}
       <div className="flex items-center space-x-2">
         {/* restore_from_trash / delete アイコンボタン */}
-        <IconButton iconName={isHovered ? 'undo' : 'delete'} iconSize="sm" />
+        <IconButton iconName={isHovered ? 'undo' : 'delete'} />
         {/* タスク名表示 */}
         <span className="text-base font-medium text-gray-500">{task.title}</span>
       </div>

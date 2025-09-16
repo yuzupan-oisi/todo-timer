@@ -3,7 +3,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from './ui/icon-button';
 
 interface CompletedTaskHeaderProps {
   isOpen: boolean;

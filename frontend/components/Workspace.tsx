@@ -16,6 +16,7 @@ import CurrentTaskDisplay from "./CurrentTaskDisplay";
 import TimerDisplay from "./TimerDisplay";
 import TimerControls from "./TimerControls";
 import Timer from "./Timer";
+import { IconButton } from './ui/icon-button';
 
 interface Task {
   id: number;
@@ -32,11 +33,10 @@ interface Category {
 const CategorySection: React.FC<{ categories: Category[] }> = ({
   categories,
 }) => (
-  <>
-    <h3 className="text-gray-200">CategorySection</h3>
-    <CreateCategoryButton />
+  <div className="flex items-start space-x-1">
+    <IconButton iconName="library_add"/>
     <CategoryList categories={categories} />
-  </>
+  </div>
 );
 
 const TaskPanel: React.FC<{ categories: Category[] }> = ({ categories }) => (
