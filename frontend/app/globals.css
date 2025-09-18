@@ -45,29 +45,50 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  /* --- Base --- */
+  --background: oklch(1 0 0); /* 全体の背景色 */
+  --foreground: oklch(0.129 0.042 264.695); /* 全体の文字色 */
+
+  /* --- Card --- */
+  --card: oklch(1 0 0); /* カードUIの背景色 */
+  --card-foreground: oklch(0.129 0.042 264.695); /* カードUIの文字色 */
+
+  /* --- Popover --- */
+  --popover: oklch(1 0 0); /* ポップオーバー(ドロップダウンメニューなど)の背景色 */
+  --popover-foreground: oklch(0.129 0.042 264.695); /* ポップオーバー(ドロップダウンメニューなど)の文字色 */
+
+  /* --- Primary --- */
+  --primary: oklch(0.208 0.042 265.755); /* 最も重要なボタン(デフォルト)やリンクの文字色 */
+  --primary-foreground: oklch(0.984 0.003 247.858); /* Primary背景色の上に表示される文字色 */
+
+  /* --- Secondary --- */
+  --secondary: oklch(0.968 0.007 247.896); /* 2番目に重要なボタンの背景色 */
+  --secondary-foreground: oklch(0.208 0.042 265.755); /* Secondary背景色の上に表示される文字色 */
+
+  /* --- Muted --- */
+  --muted: oklch(0.968 0.007 247.896); /* やや目立たない要素の背景色 (未使用に近い) */
+  --muted-foreground: oklch(0.554 0.046 257.417); /* カードの説明文や入力欄のプレースホルダーなど、やや目立たない文字色 */
+
+  /* --- Accent --- */
+  --accent: oklch(0.968 0.007 247.896); /* ボタンのホバー時やメニューのフォーカス時など、操作対象を示す背景色 */
+  --accent-foreground: oklch(0.208 0.042 265.755); /* Accent背景色の上に表示される文字色 */
+
+  /* --- Destructive --- */
+  --destructive: oklch(0.577 0.245 27.325); /* 削除ボタンなど、破壊的な操作を示す要素の色 */
+
+  /* --- Border --- */
+  --border: oklch(0.929 0.013 255.508); /* カードやドロップダウンメニューなどの境界線の色 */
+  --input: oklch(0.929 0.013 255.508); /* 入力欄の境界線の色 */
+  --ring: oklch(0.704 0.04 256.788); /* 入力欄やボタンのフォーカス時に表示されるリング(外枠)の色 */
+
+  /* --- Chart (未使用) --- */
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
+
+  /* --- Sidebar (未使用) --- */
   --sidebar: oklch(0.984 0.003 247.858);
   --sidebar-foreground: oklch(0.129 0.042 264.695);
   --sidebar-primary: oklch(0.208 0.042 265.755);
