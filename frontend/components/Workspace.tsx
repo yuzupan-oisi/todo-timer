@@ -42,18 +42,15 @@ const CategorySection: React.FC<{ categories: Category[] }> = ({
 );
 
 const TaskPanel: React.FC<{ categories: Category[] }> = ({ categories }) => (
-  <div className="bg-theme-background w-2/3 border-r border-border overflow-y-auto">
+  <div className="bg-theme-background grow border-r border-border overflow-y-auto">
     <CategorySection categories={categories} />
   </div>
 );
 
 const SidePanel = () => (
-  <div className="bg-side-panel-background w-1/3 p-4 overflow-y-auto">
-    <h2 className="text-lg font-semibold mb-4">SidePanel</h2>
-    <div className="border border-gray-700 p-2 space-y-4">
-      <CurrentTaskDisplay />
-      <Timer />
-    </div>
+  <div className="bg-side-panel-background w-[400px] shrink-0 p-4 overflow-y-auto space-y-4">
+    <CurrentTaskDisplay />
+    <Timer />
   </div>
 );
 

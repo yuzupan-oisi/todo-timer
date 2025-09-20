@@ -3,8 +3,9 @@
 import React from 'react';
 
 const CurrentTaskDisplay = () => (
-  <div className="border border-gray-700 p-2">
-    <h3>CurrentTaskDisplay</h3>
+  <div>
+    <p className="text-sm text-muted-foreground">Category Name</p>
+    <p className="ml-4 text-lg font-bold">Task Name</p>
   </div>
 );
 

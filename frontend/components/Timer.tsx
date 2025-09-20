@@ -5,8 +5,7 @@ import TimerDisplay from './TimerDisplay';
 import TimerControls from './TimerControls';
 
 const Timer = () => (
-  <div className="border border-gray-700 p-2">
-    <h3>Timer</h3>
+  <div className="space-y-4">
     <TimerDisplay />
     <TimerControls />
   </div>
