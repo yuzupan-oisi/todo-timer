@@ -12,7 +12,7 @@ const TrashList = () => {
   ];
 
   return (
-    <div className="mt-2">
+    <div>
       {trashedTasks.map((task) => (
         <TrashItem key={task.id} task={task} />
       ))}

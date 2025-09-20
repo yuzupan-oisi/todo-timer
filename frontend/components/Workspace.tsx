@@ -33,18 +33,17 @@ interface Category {
 const CategorySection: React.FC<{ categories: Category[] }> = ({
   categories,
 }) => (
-  <div className="flex items-start space-x-1">
-    <IconButton iconName="library_add"/>
-    <CategoryList categories={categories} />
+  <div className="inline-block">
+    <div className="flex items-start gap-2 p-4">
+      <IconButton iconName="library_add" className="mt-2"/>
+      <CategoryList categories={categories} />
+    </div>
   </div>
 );
 
 const TaskPanel: React.FC<{ categories: Category[] }> = ({ categories }) => (
-  <div className="bg-theme-background w-2/3 p-4 border-r border-border overflow-y-auto">
-    <h2 className="text-lg font-semibold mb-4">TaskPanel</h2>
-    <div className="border border-gray-700 p-2 space-y-4">
-      <CategorySection categories={categories} />
-    </div>
+  <div className="bg-theme-background w-2/3 border-r border-border overflow-y-auto">
+    <CategorySection categories={categories} />
   </div>
 );
 

@@ -9,7 +9,7 @@ interface CompletedTaskHeaderProps {
 }
 
 const CompletedTaskHeader: React.FC<CompletedTaskHeaderProps> = ({ isOpen }) => (
-  <div className="flex flex-1 items-center justify-between p-2">
+  <div className="flex flex-1 items-center justify-between p-1">
     {/* 左寄せ */}
     <div className="flex items-center space-x-2">
       <Icon name="keyboard_arrow_right" className={cn("material-icons transition-transform duration-200", isOpen && "rotate-90")}/>
@@ -24,7 +24,7 @@ const CompletedTaskHeader: React.FC<CompletedTaskHeaderProps> = ({ isOpen }) => 
     {/* 右寄せ */}
     <div className="flex items-center">
       {/* 時間表示 */}
-      <span className="text-base font-medium text-primary-500 mr-7">00:00:00</span>
+      <span className="text-base font-medium text-primary-500 mr-8">00:00:00</span>
     </div>
   </div>
 );

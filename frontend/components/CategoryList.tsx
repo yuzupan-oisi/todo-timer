@@ -21,7 +21,7 @@ interface CategoryListProps {
 
 const CategoryList: React.FC<CategoryListProps> = ({ categories }) => {
   return (
-    <div className="flex items-start space-x-1 border border-gray-700 p-2 ml-4">
+    <div className="flex items-start gap-2">
       {categories.length === 0 ? (
         <p>カテゴリーがありません。</p> // 日本語のメッセージに変更
       ) : (

@@ -9,7 +9,7 @@ interface TrashHeaderProps {
 }
 
 const TrashHeader: React.FC<TrashHeaderProps> = ({ isOpen }) => (
-  <div className="flex flex-1 items-center justify-between border-gray-700 p-2">
+  <div className="flex flex-1 items-center justify-between border-gray-700 p-1">
     {/* 左寄せ */}
     <div className="flex items-center space-x-2">
       <Icon name="keyboard_arrow_right" className={cn("material-icons transition-transform duration-200", isOpen && "rotate-90")}/>

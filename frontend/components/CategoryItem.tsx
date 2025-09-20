@@ -29,7 +29,7 @@ const CategoryItem: React.FC<CategoryItemProps> = ({ category }) => {
   const totalTime = "01:23:45"; // 仮
 
   return (
-    <div className="bg-category-background border border-gray-700 p-2 min-w-170">
+    <div className="bg-category-background border border-border p-2 min-w-170">
       {/* --- 追加するヘッダーここから --- */}
       <div className="mb-2">
         {/* カテゴリー名 */}

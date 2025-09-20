@@ -12,7 +12,7 @@ const CompletedTaskList = () => {
   ];
 
   return (
-    <div className="mt-2">
+    <div className="mb-2">
       {completedTasks.map((task) => (
         <CompletedTaskItem key={task.id} task={task} />
       ))}

@@ -18,7 +18,7 @@ const CompletedTaskSection = () => {
   };
 
   return (
-    <div className="mt-2 border border-gray-700 p-2">
+    <div className="px-2">
       <Accordion type="single" collapsible onValueChange={handleValueChange}>
         <AccordionItem value="item-1">
           <AccordionTrigger>
