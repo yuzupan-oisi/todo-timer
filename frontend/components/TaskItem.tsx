@@ -13,7 +13,7 @@ interface TaskItemProps {
 
 const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
   return (
-    <div className="flex items-center justify-between p-1 hover:bg-gray-100/10">
+    <div className="flex items-center justify-between p-1 hover:bg-item-hover-background">
       {/* 左寄せ */}
       <div className="flex items-center space-x-2">
         {/* play_arrow アイコンボタン */}

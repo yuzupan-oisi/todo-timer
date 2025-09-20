@@ -41,6 +41,15 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
+  --color-theme-background: var(--theme-background);
+  --color-category-background: var(--category-background);
+  --color-timer-background: var(--timer-background);
+  --color-header-background: var(--header-background);
+  --color-side-panel-background: var(--side-panel-background);
+  --color-item-hover-background: var(--item-hover-background);
+  --color-theme-foreground: var(--theme-foreground);
+  --color-theme-foreground-muted: var(--theme-foreground-muted);
 }
 
 :root {
@@ -70,7 +79,7 @@
   --muted-foreground: oklch(0.554 0.046 257.417); /* カードの説明文や入力欄のプレースホルダーなど、やや目立たない文字色 */
 
   /* --- Accent --- */
-  --accent: oklch(0.968 0.007 247.896); /* ボタンのホバー時やメニューのフォーカス時など、操作対象を示す背景色 */
+  --accent: oklch(86.863% 0.04906 270.011); /* ボタンのホバー時やメニューのフォーカス時など、操作対象を示す背景色 */
   --accent-foreground: oklch(0.208 0.042 265.755); /* Accent背景色の上に表示される文字色 */
 
   /* --- Destructive --- */
@@ -97,6 +106,16 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
+
+  /* --- Custom Theme: Blue-Purple --- */
+  --theme-background: oklch(0.98 0.01 270); /* 全体背景色 */
+  --category-background: oklch(0.94 0.03 270); /* カテゴリーアイテム背景色 */
+  --timer-background: oklch(0.94 0.03 270); /* タイマー背景色 */
+  --header-background: oklch(0.96 0.02 270); /* ヘッダー背景色 */
+  --side-panel-background: oklch(0.96 0.02 270); /* サイドパネル背景色 */
+  --item-hover-background: oklch(0.92 0.04 270); /* アイテムホバー時背景色 */
+  --theme-foreground: oklch(0.2 0.08 270); /* 通常文字・アイコン色 */
+  --theme-foreground-muted: oklch(0.5 0.05 270); /* 薄め文字・アイコン色 */
 }
 
 .dark {
@@ -112,7 +131,7 @@
   --secondary-foreground: oklch(0.984 0.003 247.858);
   --muted: oklch(0.279 0.041 260.031);
   --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
+  --accent: oklch(35.833% 0.04216 260.759);
   --accent-foreground: oklch(0.984 0.003 247.858);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
@@ -131,6 +150,16 @@
   --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.551 0.027 264.364);
+
+  /* --- Custom Theme: Blue-Purple --- */
+  --theme-background: oklch(0.15 0.05 270); /* 全体背景色 */
+  --category-background: oklch(0.2 0.06 270); /* カテゴリーアイテム背景色 */
+  --timer-background: oklch(0.2 0.06 270); /* タイマー背景色 */
+  --header-background: oklch(0.18 0.055 270); /* ヘッダー背景色 */
+  --side-panel-background: oklch(0.18 0.055 270); /* サイドパネル背景色 */
+  --item-hover-background: oklch(0.24 0.065 270); /* アイテムホバー時背景色 */
+  --theme-foreground: oklch(0.95 0.02 270); /* 通常文字・アイコン色 */
+  --theme-foreground-muted: oklch(0.7 0.04 270); /* 薄め文字・アイコン色 */
 }
 
 @layer base {
@@ -138,6 +167,6 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-theme-foreground;
   }
 }

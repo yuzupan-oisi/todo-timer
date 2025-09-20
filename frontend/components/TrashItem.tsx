@@ -16,7 +16,7 @@ const TrashItem: React.FC<TrashItemProps> = ({ task }) => {
 
   return (
     <div
-      className="flex items-center justify-between p-1 hover:bg-gray-100/10"
+      className="flex items-center justify-between p-1 hover:bg-item-hover-background"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >

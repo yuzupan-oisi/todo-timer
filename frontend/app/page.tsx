@@ -1,11 +1,13 @@
 import Workspace from "../components/Workspace";
+import { ThemeToggleButton } from "@/components/ThemeToggleButton";
 
 // プレースホルダーコンポーネント
 // 各コンポーネントは今後 `components/` ディレクトリに個別のファイルとして実装される想定
 
 const Header = () => (
-  <header className="bg-gray-800 p-4 border-b border-gray-700">
-    <h1 className="text-xl font-bold text-white">Header (Todo Timer)</h1>
+  <header className="bg-header-background p-4 border-b border-border flex items-center justify-between">
+    <h1 className="text-xl font-bold">Header (Todo Timer)</h1>
+    <ThemeToggleButton />
   </header>
 );
 
@@ -56,7 +58,7 @@ export default async function MainPage() {
   const categories = await getCategoriesAndTasks();
 
   return (
-    <div className="h-screen flex flex-col bg-gray-900 text-gray-300">
+    <div className="h-screen flex flex-col bg-theme-background">
       <Header />
       <Workspace categories={categories} />
     </div>
