@@ -6,7 +6,7 @@ import { ThemeToggleButton } from "@/components/ThemeToggleButton";
 
 const Header = () => (
   <header className="bg-header-background p-4 border-b border-border flex items-center justify-between">
-    <h1 className="text-xl font-bold">Header (Todo Timer)</h1>
+    <h1 className="text-xl font-bold">TODOタイマー</h1>
     <ThemeToggleButton />
   </header>
 );
