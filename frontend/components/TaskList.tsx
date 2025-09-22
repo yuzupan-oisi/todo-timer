@@ -1,17 +1,17 @@
-"use client";
+'use client'
 
-import React from "react";
-import TaskItem from "./TaskItem"; // TaskItemをインポート
+import React from 'react'
+import TaskItem from './TaskItem' // TaskItemをインポート
 
 interface Task {
-  id: number;
-  title: string;
-  category_id: number; // Add category_id
+  id: number
+  title: string
+  category_id: number // Add category_id
   // 他のタスクプロパティもここに追加
 }
 
 interface TaskListProps {
-  tasks: Task[];
+  tasks: Task[]
 }
 
 const TaskList: React.FC<TaskListProps> = ({ tasks }) => {
@@ -23,7 +23,7 @@ const TaskList: React.FC<TaskListProps> = ({ tasks }) => {
         tasks.map((task) => <TaskItem key={task.id} task={task} />)
       )}
     </div>
-  );
-};
+  )
+}
 
-export default TaskList;
+export default TaskList

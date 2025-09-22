@@ -1,7 +1,7 @@
-'use client';
+'use client'
 
-import React from 'react';
-import CompletedTaskItem from './CompletedTaskItem';
+import React from 'react'
+import CompletedTaskItem from './CompletedTaskItem'
 
 const CompletedTaskList = () => {
   // ダミーデータ
@@ -9,7 +9,7 @@ const CompletedTaskList = () => {
     { id: 1, title: '完了したタスク1' },
     { id: 2, title: '完了したタスク2' },
     { id: 3, title: '完了したタスク3' },
-  ];
+  ]
 
   return (
     <div className="mb-2">
@@ -17,7 +17,7 @@ const CompletedTaskList = () => {
         <CompletedTaskItem key={task.id} task={task} />
       ))}
     </div>
-  );
-};
+  )
+}
 
-export default CompletedTaskList;
+export default CompletedTaskList

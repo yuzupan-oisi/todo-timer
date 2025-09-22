@@ -1,21 +1,21 @@
-'use client';
+'use client'
 
-import React, { useState } from 'react';
-import CompletedTaskHeader from './CompletedTaskHeader';
-import CompletedTaskList from './CompletedTaskList';
+import React, { useState } from 'react'
+import CompletedTaskHeader from './CompletedTaskHeader'
+import CompletedTaskList from './CompletedTaskList'
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from '@/components/ui/accordion';
+} from '@/components/ui/accordion'
 
 const CompletedTaskSection = () => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false)
 
   const handleValueChange = (value: string) => {
-    setIsOpen(value === 'item-1');
-  };
+    setIsOpen(value === 'item-1')
+  }
 
   return (
     <div className="px-2">
@@ -30,7 +30,7 @@ const CompletedTaskSection = () => {
         </AccordionItem>
       </Accordion>
     </div>
-  );
-};
+  )
+}
 
-export default CompletedTaskSection;
+export default CompletedTaskSection

@@ -1,21 +1,21 @@
-'use client';
+'use client'
 
-import React, { useState } from 'react';
-import TrashHeader from './TrashHeader';
-import TrashList from './TrashList';
+import React, { useState } from 'react'
+import TrashHeader from './TrashHeader'
+import TrashList from './TrashList'
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from '@/components/ui/accordion';
+} from '@/components/ui/accordion'
 
 const TrashSection = () => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false)
 
   const handleValueChange = (value: string) => {
-    setIsOpen(value === 'item-1');
-  };
+    setIsOpen(value === 'item-1')
+  }
 
   return (
     <div className="px-2">
@@ -30,7 +30,7 @@ const TrashSection = () => {
         </AccordionItem>
       </Accordion>
     </div>
-  );
-};
+  )
+}
 
-export default TrashSection;
+export default TrashSection

@@ -1,9 +1,9 @@
-"use client"
+'use client'
 
-import * as React from "react"
-import * as AccordionPrimitive from "@radix-ui/react-accordion"
+import * as React from 'react'
+import * as AccordionPrimitive from '@radix-ui/react-accordion'
 
-import { cn } from "@/lib/utils"
+import { cn } from '@/lib/utils'
 
 function Accordion({
   ...props
@@ -18,7 +18,7 @@ function AccordionItem({
   return (
     <AccordionPrimitive.Item
       data-slot="accordion-item"
-      className={cn("border-b last:border-b-0", className)}
+      className={cn('border-b last:border-b-0', className)}
       {...props}
     />
   )
@@ -34,8 +34,8 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "focus-visible:border-ring focus-visible:ring-ring/50 flex flex-1 items-start justify-between rounded-md text-left text-sm font-medium transition-all outline-none hover:bg-item-hover-background focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50",
-          className
+          'focus-visible:border-ring focus-visible:ring-ring/50 hover:bg-item-hover-background flex flex-1 items-start justify-between rounded-md text-left text-sm font-medium transition-all outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50',
+          className,
         )}
         {...props}
       >

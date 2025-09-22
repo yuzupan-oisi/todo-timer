@@ -1,7 +1,7 @@
-import * as React from 'react';
-import { cva, type VariantProps } from 'class-variance-authority';
+import * as React from 'react'
+import { cva, type VariantProps } from 'class-variance-authority'
 
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/utils'
 
 const iconVariants = cva('material-icons', {
   variants: {
@@ -14,12 +14,12 @@ const iconVariants = cva('material-icons', {
   defaultVariants: {
     size: 'default',
   },
-});
+})
 
 export interface IconProps
   extends React.HTMLAttributes<HTMLSpanElement>,
     VariantProps<typeof iconVariants> {
-  name: string;
+  name: string
 }
 
 const Icon = React.forwardRef<HTMLSpanElement, IconProps>(
@@ -32,9 +32,9 @@ const Icon = React.forwardRef<HTMLSpanElement, IconProps>(
       >
         {name}
       </span>
-    );
-  }
-);
-Icon.displayName = 'Icon';
+    )
+  },
+)
+Icon.displayName = 'Icon'
 
-export { Icon, iconVariants };
+export { Icon, iconVariants }

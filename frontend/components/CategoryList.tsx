@@ -1,22 +1,22 @@
-"use client";
+'use client'
 
-import React from "react";
-import CategoryItem from "./CategoryItem"; // CategoryItemをインポート
+import React from 'react'
+import CategoryItem from './CategoryItem' // CategoryItemをインポート
 
 interface Task {
-  id: number;
-  title: string; // CategoryItemに渡すタスクの型に合わせる
-  category_id: number; // Add category_id
+  id: number
+  title: string // CategoryItemに渡すタスクの型に合わせる
+  category_id: number // Add category_id
 }
 
 interface Category {
-  id: number;
-  name: string;
-  tasks: Task[]; // CategoryItemに渡すタスクの型に合わせる
+  id: number
+  name: string
+  tasks: Task[] // CategoryItemに渡すタスクの型に合わせる
 }
 
 interface CategoryListProps {
-  categories: Category[];
+  categories: Category[]
 }
 
 const CategoryList: React.FC<CategoryListProps> = ({ categories }) => {
@@ -30,7 +30,7 @@ const CategoryList: React.FC<CategoryListProps> = ({ categories }) => {
         ))
       )}
     </div>
-  );
-};
+  )
+}
 
-export default CategoryList;
+export default CategoryList

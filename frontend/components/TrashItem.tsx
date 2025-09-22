@@ -1,22 +1,22 @@
-'use client';
+'use client'
 
-import React, { useState } from 'react';
-import { IconButton } from '@/components/ui/icon-button';
+import React, { useState } from 'react'
+import { IconButton } from '@/components/ui/icon-button'
 
 interface TrashItemProps {
   task: {
-    id: number;
-    title: string;
+    id: number
+    title: string
     // 他のタスクプロパティもここに追加
-  };
+  }
 }
 
 const TrashItem: React.FC<TrashItemProps> = ({ task }) => {
-  const [isHovered, setIsHovered] = useState(false);
+  const [isHovered, setIsHovered] = useState(false)
 
   return (
     <div
-      className="flex items-center justify-between p-1 hover:bg-item-hover-background"
+      className="hover:bg-item-hover-background flex items-center justify-between p-1"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -25,7 +25,9 @@ const TrashItem: React.FC<TrashItemProps> = ({ task }) => {
         {/* restore_from_trash / delete アイコンボタン */}
         <IconButton iconName={isHovered ? 'undo' : 'delete'} />
         {/* タスク名表示 */}
-        <span className="text-base font-medium text-gray-500">{task.title}</span>
+        <span className="text-base font-medium text-gray-500">
+          {task.title}
+        </span>
       </div>
 
       {/* 右寄せ */}
@@ -36,7 +38,7 @@ const TrashItem: React.FC<TrashItemProps> = ({ task }) => {
         <IconButton iconName="more_vert" />
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default TrashItem;
+export default TrashItem

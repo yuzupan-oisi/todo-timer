@@ -1,7 +1,7 @@
-import * as React from 'react';
-import { cva, type VariantProps } from 'class-variance-authority';
-import { cn } from '@/lib/utils';
-import { Icon, type IconProps } from '@/components/ui/icon';
+import * as React from 'react'
+import { cva, type VariantProps } from 'class-variance-authority'
+import { cn } from '@/lib/utils'
+import { Icon, type IconProps } from '@/components/ui/icon'
 
 const iconButtonVariants = cva(
   'inline-flex items-center justify-center rounded-full transition-colors disabled:pointer-events-none disabled:opacity-50',
@@ -16,14 +16,14 @@ const iconButtonVariants = cva(
     defaultVariants: {
       variant: 'ghost',
     },
-  }
-);
+  },
+)
 
 export interface IconButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof iconButtonVariants> {
-  iconName: string;
-  iconSize?: IconProps['size'];
+  iconName: string
+  iconSize?: IconProps['size']
 }
 
 const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
@@ -36,9 +36,9 @@ const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
       >
         <Icon name={iconName} size={iconSize} />
       </button>
-    );
-  }
-);
-IconButton.displayName = 'IconButton';
+    )
+  },
+)
+IconButton.displayName = 'IconButton'
 
-export { IconButton };
+export { IconButton }
