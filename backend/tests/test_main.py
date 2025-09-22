@@ -1,7 +1,6 @@
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 from app import crud, schemas
-from app.models import TaskStatus
 
 
 def test_read_categories(client: TestClient, db_session: Session):

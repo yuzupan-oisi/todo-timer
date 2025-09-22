@@ -1,7 +1,6 @@
 import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 from datetime import datetime
 
 from app.database import Base
@@ -24,7 +23,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 def seed_data():
     Base.metadata.create_all(bind=engine) # Create tables
 
-    db = TestingSessionLocal()
+    db = SessionLocal()
     try:
         # Create Categories
         category1 = Category(name="仕事", position=1.0, created_at=datetime.now(), updated_at=datetime.now())
