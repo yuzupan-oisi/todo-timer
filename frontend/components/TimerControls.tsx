@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { IconButton } from './ui/icon-button';
+import { IconButton } from '@/components/ui/icon-button';
 
 const TimerControls = () => {
   return (

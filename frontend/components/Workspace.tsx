@@ -16,7 +16,7 @@ import CurrentTaskDisplay from "./CurrentTaskDisplay";
 import TimerDisplay from "./TimerDisplay";
 import TimerControls from "./TimerControls";
 import Timer from "./Timer";
-import { IconButton } from './ui/icon-button';
+import { IconButton } from '@/components/ui/icon-button';
 
 interface Task {
   id: number;

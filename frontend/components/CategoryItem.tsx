@@ -5,8 +5,8 @@ import React from "react";
 import TaskList from "./TaskList";
 import CompletedTaskSection from "./CompletedTaskSection"; // Import CompletedTaskSection
 import TrashSection from "./TrashSection"; // Import TrashSection
-import { Icon } from "./ui/icon";
-import { Button } from "./ui/button";
+import { Icon } from "@/components/ui/icon";
+import { Button } from "@/components/ui/button";
 
 interface Task {
   id: number;

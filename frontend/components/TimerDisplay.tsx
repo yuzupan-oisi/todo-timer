@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { IconButton } from './ui/icon-button';
+import { IconButton } from '@/components/ui/icon-button';
 
 const TimePart = ({ value }: { value: string }) => (
   <div className="flex flex-col items-center gap-1">
