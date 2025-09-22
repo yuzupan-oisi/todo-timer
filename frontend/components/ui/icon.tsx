@@ -6,9 +6,9 @@ import { cn } from '@/lib/utils';
 const iconVariants = cva('material-icons', {
   variants: {
     size: {
-      default: '!text-2xl', // 24px
-      sm: '!text-xl', // 20px
-      lg: '!text-5xl', // 40px
+      default: '!text-2xl leading-none', // 24px
+      sm: '!text-xl leading-none', // 20px
+      lg: '!text-5xl leading-none', // 40px
     },
   },
   defaultVariants: {
