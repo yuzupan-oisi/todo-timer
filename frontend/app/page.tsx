@@ -1,5 +1,6 @@
 import Workspace from '../components/Workspace'
 import { ThemeToggleButton } from '@/components/ThemeToggleButton'
+import type { Category, Task } from '@/lib/types'
 
 // プレースホルダーコンポーネント
 // 各コンポーネントは今後 `components/` ディレクトリに個別のファイルとして実装される想定
@@ -10,18 +11,6 @@ const Header = () => (
     <ThemeToggleButton />
   </header>
 )
-
-interface Task {
-  id: number
-  title: string
-  category_id: number // Add category_id for mapping
-}
-
-interface Category {
-  id: number
-  name: string
-  tasks: Task[] // Tasks will be nested after fetching
-}
 
 async function getCategoriesAndTasks(): Promise<Category[]> {
   try {

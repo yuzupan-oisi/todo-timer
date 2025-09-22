@@ -7,12 +7,7 @@ import CompletedTaskSection from './CompletedTaskSection' // Import CompletedTas
 import TrashSection from './TrashSection' // Import TrashSection
 import { Icon } from '@/components/ui/icon'
 import { Button } from '@/components/ui/button'
-
-interface Task {
-  id: number
-  title: string // TaskListに渡すタスクの型に合わせる
-  category_id: number // Add category_id
-}
+import type { Task } from '../lib/types'
 
 interface CategoryItemProps {
   category: {

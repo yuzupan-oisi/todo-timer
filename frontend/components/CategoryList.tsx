@@ -2,18 +2,7 @@
 
 import React from 'react'
 import CategoryItem from './CategoryItem' // CategoryItemをインポート
-
-interface Task {
-  id: number
-  title: string // CategoryItemに渡すタスクの型に合わせる
-  category_id: number // Add category_id
-}
-
-interface Category {
-  id: number
-  name: string
-  tasks: Task[] // CategoryItemに渡すタスクの型に合わせる
-}
+import type { Category } from '../lib/types'
 
 interface CategoryListProps {
   categories: Category[]

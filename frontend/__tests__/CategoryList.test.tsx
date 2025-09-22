@@ -1,7 +1,8 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
-import CategoryList, { type Category } from '../components/CategoryList'
+import CategoryList from '../components/CategoryList'
+import type { Category } from '../lib/types'
 
 describe('CategoryList', () => {
   it('渡されたカテゴリーのリストを表示する', () => {

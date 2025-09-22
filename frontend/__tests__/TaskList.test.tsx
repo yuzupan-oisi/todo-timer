@@ -1,7 +1,8 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
-import TaskList, { type Task } from '../components/TaskList'
+import TaskList from '../components/TaskList'
+import type { Task } from '../lib/types'
 
 describe('TaskList', () => {
   it('渡されたタスクのリストを表示する', () => {

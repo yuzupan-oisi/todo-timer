@@ -2,13 +2,7 @@
 
 import React from 'react'
 import TaskItem from './TaskItem' // TaskItemをインポート
-
-interface Task {
-  id: number
-  title: string
-  category_id: number // Add category_id
-  // 他のタスクプロパティもここに追加
-}
+import type { Task } from '../lib/types'
 
 interface TaskListProps {
   tasks: Task[]

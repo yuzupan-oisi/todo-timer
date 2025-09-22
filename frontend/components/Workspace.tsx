@@ -17,18 +17,7 @@ import TimerDisplay from './TimerDisplay'
 import TimerControls from './TimerControls'
 import Timer from './Timer'
 import { IconButton } from '@/components/ui/icon-button'
-
-interface Task {
-  id: number
-  title: string
-  category_id: number
-}
-
-interface Category {
-  id: number
-  name: string
-  tasks: Task[]
-}
+import type { Category, Task } from '../lib/types'
 
 const CategorySection: React.FC<{ categories: Category[] }> = ({
   categories,
