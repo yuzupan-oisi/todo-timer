@@ -3,21 +3,10 @@
 
 import React from 'react'
 import CategoryList from './CategoryList'
-import CreateCategoryButton from './CreateCategoryButton'
-import CompletedTaskItem from './CompletedTaskItem'
-import CompletedTaskList from './CompletedTaskList'
-import CompletedTaskHeader from './CompletedTaskHeader'
-import CompletedTaskSection from './CompletedTaskSection'
-import TrashItem from './TrashItem'
-import TrashList from './TrashList'
-import TrashHeader from './TrashHeader'
-import TrashSection from './TrashSection'
 import CurrentTaskDisplay from './CurrentTaskDisplay'
-import TimerDisplay from './TimerDisplay'
-import TimerControls from './TimerControls'
 import Timer from './Timer'
 import { IconButton } from '@/components/ui/icon-button'
-import type { Category, Task } from '../lib/types'
+import type { Category } from '../lib/types'
 
 const CategorySection: React.FC<{ categories: Category[] }> = ({
   categories,
