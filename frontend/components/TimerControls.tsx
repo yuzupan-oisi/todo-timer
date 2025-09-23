@@ -1,9 +1,19 @@
-'use client';
+'use client'
 
-import React from 'react';
+import React from 'react'
+import { IconButton } from '@/components/ui/icon-button'
 
-const TimerControls = () => (
-  <div className="border border-gray-700 p-2 ml-4 mt-2">TimerControls</div>
-);
+const TimerControls = () => {
+  return (
+    <div className="flex items-center justify-center gap-4">
+      <IconButton iconName="pause" iconSize="lg" aria-label="Pause timer" />
+      <IconButton
+        iconName="play_arrow"
+        iconSize="lg"
+        aria-label="Start timer"
+      />
+    </div>
+  )
+}
 
-export default TimerControls;
+export default TimerControls

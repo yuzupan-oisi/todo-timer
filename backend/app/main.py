@@ -15,6 +15,3 @@ app.include_router(categories.router)
 @app.get("/")
 def read_root():
     return {"message": "Backend is running!"}
-
-
-

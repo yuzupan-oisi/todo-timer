@@ -1,11 +1,12 @@
-'use client';
+'use client'
 
-import React from 'react';
+import React from 'react'
 
 const CurrentTaskDisplay = () => (
-  <div className="border border-gray-700 p-2">
-    <h3 className="text-gray-200">CurrentTaskDisplay</h3>
+  <div>
+    <p className="text-muted-foreground text-sm">Category Name</p>
+    <p className="ml-4 text-lg font-bold">Task Name</p>
   </div>
-);
+)
 
-export default CurrentTaskDisplay;
+export default CurrentTaskDisplay

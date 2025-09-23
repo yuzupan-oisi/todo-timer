@@ -1,65 +1,39 @@
-"use client";
+'use client'
 // frontend/components/Workspace.tsx
 
-import React from "react";
-import CategoryList from "./CategoryList";
-import CreateCategoryButton from "./CreateCategoryButton";
-import CompletedTaskItem from "./CompletedTaskItem";
-import CompletedTaskList from "./CompletedTaskList";
-import CompletedTaskHeader from "./CompletedTaskHeader";
-import CompletedTaskSection from "./CompletedTaskSection";
-import TrashItem from "./TrashItem";
-import TrashList from "./TrashList";
-import TrashHeader from "./TrashHeader";
-import TrashSection from "./TrashSection";
-import CurrentTaskDisplay from "./CurrentTaskDisplay";
-import TimerDisplay from "./TimerDisplay";
-import TimerControls from "./TimerControls";
-import Timer from "./Timer";
-
-interface Task {
-  id: number;
-  title: string;
-  category_id: number;
-}
-
-interface Category {
-  id: number;
-  name: string;
-  tasks: Task[];
-}
+import React from 'react'
+import CategoryList from './CategoryList'
+import CurrentTaskDisplay from './CurrentTaskDisplay'
+import Timer from './Timer'
+import { IconButton } from '@/components/ui/icon-button'
+import type { Category } from '../lib/types'
 
 const CategorySection: React.FC<{ categories: Category[] }> = ({
   categories,
 }) => (
-  <>
-    <h3 className="text-gray-200">CategorySection</h3>
-    <CreateCategoryButton />
-    <CategoryList categories={categories} />
-  </>
-);
+  <div className="inline-block">
+    <div className="flex items-start gap-2 p-4">
+      <IconButton iconName="library_add" className="mt-2" />
+      <CategoryList categories={categories} />
+    </div>
+  </div>
+)
 
 const TaskPanel: React.FC<{ categories: Category[] }> = ({ categories }) => (
-  <div className="w-2/3 p-4 border-r border-gray-700 overflow-y-auto">
-    <h2 className="text-lg font-semibold mb-4 text-gray-100">TaskPanel</h2>
-    <div className="border border-gray-700 p-2 space-y-4">
-      <CategorySection categories={categories} />
-    </div>
+  <div className="bg-theme-background border-border grow overflow-y-auto border-r">
+    <CategorySection categories={categories} />
   </div>
-);
+)
 
 const SidePanel = () => (
-  <div className="w-1/3 p-4 overflow-y-auto">
-    <h2 className="text-lg font-semibold mb-4 text-gray-100">SidePanel</h2>
-    <div className="border border-gray-700 p-2 space-y-4">
-      <CurrentTaskDisplay />
-      <Timer />
-    </div>
+  <div className="bg-side-panel-background w-[400px] shrink-0 space-y-4 overflow-y-auto p-4">
+    <CurrentTaskDisplay />
+    <Timer />
   </div>
-);
+)
 
 interface WorkspaceProps {
-  categories: Category[];
+  categories: Category[]
 }
 
 const Workspace: React.FC<WorkspaceProps> = ({ categories }) => {
@@ -68,7 +42,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ categories }) => {
       <TaskPanel categories={categories} />
       <SidePanel />
     </main>
-  );
-};
+  )
+}
 
-export default Workspace;
+export default Workspace

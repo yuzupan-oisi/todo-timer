@@ -1,28 +1,16 @@
-"use client";
+'use client'
 
-import React from "react";
-import CategoryItem from "./CategoryItem"; // CategoryItemをインポート
-
-interface Task {
-  id: number;
-  title: string; // CategoryItemに渡すタスクの型に合わせる
-  category_id: number; // Add category_id
-}
-
-interface Category {
-  id: number;
-  name: string;
-  tasks: Task[]; // CategoryItemに渡すタスクの型に合わせる
-}
+import React from 'react'
+import CategoryItem from './CategoryItem' // CategoryItemをインポート
+import type { Category } from '../lib/types'
 
 interface CategoryListProps {
-  categories: Category[];
+  categories: Category[]
 }
 
 const CategoryList: React.FC<CategoryListProps> = ({ categories }) => {
   return (
-    <div className="border border-gray-700 p-2 ml-4">
-      <p>CategoryList</p>
+    <div className="flex items-start gap-2">
       {categories.length === 0 ? (
         <p>カテゴリーがありません。</p> // 日本語のメッセージに変更
       ) : (
@@ -31,7 +19,7 @@ const CategoryList: React.FC<CategoryListProps> = ({ categories }) => {
         ))
       )}
     </div>
-  );
-};
+  )
+}
 
-export default CategoryList;
+export default CategoryList

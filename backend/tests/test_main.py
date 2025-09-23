@@ -1,7 +1,6 @@
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 from app import crud, schemas
-from app.models import TaskStatus
 
 
 def test_read_categories(client: TestClient, db_session: Session):
@@ -16,15 +15,11 @@ def test_read_categories(client: TestClient, db_session: Session):
     )
     crud.create_task(
         db_session,
-        schemas.TaskCreate(
-            title="Task 1", position=1.0, category_id=category1.id
-        ),
+        schemas.TaskCreate(title="Task 1", position=1.0, category_id=category1.id),
     )
     crud.create_task(
         db_session,
-        schemas.TaskCreate(
-            title="Task 2", position=2.0, category_id=category1.id
-        ),
+        schemas.TaskCreate(title="Task 2", position=2.0, category_id=category1.id),
     )
     crud.create_category(
         db_session, schemas.CategoryCreate(name="Category 2", position=2.0)
