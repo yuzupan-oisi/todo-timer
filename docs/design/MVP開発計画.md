@@ -24,9 +24,9 @@
     - この段階ではAPIは実装しない。
 - **DBスキーマ:**
     - `categories` テーブル: カテゴリー情報を格納。
-        - `id` (PK), `name`, `position`, `created_at`, `updated_at`
+        - `id` (PK), `name`, `position` (DOUBLE), `created_at`, `updated_at`
     - `tasks` テーブル: タスク情報を格納。
-        - `id` (PK), `category_id` (FK), `title`, `status` (`ENUM('todo', 'doing', 'paused', 'completed', 'trash')`), `position`, `completed_at`, `created_at`, `updated_at`
+        - `id` (PK), `category_id` (FK), `title`, `status` (`ENUM('todo', 'doing', 'paused', 'completed', 'trash')`), `position` (DOUBLE), `completed_at`, `created_at`, `updated_at`
     - `time_logs` テーブル: タスクの作業セッション履歴を格納。
         - `id` (PK), `task_id` (FK), `start_time`, `end_time`
     - `Category`と`Task`は1対多のリレーションを持ち、`Task`と`TimeLog`も1対多のリレーションを持つ。
@@ -88,13 +88,13 @@
     - 各`CategoryItem`に、カテゴリー名とタスクの集計情報（総数、完了数、合計時間）が正しく表示されること。
     - `TaskList`に「未完了（`todo`, `in_progress`, `paused`）」のタスクのみが表示されること。
     - `CompletedTaskList`に「完了済み（`completed`）」のタスクのみが表示されること。
-    - `TrashList`に「ゴミ箱（`trashed`）」のタスクのみが表示されること。
+    - `TrashList`に「ゴミ箱（`trash`）」のタスクのみが表示されること。
     - `CompletedTaskHeader`に、完了タスクの総数と、それらの合計実行時間が表示されること。
 - **テストケース例:**
-    - **Backend (正常系):** DBに3つのカテゴリーと5つのタスク（todo: 2, completed: 2, trashed: 1）が存在する場合、`GET /api/categories`が3つのカテゴリー情報と5つのタスク情報を含むJSONを返すこと。
+    - **Backend (正常系):** DBに3つのカテゴリーと5つのタスク（todo: 2, completed: 2, trash: 1）が存在する場合、`GET /api/categories`が3つのカテゴリー情報と5つのタスク情報を含むJSONを返すこと。
     - **Backend (正常系):** カテゴリーAに紐づくタスクが3つ（うち完了1つ）あり、それらのタスクに記録された`time_logs`の合計時間が60分の場合、APIレスポンスのカテゴリーAの集計情報が `{ total_tasks: 3, completed_tasks: 1, total_elapsed_time: 3600 }` のようになっていること。
     - **Frontend (正常系):** APIが3つのカテゴリーを返した場合、`CategoryList`が3つの`CategoryItem`をレンダリングすること。
-    - **Frontend (正常系):** APIが5つのタスク（todo: 2, completed: 2, trashed: 1）を返した場合、`TaskList`が2つの`TaskItem`を、`CompletedTaskList`が2つの`CompletedTaskItem`を、`TrashList`が1つの`TrashItem`をレンダリングすること。
+    - **Frontend (正常系):** APIが5つのタスク（todo: 2, completed: 2, trash: 1）を返した場合、`TaskList`が2つの`TaskItem`を、`CompletedTaskList`が2つの`CompletedTaskItem`を、`TrashList`が1つの`TrashItem`をレンダリングすること。
     - **Frontend (正常系):** `CategoryItem`に表示されるタスク総数が、APIから取得した実際のタスク数と一致すること。
     - **Frontend (正常系):** `CompletedTaskHeader`に表示される完了タスク数が「2」であり、合計時間も正しく計算されて表示されること。
     - **Frontend (エッジケース):** タスクが1つも存在しないカテゴリーが正しく表示されること（タスク総数などが0と表示される）。
@@ -177,7 +177,7 @@
     - `PATCH /api/tasks/{task_id}/trash`: タスクをゴミ箱に移動する。
     - `PATCH /api/tasks/{task_id}/restore`: タスクを元の状態に戻す。
 - **DBスキーマ:**
-    - `tasks`テーブルの`status`フィールド（例: `todo`, `completed`, `trashed`）を更新する。
+    - `tasks`テーブルの`status`フィールド（例: `todo`, `completed`, `trash`）を更新する。
 - **UI/UX:**
     - `TaskItem`のメニューから「ゴミ箱へ」などの操作を選択できる。
     - `CompletedTaskItem`や`TrashItem`では左の「タスクを戻す」アイコンボタンを押すとtodoの状態に戻る。
@@ -245,7 +245,7 @@
 - **テストケース例:**
     - **Frontend (正常系):** `TaskItem`の「開始」ボタンを押すと、`SidePanel`にそのタスク名が表示され、タイマーが0からカウントアップを始めること。
     - **Frontend (正常系):** 実行中のタスクに対応する`TaskItem`の背景色が変化すること。
-    - **Backend (正常系):** `PATCH /api/tasks/{task_id}/complete`を呼び出すと、`elapsed_time`が更新され、`status`が`completed`になること。
+    - **Backend (正常系):** `PATCH /api/tasks/{task_id}/complete`を呼び出すと、対象タスクの最新の`time_logs`レコードの`end_time`が更新され、タスクの`status`が`completed`になること。
     - **Frontend (境界値):** タイマーを0秒で完了させた場合の動作を確認する。
 
 ---
