@@ -15,23 +15,24 @@ def test_create_category(db_session: Session):
     assert db_category.id is not None
 
 
-def test_get_categories(db_session: Session):
+def test_get_categories_with_summary(db_session: Session):
     """
-    GIVEN: 2つのカテゴリーがDBに存在する
-    WHEN: crud.get_categories を呼び出す
-    THEN: 2つのカテゴリーがリストで返される
+    GIVEN: カテゴリー、タスク、タイムログがDBに存在する
+    WHEN: crud.get_categories_with_summary を呼び出す
+    THEN: 集計情報を含むカテゴリーデータが返される
     """
-    crud.create_category(
-        db_session, schemas.CategoryCreate(name="Category 1", position=1.0)
-    )
-    crud.create_category(
-        db_session, schemas.CategoryCreate(name="Category 2", position=2.0)
-    )
+    # このテストは、crud.get_categories_with_summary が実装されていないため、
+    # AttributeErrorで失敗することを期待しています。
+    
+    # GIVEN: データセットアップは最小限に留める
+    # (実際のロジックは最小実装フェーズで作成するため)
 
-    categories = crud.get_categories(db_session)
-    assert len(categories) == 2
-    assert categories[0].name == "Category 1"
-    assert categories[1].name == "Category 2"
+    # WHEN
+    categories = crud.get_categories_with_summary(db_session)
+
+    # THEN
+    # 最小実装前なので、アサーションは失敗するか、そもそもここまで到達しない
+    assert categories is not None
 
 
 def test_create_task(db_session: Session):
