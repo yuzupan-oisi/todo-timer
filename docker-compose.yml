@@ -3,7 +3,7 @@ services:
   db:
     image: mysql:8.0
     container_name: todo_db
-    platform: linux/amd64 # M1/M2 Macでの互換性のため
+    platform: linux/amd64
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
@@ -21,7 +21,29 @@ services:
       interval: 3s
       start_period: 30s
 
-  # 2. Backend Service (FastAPI)
+  # 2. Test Database Service (MySQL)
+  test_db:
+    image: mysql:8.0
+    container_name: todo_test_db
+    platform: linux/amd64
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_TEST_DATABASE} # Use the test DB name
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - ./db/test_data:/var/lib/mysql # Use a separate volume
+    ports:
+      - "3307:3306" # Map to a different host port
+    restart: always
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u${MYSQL_USER}", "-p${MYSQL_PASSWORD}"]
+      timeout: 20s
+      retries: 10
+      interval: 3s
+      start_period: 30s
+
+  # 3. Backend Service (FastAPI)
   backend:
     build: ./backend
     container_name: todo_backend
@@ -33,12 +55,15 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      test_db: # Add dependency on test_db
+        condition: service_healthy
     environment:
       - DATABASE_URL=mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db/${MYSQL_DATABASE}
+      - TEST_DATABASE_URL=mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@test_db/${MYSQL_TEST_DATABASE}
       - PYTHONPATH=/app
     restart: always
 
-  # 3. Frontend Service (Next.js)
+  # 4. Frontend Service (Next.js)
   frontend:
     build: ./frontend
     container_name: todo_frontend
@@ -55,3 +80,4 @@ services:
 
 volumes:
   db-data:
+  test-db-data:

@@ -10,15 +10,15 @@ router = APIRouter()
 
 @router.get(
     "/api/categories",
-    response_model=List[schemas.Category],
-    summary="カテゴリー一覧を取得",
-    description="登録されているすべてのカテゴリーを、関連するタスクも含めて一覧で取得します。",
+    response_model=List[schemas.CategoryWithSummary],
+    summary="カテゴリーとタスクの一覧（集計情報付き）を取得",
+    description="登録されているすべてのカテゴリーを、タスクの集計情報（総数、完了数、合計時間）および関連タスクと共に一覧で取得します。",
 )
-def read_categories(
-    skip: int = 0, limit: int = 100, db: Session = Depends(get_db)
-) -> List[schemas.Category]:
+def read_categories_with_summary(
+    db: Session = Depends(get_db),
+) -> List[schemas.CategoryWithSummary]:
     """
-    カテゴリー一覧を取得するAPIエンドポイント。
+    集計情報付きのカテゴリー一覧を取得するAPIエンドポイント。
     """
-    categories = crud.get_categories(db, skip=skip, limit=limit)
+    categories = crud.get_categories_with_summary(db=db)
     return categories

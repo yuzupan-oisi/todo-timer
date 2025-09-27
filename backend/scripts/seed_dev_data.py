@@ -1,31 +1,26 @@
 import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from datetime import datetime
+from datetime import datetime, timedelta  # timedelta を追加
 
 from app.database import Base
-from app.models import Category, Task, TaskStatus
+from app.models import Category, Task, TaskStatus, TimeLog  # TimeLog を追加
 
 # This script is for seeding the development database.
-# It expects MYSQL_USER, MYSQL_PASSWORD, and MYSQL_DATABASE environment variables to be set.
-MYSQL_USER = os.getenv("MYSQL_USER")
-MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD")
-MYSQL_DATABASE = os.getenv("MYSQL_DATABASE")
+# It expects DATABASE_URL environment variable to be set.
+DATABASE_URL = os.getenv("DATABASE_URL")
 
-if not all([MYSQL_USER, MYSQL_PASSWORD, MYSQL_DATABASE]):
-    raise ValueError(
-        "MYSQL_USER, MYSQL_PASSWORD, or MYSQL_DATABASE environment variable is not set."
-    )
+if not DATABASE_URL:
+    raise ValueError("DATABASE_URL environment variable is not set.")
 
-SQLALCHEMY_DATABASE_URL = (
-    f"mysql+pymysql://{MYSQL_USER}:{MYSQL_PASSWORD}@db/{MYSQL_DATABASE}"
-)
+SQLALCHEMY_DATABASE_URL = DATABASE_URL
 
 engine = create_engine(SQLALCHEMY_DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 def seed_data():
+    Base.metadata.drop_all(bind=engine)  # Drop existing tables
     Base.metadata.create_all(bind=engine)  # Create tables
 
     db = SessionLocal()
@@ -69,7 +64,7 @@ def seed_data():
         task2 = Task(
             category_id=category1.id,
             title="会議準備",
-            status=TaskStatus.todo,
+            status=TaskStatus.completed,  # 完了済みに変更
             position=2.0,
             created_at=datetime.now(),
             updated_at=datetime.now(),
@@ -91,6 +86,26 @@ def seed_data():
             updated_at=datetime.now(),
         )
         db.add_all([task1, task2, task3, task4])
+        db.commit()
+
+        # Refresh tasks to get their IDs
+        db.refresh(task1)
+        db.refresh(task2)
+        db.refresh(task3)
+        db.refresh(task4)
+
+        # Create TimeLogs for completed tasks
+        timelog1 = TimeLog(
+            task_id=task2.id,  # 会議準備 (完了済み)
+            start_time=datetime.now() - timedelta(minutes=60),
+            end_time=datetime.now() - timedelta(minutes=30),
+        )
+        timelog2 = TimeLog(
+            task_id=task4.id,  # Python学習 (進行中)
+            start_time=datetime.now() - timedelta(minutes=90),
+            end_time=datetime.now() - timedelta(minutes=45),
+        )
+        db.add_all([timelog1, timelog2])
         db.commit()
 
         print("Dummy data seeded successfully!")

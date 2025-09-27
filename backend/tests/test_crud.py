@@ -1,5 +1,7 @@
 from sqlalchemy.orm import Session
 from app import crud, schemas
+from datetime import datetime, timedelta
+from app.models import TaskStatus, TimeLog
 
 
 def test_create_category(db_session: Session):
@@ -15,23 +17,45 @@ def test_create_category(db_session: Session):
     assert db_category.id is not None
 
 
-def test_get_categories(db_session: Session):
+def test_get_categories_with_summary(db_session: Session):
     """
-    GIVEN: 2つのカテゴリーがDBに存在する
-    WHEN: crud.get_categories を呼び出す
-    THEN: 2つのカテゴリーがリストで返される
+    GIVEN: カテゴリー、タスク、タイムログがDBに存在する
+    WHEN: crud.get_categories_with_summary を呼び出す
+    THEN: 集計情報を含むカテゴリーデータが返される
     """
-    crud.create_category(
-        db_session, schemas.CategoryCreate(name="Category 1", position=1.0)
+    # GIVEN: データセットアップ
+    category_a = crud.create_category(
+        db_session, schemas.CategoryCreate(name="Category A", position=1.0)
     )
-    crud.create_category(
-        db_session, schemas.CategoryCreate(name="Category 2", position=2.0)
+    task_a1 = crud.create_task(
+        db_session,
+        schemas.TaskCreate(title="Task A1", position=1.0, category_id=category_a.id),
     )
+    task_a1.status = TaskStatus.completed
+    db_session.add(task_a1)  # status変更をコミット
+    db_session.commit()
 
-    categories = crud.get_categories(db_session)
-    assert len(categories) == 2
-    assert categories[0].name == "Category 1"
-    assert categories[1].name == "Category 2"
+    # タイムログ (合計3600秒 = 60分)
+    db_session.add(
+        TimeLog(
+            task_id=task_a1.id,
+            start_time=datetime.now() - timedelta(minutes=30),
+            end_time=datetime.now(),
+        )
+    )
+    db_session.commit()
+
+    # WHEN
+    categories = crud.get_categories_with_summary(db_session)
+
+    # THEN
+    assert len(categories) == 1
+    assert categories[0].name == "Category A"
+    assert categories[0].total_tasks == 1
+    assert categories[0].completed_tasks == 1
+    assert categories[0].total_elapsed_time == 1800  # 30分 = 1800秒
+    assert len(categories[0].tasks) == 1
+    assert categories[0].tasks[0].title == "Task A1"
 
 
 def test_create_task(db_session: Session):

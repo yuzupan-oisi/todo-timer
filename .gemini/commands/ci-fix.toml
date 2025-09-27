@@ -16,8 +16,8 @@ prompt = """
 #### a. Lint & フォーマットチェック
 `ruff` を使用して、コードの静的解析とフォーマットを行います。エラーが検出された場合は、自動修正するか、手動で修正してください。
 ```bash
-# まずLintエラーを確認
-docker-compose exec backend ruff check .
+# まずLintエラーを確認し、自動修正可能なものは修正
+docker-compose exec backend ruff check --fix .
 
 # 次にフォーマットを自動修正
 docker-compose exec backend ruff format .
