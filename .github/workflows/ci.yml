@@ -12,6 +12,21 @@ jobs:
     defaults:
       run:
         working-directory: ./backend
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root_password
+          MYSQL_DATABASE: test_tododb
+          MYSQL_USER: test_user
+          MYSQL_PASSWORD: test_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
     steps:
     - uses: actions/checkout@v4
     - name: Set up Python
@@ -24,11 +39,24 @@ jobs:
         pip install -r requirements.txt
     - name: Set PYTHONPATH
       run: echo "PYTHONPATH=$GITHUB_WORKSPACE/backend" >> $GITHUB_ENV
+    - name: Wait for MySQL to be ready
+      run: |
+        # Wait for MySQL to be healthy
+        for i in $(seq 1 10); do
+          if mysqladmin ping -h 127.0.0.1 -P 3306 -u test_user -ptest_password --silent; then
+            echo "MySQL is ready!"
+            break
+          fi
+          echo "Waiting for MySQL... ($i/10)"
+          sleep 5
+        done
     - name: Lint and Format Check with ruff
       run: |
         ruff check .
         ruff format --check .
     - name: Test with pytest
+      env:
+        TEST_DATABASE_URL: mysql+mysqlconnector://test_user:test_password@127.0.0.1:3306/test_tododb
       run: pytest
 
   frontend-ci:
