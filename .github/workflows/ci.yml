@@ -56,7 +56,7 @@ jobs:
         ruff format --check .
     - name: Test with pytest
       env:
-        TEST_DATABASE_URL: mysql+mysqlconnector://test_user:test_password@127.0.0.1:3306/test_tododb
+        TEST_DATABASE_URL: mysql+pymysql://test_user:test_password@127.0.0.1:3306/test_tododb
       run: pytest
 
   frontend-ci:
