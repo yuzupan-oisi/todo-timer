@@ -1,5 +1,7 @@
 from sqlalchemy.orm import Session
 from app import crud, schemas
+from datetime import datetime, timedelta
+from app.models import TaskStatus, TimeLog
 
 
 def test_create_category(db_session: Session):
@@ -13,10 +15,6 @@ def test_create_category(db_session: Session):
     assert db_category.name == "Test Category"
     assert db_category.position == 1.0
     assert db_category.id is not None
-
-
-from datetime import datetime, timedelta
-from app.models import TaskStatus, TimeLog
 
 
 def test_get_categories_with_summary(db_session: Session):
