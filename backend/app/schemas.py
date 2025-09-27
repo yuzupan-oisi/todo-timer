@@ -54,3 +54,9 @@ class Category(CategoryBase):
     tasks: List[Task] = []
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class CategoryWithSummary(Category):
+    total_tasks: int
+    completed_tasks: int
+    total_elapsed_time: int
