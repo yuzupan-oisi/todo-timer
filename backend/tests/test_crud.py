@@ -15,24 +15,42 @@ def test_create_category(db_session: Session):
     assert db_category.id is not None
 
 
+from datetime import datetime, timedelta
+from app.models import TaskStatus, TimeLog
+
 def test_get_categories_with_summary(db_session: Session):
     """
     GIVEN: カテゴリー、タスク、タイムログがDBに存在する
     WHEN: crud.get_categories_with_summary を呼び出す
     THEN: 集計情報を含むカテゴリーデータが返される
     """
-    # このテストは、crud.get_categories_with_summary が実装されていないため、
-    # AttributeErrorで失敗することを期待しています。
-    
-    # GIVEN: データセットアップは最小限に留める
-    # (実際のロジックは最小実装フェーズで作成するため)
+    # GIVEN: データセットアップ
+    category_a = crud.create_category(
+        db_session, schemas.CategoryCreate(name="Category A", position=1.0)
+    )
+    task_a1 = crud.create_task(
+        db_session,
+        schemas.TaskCreate(title="Task A1", position=1.0, category_id=category_a.id),
+    )
+    task_a1.status = TaskStatus.completed
+    db_session.add(task_a1) # status変更をコミット
+    db_session.commit()
+
+    # タイムログ (合計3600秒 = 60分)
+    db_session.add(TimeLog(task_id=task_a1.id, start_time=datetime.now() - timedelta(minutes=30), end_time=datetime.now()))
+    db_session.commit()
 
     # WHEN
     categories = crud.get_categories_with_summary(db_session)
 
     # THEN
-    # 最小実装前なので、アサーションは失敗するか、そもそもここまで到達しない
-    assert categories is not None
+    assert len(categories) == 1
+    assert categories[0].name == "Category A"
+    assert categories[0].total_tasks == 1
+    assert categories[0].completed_tasks == 1
+    assert categories[0].total_elapsed_time == 1800 # 30分 = 1800秒
+    assert len(categories[0].tasks) == 1
+    assert categories[0].tasks[0].title == "Task A1"
 
 
 def test_create_task(db_session: Session):

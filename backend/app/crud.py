@@ -6,23 +6,19 @@ from .models import TaskStatus
 
 
 from sqlalchemy import func, case, text
-from sqlalchemy.orm import Session, selectinload
-from typing import List
-
-from . import models, schemas
-from .models import TaskStatus
+from sqlalchemy.orm import selectinload
 
 
 # Category CRUD
-def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary]:
+def _get_category_summary_subquery(db: Session):
     """
-    すべてのカテゴリーを、関連するタスクの集計情報と共に取得します。
+    カテゴリーごとのタスク数、完了タスク数、合計経過時間の集計サブクエリを生成します。
     """
-    # 集計フィールドを定義
     total_tasks_sub = func.count(models.Task.id).label("total_tasks")
     completed_tasks_sub = func.count(
         case((models.Task.status == TaskStatus.completed, models.Task.id))
     ).label("completed_tasks")
+    # MySQLのTIMESTAMPDIFF関数を直接使用し、秒単位で差分を計算
     total_elapsed_time_sub = func.coalesce(
         func.sum(
             func.timestampdiff(
@@ -32,8 +28,7 @@ def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary
         0,
     ).label("total_elapsed_time")
 
-    # Categoryモデルに集計結果をロードするためのサブクエリを作成
-    subquery = (
+    return (
         db.query(
             models.Category.id.label("category_id"),
             total_tasks_sub,
@@ -46,14 +41,21 @@ def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary
         .subquery()
     )
 
-    # Categoryを主とし、サブクエリをJOINして集計結果を取得
-    # タスクとタイムログは別途 selectinload で読み込む
+
+def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary]:
+    """
+    すべてのカテゴリーを、関連するタスクの集計情報と共に取得します。
+    """
+    summary_subquery = _get_category_summary_subquery(db)
+
     results = (
-        db.query(models.Category, 
-                 subquery.c.total_tasks, 
-                 subquery.c.completed_tasks, 
-                 subquery.c.total_elapsed_time)
-        .outerjoin(subquery, models.Category.id == subquery.c.category_id)
+        db.query(
+            models.Category,
+            summary_subquery.c.total_tasks,
+            summary_subquery.c.completed_tasks,
+            summary_subquery.c.total_elapsed_time,
+        )
+        .outerjoin(summary_subquery, models.Category.id == summary_subquery.c.category_id)
         .order_by(models.Category.position)
         .options(
             selectinload(models.Category.tasks).selectinload(models.Task.time_logs)
@@ -61,7 +63,6 @@ def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary
         .all()
     )
 
-    # クエリ結果をスキーマにマッピング
     categories_with_summary = []
     for category, total, completed, elapsed in results:
         cat_summary = schemas.CategoryWithSummary(

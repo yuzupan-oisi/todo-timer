@@ -21,13 +21,22 @@ def test_read_categories_with_summary(client: TestClient, db_session: Session):
         schemas.TaskCreate(title="Task A1", position=1.0, category_id=category_a.id),
     )
     task_a1.status = TaskStatus.completed
+    db_session.add(task_a1)
+    db_session.commit()
+
     task_a2 = crud.create_task(
         db_session,
         schemas.TaskCreate(title="Task A2", position=2.0, category_id=category_a.id),
     )
+    db_session.add(task_a2)
+    db_session.commit()
+
     # タイムログ (合計3600秒 = 60分)
+    # task_a1 に30分
     db_session.add(TimeLog(task_id=task_a1.id, start_time=datetime.now() - timedelta(minutes=30), end_time=datetime.now()))
+    # task_a2 に30分
     db_session.add(TimeLog(task_id=task_a2.id, start_time=datetime.now() - timedelta(minutes=30), end_time=datetime.now()))
+    db_session.commit()
 
     # カテゴリーB: タスク1つ (未完了), タイムログなし
     category_b = crud.create_category(
@@ -43,7 +52,6 @@ def test_read_categories_with_summary(client: TestClient, db_session: Session):
     response = client.get("/api/categories")
 
     # THEN
-    # 実装が古いため、AssertionErrorまたはKeyErrorで失敗することを期待
     assert response.status_code == 200
     data = response.json()
     assert len(data) == 2
@@ -52,8 +60,11 @@ def test_read_categories_with_summary(client: TestClient, db_session: Session):
     assert data[0]["name"] == "Category A"
     assert data[0]["total_tasks"] == 2
     assert data[0]["completed_tasks"] == 1
+    # タイムログは合計60分 = 3600秒
     assert data[0]["total_elapsed_time"] == 3600
     assert len(data[0]["tasks"]) == 2
+    assert data[0]["tasks"][0]["title"] == "Task A1"
+    assert data[0]["tasks"][1]["title"] == "Task A2"
 
     # カテゴリーBの検証
     assert data[1]["name"] == "Category B"
@@ -61,6 +72,7 @@ def test_read_categories_with_summary(client: TestClient, db_session: Session):
     assert data[1]["completed_tasks"] == 0
     assert data[1]["total_elapsed_time"] == 0
     assert len(data[1]["tasks"]) == 1
+    assert data[1]["tasks"][0]["title"] == "Task B1"
 
 
 def test_read_categories_empty(client: TestClient, db_session: Session):

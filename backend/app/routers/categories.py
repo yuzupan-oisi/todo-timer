@@ -14,7 +14,9 @@ router = APIRouter()
     summary="カテゴリーとタスクの一覧（集計情報付き）を取得",
     description="登録されているすべてのカテゴリーを、タスクの集計情報（総数、完了数、合計時間）および関連タスクと共に一覧で取得します。",
 )
-def read_categories_with_summary(db: Session = Depends(get_db)) -> List[schemas.CategoryWithSummary]:
+def read_categories_with_summary(
+    db: Session = Depends(get_db),
+) -> List[schemas.CategoryWithSummary]:
     """
     集計情報付きのカテゴリー一覧を取得するAPIエンドポイント。
     """
