@@ -33,9 +33,21 @@ def test_read_categories_with_summary(client: TestClient, db_session: Session):
 
     # タイムログ (合計3600秒 = 60分)
     # task_a1 に30分
-    db_session.add(TimeLog(task_id=task_a1.id, start_time=datetime.now() - timedelta(minutes=30), end_time=datetime.now()))
+    db_session.add(
+        TimeLog(
+            task_id=task_a1.id,
+            start_time=datetime.now() - timedelta(minutes=30),
+            end_time=datetime.now(),
+        )
+    )
     # task_a2 に30分
-    db_session.add(TimeLog(task_id=task_a2.id, start_time=datetime.now() - timedelta(minutes=30), end_time=datetime.now()))
+    db_session.add(
+        TimeLog(
+            task_id=task_a2.id,
+            start_time=datetime.now() - timedelta(minutes=30),
+            end_time=datetime.now(),
+        )
+    )
     db_session.commit()
 
     # カテゴリーB: タスク1つ (未完了), タイムログなし
@@ -119,6 +131,7 @@ def test_read_categories_with_no_tasks(client: TestClient, db_session: Session):
 
 
 # 既存の他のテストは変更しない
+
 
 def test_read_tasks(client: TestClient, db_session: Session):
     """

@@ -1,19 +1,17 @@
 import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from datetime import datetime, timedelta # timedelta を追加
+from datetime import datetime, timedelta  # timedelta を追加
 
 from app.database import Base
-from app.models import Category, Task, TaskStatus, TimeLog # TimeLog を追加
+from app.models import Category, Task, TaskStatus, TimeLog  # TimeLog を追加
 
 # This script is for seeding the development database.
 # It expects DATABASE_URL environment variable to be set.
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 if not DATABASE_URL:
-    raise ValueError(
-        "DATABASE_URL environment variable is not set."
-    )
+    raise ValueError("DATABASE_URL environment variable is not set.")
 
 SQLALCHEMY_DATABASE_URL = DATABASE_URL
 
@@ -66,7 +64,7 @@ def seed_data():
         task2 = Task(
             category_id=category1.id,
             title="会議準備",
-            status=TaskStatus.completed, # 完了済みに変更
+            status=TaskStatus.completed,  # 完了済みに変更
             position=2.0,
             created_at=datetime.now(),
             updated_at=datetime.now(),
@@ -98,18 +96,17 @@ def seed_data():
 
         # Create TimeLogs for completed tasks
         timelog1 = TimeLog(
-            task_id=task2.id, # 会議準備 (完了済み)
+            task_id=task2.id,  # 会議準備 (完了済み)
             start_time=datetime.now() - timedelta(minutes=60),
             end_time=datetime.now() - timedelta(minutes=30),
         )
         timelog2 = TimeLog(
-            task_id=task4.id, # Python学習 (進行中)
+            task_id=task4.id,  # Python学習 (進行中)
             start_time=datetime.now() - timedelta(minutes=90),
             end_time=datetime.now() - timedelta(minutes=45),
         )
         db.add_all([timelog1, timelog2])
         db.commit()
-
 
         print("Dummy data seeded successfully!")
 

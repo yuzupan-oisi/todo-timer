@@ -18,6 +18,7 @@ def test_create_category(db_session: Session):
 from datetime import datetime, timedelta
 from app.models import TaskStatus, TimeLog
 
+
 def test_get_categories_with_summary(db_session: Session):
     """
     GIVEN: カテゴリー、タスク、タイムログがDBに存在する
@@ -33,11 +34,17 @@ def test_get_categories_with_summary(db_session: Session):
         schemas.TaskCreate(title="Task A1", position=1.0, category_id=category_a.id),
     )
     task_a1.status = TaskStatus.completed
-    db_session.add(task_a1) # status変更をコミット
+    db_session.add(task_a1)  # status変更をコミット
     db_session.commit()
 
     # タイムログ (合計3600秒 = 60分)
-    db_session.add(TimeLog(task_id=task_a1.id, start_time=datetime.now() - timedelta(minutes=30), end_time=datetime.now()))
+    db_session.add(
+        TimeLog(
+            task_id=task_a1.id,
+            start_time=datetime.now() - timedelta(minutes=30),
+            end_time=datetime.now(),
+        )
+    )
     db_session.commit()
 
     # WHEN
@@ -48,7 +55,7 @@ def test_get_categories_with_summary(db_session: Session):
     assert categories[0].name == "Category A"
     assert categories[0].total_tasks == 1
     assert categories[0].completed_tasks == 1
-    assert categories[0].total_elapsed_time == 1800 # 30分 = 1800秒
+    assert categories[0].total_elapsed_time == 1800  # 30分 = 1800秒
     assert len(categories[0].tasks) == 1
     assert categories[0].tasks[0].title == "Task A1"
 

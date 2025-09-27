@@ -25,7 +25,7 @@ for i in range(MAX_RETRIES):
         print("\nDatabase connection successful.")
         break
     except OperationalError as e:
-        print(f"\nDatabase connection failed (attempt {i+1}/{MAX_RETRIES}): {e}")
+        print(f"\nDatabase connection failed (attempt {i + 1}/{MAX_RETRIES}): {e}")
         if i < MAX_RETRIES - 1:
             print(f"Retrying in {RETRY_DELAY} seconds...")
             time.sleep(RETRY_DELAY)
@@ -70,6 +70,7 @@ def client(db_session):
     各テスト関数に対して、TestClientインスタンスを提供する。
     APIがテスト用のDBセッション(db_session)を使うように依存性をオーバーライドする。
     """
+
     def override_get_db():
         return db_session
 

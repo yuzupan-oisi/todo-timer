@@ -55,7 +55,9 @@ def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary
             summary_subquery.c.completed_tasks,
             summary_subquery.c.total_elapsed_time,
         )
-        .outerjoin(summary_subquery, models.Category.id == summary_subquery.c.category_id)
+        .outerjoin(
+            summary_subquery, models.Category.id == summary_subquery.c.category_id
+        )
         .order_by(models.Category.position)
         .options(
             selectinload(models.Category.tasks).selectinload(models.Task.time_logs)
