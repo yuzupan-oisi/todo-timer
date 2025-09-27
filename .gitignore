@@ -16,6 +16,7 @@ htmlcov/
 
 # Docker
 /db/data/
+/db/test_data/
 
 # IDE / OS
 .vscode/
