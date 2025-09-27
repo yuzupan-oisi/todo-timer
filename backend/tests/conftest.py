@@ -37,22 +37,10 @@ for i in range(MAX_RETRIES):
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
-# Override the get_db dependency to use the test database
-def override_get_db():
-    try:
-        db = TestingSessionLocal()
-        yield db
-    finally:
-        db.close()
-
-
-app.dependency_overrides[get_db] = override_get_db
-
-
 @pytest.fixture(scope="session", autouse=True)
-def setup_database(request):
+def setup_database():
     """
-    Fixture to create and drop the test database once per test session.
+    テストセッションの開始時にテーブルをすべて作成し、終了時にすべて削除する。
     """
     Base.metadata.create_all(bind=engine)
     yield
@@ -62,24 +50,29 @@ def setup_database(request):
 @pytest.fixture(scope="function")
 def db_session():
     """
-    Fixture to create a new database session for each test function,
-    and roll back all changes after the test completes.
+    各テスト関数に対して、ネストされたトランザクション内でDBセッションを提供する。
+    テスト終了後、トランザクションをロールバックして変更を元に戻す。
     """
     connection = engine.connect()
     transaction = connection.begin()
-    db = TestingSessionLocal(bind=connection)
-    try:
-        yield db
-    finally:
-        db.close()
-        transaction.rollback()
-        connection.close()
+    session = TestingSessionLocal(bind=connection)
+
+    yield session
+
+    session.close()
+    transaction.rollback()
+    connection.close()
 
 
-@pytest.fixture(scope="module")
-def client():
+@pytest.fixture(scope="function")
+def client(db_session):
     """
-    Fixture to provide a TestClient instance for the application.
+    各テスト関数に対して、TestClientインスタンスを提供する。
+    APIがテスト用のDBセッション(db_session)を使うように依存性をオーバーライドする。
     """
+    def override_get_db():
+        return db_session
+
+    app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as c:
         yield c

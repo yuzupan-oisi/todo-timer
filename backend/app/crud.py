@@ -14,7 +14,7 @@ from .models import TaskStatus
 
 
 # Category CRUD
-def get_categories_with_summary(db: Session) -> List[models.Category]:
+def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary]:
     """
     すべてのカテゴリーを、関連するタスクの集計情報と共に取得します。
     """
@@ -64,10 +64,18 @@ def get_categories_with_summary(db: Session) -> List[models.Category]:
     # クエリ結果をスキーマにマッピング
     categories_with_summary = []
     for category, total, completed, elapsed in results:
-        category.total_tasks = total or 0
-        category.completed_tasks = completed or 0
-        category.total_elapsed_time = elapsed or 0
-        categories_with_summary.append(category)
+        cat_summary = schemas.CategoryWithSummary(
+            id=category.id,
+            name=category.name,
+            position=category.position,
+            created_at=category.created_at,
+            updated_at=category.updated_at,
+            tasks=category.tasks,
+            total_tasks=total or 0,
+            completed_tasks=completed or 0,
+            total_elapsed_time=int(elapsed or 0),
+        )
+        categories_with_summary.append(cat_summary)
 
     return categories_with_summary
 
