@@ -11,10 +11,13 @@ const customJestConfig = {
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   // テスト環境を指定します
   testEnvironment: 'jest-environment-jsdom',
+  // テスト対象から除外するディレクトリを指定します
+  testPathIgnorePatterns: ['<rootDir>/__tests__/mocks/'],
   // モジュールのエイリアスを設定します
   moduleNameMapper: {
     '^@/components/(.*)$': '<rootDir>/components/$1',
     '^@/app/(.*)$': '<rootDir>/app/$1',
+    '^@/lib/(.*)$': '<rootDir>/lib/$1',
   },
 }
 
