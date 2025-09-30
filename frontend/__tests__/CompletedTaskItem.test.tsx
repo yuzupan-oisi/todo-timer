@@ -12,16 +12,14 @@ const mockTask: Task = {
   completed_at: '2023-09-29T10:00:00Z',
   created_at: '2023-09-29T09:00:00Z',
   updated_at: '2023-09-29T10:00:00Z',
+  elapsed_time: 1800,
 };
 
 describe('CompletedTaskItem', () => {
-  it('タスクのタイトルと完了日時を表示する', () => {
+  it('タスク情報（タスク名、実施時間）が正しく表示される', () => {
     render(<CompletedTaskItem task={mockTask} />);
 
     expect(screen.getByText('完了タスク')).toBeInTheDocument();
-    // 完了日時がフォーマットされて表示されることを確認
-    // `format` は `date-fns` などのライブラリを想定
-    // ここでは単純な文字列チェック
-    expect(screen.getByText(/09\/29 10:00/)).toBeInTheDocument();
+    expect(screen.getByText('00:30')).toBeInTheDocument();
   });
 });

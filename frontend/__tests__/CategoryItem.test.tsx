@@ -9,10 +9,13 @@ const mockCategory: Category = {
   created_at: '',
   updated_at: '',
   tasks: [
-    { id: 1, category_id: 1, title: 'T1', status: 'completed', position: 1, completed_at: '2023-01-01T00:00:00Z', created_at: '', updated_at: '' },
-    { id: 2, category_id: 1, title: 'T2', status: 'todo', position: 2, completed_at: null, created_at: '', updated_at: '' },
-    { id: 3, category_id: 1, title: 'T3', status: 'doing', position: 3, completed_at: null, created_at: '', updated_at: '' },
+    { id: 1, category_id: 1, title: 'T1', status: 'completed', position: 1, completed_at: '2023-01-01T00:00:00Z', created_at: '', updated_at: '', elapsed_time: 1800 },
+    { id: 2, category_id: 1, title: 'T2', status: 'todo', position: 2, completed_at: null, created_at: '', updated_at: '', elapsed_time: 0 },
+    { id: 3, category_id: 1, title: 'T3', status: 'doing', position: 3, completed_at: null, created_at: '', updated_at: '', elapsed_time: 0 },
   ],
+  total_tasks: 3,
+  completed_tasks: 1,
+  total_elapsed_time: 1800
 };
 
 // Mock a function to format elapsed time

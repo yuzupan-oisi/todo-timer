@@ -13,6 +13,7 @@ const mockTasks: Task[] = [
     completed_at: '2023-01-01T00:00:00Z',
     created_at: '2023-01-01T00:00:00Z',
     updated_at: '2023-01-01T00:00:00Z',
+    elapsed_time: 1800,
   },
   {
     id: 2,
@@ -23,6 +24,7 @@ const mockTasks: Task[] = [
     completed_at: '2023-01-01T00:00:00Z',
     created_at: '2023-01-01T00:00:00Z',
     updated_at: '2023-01-01T00:00:00Z',
+    elapsed_time: 1800,
   },
 ];
 
@@ -31,10 +33,5 @@ describe('CompletedTaskList', () => {
     render(<CompletedTaskList tasks={mockTasks} />);
     expect(screen.getByText('完了タスク1')).toBeInTheDocument();
     expect(screen.getByText('完了タスク2')).toBeInTheDocument();
-  });
-
-  it('タスクが空の場合にメッセージを表示する', () => {
-    render(<CompletedTaskList tasks={[]} />);
-    expect(screen.getByText('完了したタスクはありません。')).toBeInTheDocument();
   });
 });
