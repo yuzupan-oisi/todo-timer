@@ -6,6 +6,8 @@ import { Icon } from '@/components/ui/icon'
 import { Button } from '@/components/ui/button'
 import type { Category } from '../lib/types'
 import { formatTime, separateTasksByStatus } from '@/lib/utils'
+import CompletedTaskSection from './CompletedTaskSection'
+import TrashSection from './TrashSection'
 
 interface CategoryItemProps {
   category: Category

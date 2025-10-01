@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event' // インポート
 import Workspace from '@/components/Workspace'
 import { Category } from '@/lib/types'
 
-import { mockCategories } from '../__mocks__/data'
+import { mockCategories } from './__mocks__/data'
 
 global.fetch = jest.fn()
 
