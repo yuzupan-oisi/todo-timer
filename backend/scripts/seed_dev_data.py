@@ -1,10 +1,13 @@
+# docker-compose exec backend python /app/scripts/seed_dev_data.py で実行
+
 import os
+import json
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from datetime import datetime, timedelta  # timedelta を追加
+from datetime import datetime, timedelta
 
 from app.database import Base
-from app.models import Category, Task, TaskStatus, TimeLog  # TimeLog を追加
+from app.models import Category, Task, TaskStatus, TimeLog
 
 # This script is for seeding the development database.
 # It expects DATABASE_URL environment variable to be set.
@@ -18,6 +21,7 @@ SQLALCHEMY_DATABASE_URL = DATABASE_URL
 engine = create_engine(SQLALCHEMY_DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
+SEED_DATA_FILE = os.path.join(os.path.dirname(__file__), "seed_data.json")
 
 def seed_data():
     Base.metadata.drop_all(bind=engine)  # Drop existing tables
@@ -25,87 +29,77 @@ def seed_data():
 
     db = SessionLocal()
     try:
-        # Create Categories
-        category1 = Category(
-            name="仕事",
-            position=1.0,
-            created_at=datetime.now(),
-            updated_at=datetime.now(),
-        )
-        category2 = Category(
-            name="プライベート",
-            position=2.0,
-            created_at=datetime.now(),
-            updated_at=datetime.now(),
-        )
-        category3 = Category(
-            name="学習",
-            position=3.0,
-            created_at=datetime.now(),
-            updated_at=datetime.now(),
-        )
-        db.add_all([category1, category2, category3])
+        with open(SEED_DATA_FILE, "r", encoding="utf-8") as f:
+            seed_data_json = json.load(f)
+
+        category_map = {}
+        task_map = {}
+        all_tasks = []
+        all_timelogs = []
+
+        # Create Categories and Tasks
+        for cat_data in seed_data_json:
+            category = Category(
+                name=cat_data["name"],
+                position=cat_data["position"],
+                created_at=datetime.now(),
+                updated_at=datetime.now(),
+            )
+            db.add(category)
+            db.flush()  # Flush to get category.id
+            db.refresh(category)
+            category_map[category.name] = category
+
+            for task_data in cat_data["tasks"]:
+                task = Task(
+                    category_id=category.id,
+                    title=task_data["title"],
+                    status=TaskStatus[task_data["status"]], # Convert string to enum
+                    position=task_data["position"],
+                    created_at=datetime.now(),
+                    updated_at=datetime.now(),
+                )
+                db.add(task)
+                all_tasks.append(task)
+
         db.commit()
 
-        # Refresh categories to get their IDs
-        db.refresh(category1)
-        db.refresh(category2)
-        db.refresh(category3)
+        # Refresh all tasks to get their IDs
+        for task in all_tasks:
+            db.refresh(task)
+            task_map[task.title] = task
 
-        # Create Tasks
-        task1 = Task(
-            category_id=category1.id,
-            title="資料作成",
-            status=TaskStatus.todo,
-            position=1.0,
-            created_at=datetime.now(),
-            updated_at=datetime.now(),
-        )
-        task2 = Task(
-            category_id=category1.id,
-            title="会議準備",
-            status=TaskStatus.completed,  # 完了済みに変更
-            position=2.0,
-            created_at=datetime.now(),
-            updated_at=datetime.now(),
-        )
-        task3 = Task(
-            category_id=category2.id,
-            title="買い物",
-            status=TaskStatus.todo,
-            position=1.0,
-            created_at=datetime.now(),
-            updated_at=datetime.now(),
-        )
-        task4 = Task(
-            category_id=category3.id,
-            title="Python学習",
-            status=TaskStatus.doing,
-            position=1.0,
-            created_at=datetime.now(),
-            updated_at=datetime.now(),
-        )
-        db.add_all([task1, task2, task3, task4])
-        db.commit()
+        # Create TimeLogs
+        for cat_data in seed_data_json:
+            for task_data in cat_data["tasks"]:
+                if "timelogs" in task_data:
+                    task = task_map[task_data["title"]]
+                    for timelog_data in task_data["timelogs"]:
+                        now = datetime.now()
+                        start_time = now
+                        end_time = now
 
-        # Refresh tasks to get their IDs
-        db.refresh(task1)
-        db.refresh(task2)
-        db.refresh(task3)
-        db.refresh(task4)
+                        if "start_offset_minutes" in timelog_data:
+                            start_time -= timedelta(minutes=timelog_data["start_offset_minutes"])
+                        if "end_offset_minutes" in timelog_data:
+                            end_time -= timedelta(minutes=timelog_data["end_offset_minutes"])
+                        if "start_offset_hours" in timelog_data:
+                            start_time -= timedelta(hours=timelog_data["start_offset_hours"])
+                        if "end_offset_hours" in timelog_data:
+                            end_time -= timedelta(hours=timelog_data["end_offset_hours"])
+                        if "start_offset_days" in timelog_data:
+                            start_time -= timedelta(days=timelog_data["start_offset_days"])
+                        if "end_offset_days" in timelog_data:
+                            end_time -= timedelta(days=timelog_data["end_offset_days"])
 
-        # Create TimeLogs for completed tasks
-        timelog1 = TimeLog(
-            task_id=task2.id,  # 会議準備 (完了済み)
-            start_time=datetime.now() - timedelta(minutes=60),
-            end_time=datetime.now() - timedelta(minutes=30),
-        )
-        timelog2 = TimeLog(
-            task_id=task4.id,  # Python学習 (進行中)
-            start_time=datetime.now() - timedelta(minutes=90),
-            end_time=datetime.now() - timedelta(minutes=45),
-        )
-        db.add_all([timelog1, timelog2])
+                        timelog = TimeLog(
+                            task_id=task.id,
+                            start_time=start_time,
+                            end_time=end_time,
+                        )
+                        all_timelogs.append(timelog)
+        
+        db.add_all(all_timelogs)
         db.commit()
 
         print("Dummy data seeded successfully!")

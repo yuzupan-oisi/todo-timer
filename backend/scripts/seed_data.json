@@ -1,0 +1,169 @@
+[
+  {
+    "name": "仕事",
+    "position": 1.0,
+    "tasks": [
+      {
+        "title": "資料作成",
+        "status": "todo",
+        "position": 1.0
+      },
+      {
+        "title": "会議準備",
+        "status": "completed",
+        "position": 2.0,
+        "timelogs": [
+          {
+            "start_offset_minutes": 60,
+            "end_offset_minutes": 30
+          }
+        ]
+      },
+      {
+        "title": "企画書レビュー",
+        "status": "todo",
+        "position": 3.0
+      },
+      {
+        "title": "週次報告書作成",
+        "status": "doing",
+        "position": 4.0,
+        "timelogs": [
+          {
+            "start_offset_minutes": 120,
+            "end_offset_minutes": 60
+          }
+        ]
+      },
+      {
+        "title": "顧客へのプレゼン準備",
+        "status": "todo",
+        "position": 5.0
+      },
+      {
+        "title": "新規プロジェクトの要件定義",
+        "status": "doing",
+        "position": 6.0,
+        "timelogs": [
+          {
+            "start_offset_minutes": 180,
+            "end_offset_minutes": 150
+          }
+        ]
+      },
+      {
+        "title": "チームミーティング",
+        "status": "completed",
+        "position": 7.0,
+        "timelogs": [
+          {
+            "start_offset_days": 3,
+            "start_offset_hours": 1,
+            "end_offset_days": 3,
+            "end_offset_minutes": 30
+          }
+        ]
+      },
+      {
+        "title": "経費精算",
+        "status": "completed",
+        "position": 8.0,
+        "timelogs": [
+          {
+            "start_offset_days": 4,
+            "start_offset_minutes": 45,
+            "end_offset_days": 4,
+            "end_offset_minutes": 15
+          }
+        ]
+      },
+      {
+        "title": "メール返信",
+        "status": "todo",
+        "position": 9.0
+      },
+      {
+        "title": "技術調査",
+        "status": "completed",
+        "position": 10.0,
+        "timelogs": [
+          {
+            "start_offset_days": 5,
+            "start_offset_hours": 2,
+            "end_offset_days": 5,
+            "end_offset_hours": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "プライベート",
+    "position": 2.0,
+    "tasks": [
+      {
+        "title": "買い物",
+        "status": "todo",
+        "position": 1.0
+      },
+      {
+        "title": "ジムに行く",
+        "status": "completed",
+        "position": 2.0,
+        "timelogs": [
+          {
+            "start_offset_days": 1,
+            "start_offset_hours": 2,
+            "end_offset_days": 1,
+            "end_offset_hours": 1
+          }
+        ]
+      },
+      {
+        "title": "友人と食事",
+        "status": "todo",
+        "position": 3.0
+      },
+      {
+        "title": "古いメモ",
+        "status": "trash",
+        "position": 4.0
+      }
+    ]
+  },
+  {
+    "name": "学習",
+    "position": 3.0,
+    "tasks": [
+      {
+        "title": "Python学習",
+        "status": "doing",
+        "position": 1.0,
+        "timelogs": [
+          {
+            "start_offset_minutes": 90,
+            "end_offset_minutes": 45
+          }
+        ]
+      },
+      {
+        "title": "英語の勉強",
+        "status": "todo",
+        "position": 2.0
+      },
+      {
+        "title": "新しい技術調査",
+        "status": "completed",
+        "position": 3.0,
+        "timelogs": [
+          {
+            "start_offset_days": 2,
+            "start_offset_hours": 3,
+            "end_offset_days": 2,
+            "end_offset_hours": 1
+          }
+        ]
+      }
+    ]
+  }
+]
