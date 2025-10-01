@@ -1,27 +1,23 @@
-export interface TimeLog {
+export type Task = {
   id: number
-  start_time: string
-  end_time: string | null
-  task_id: number
-}
-
-export interface Task {
-  id: number
-  title: string
-  position: number
   category_id: number
-  status: 'todo' | 'doing' | 'done'
+  title: string
+  status: 'todo' | 'doing' | 'paused' | 'completed' | 'trash'
+  position: number
   completed_at: string | null
   created_at: string
   updated_at: string
-  time_logs: TimeLog[]
+  elapsed_time: number
 }
 
-export interface Category {
+export type Category = {
   id: number
   name: string
   position: number
   created_at: string
   updated_at: string
   tasks: Task[]
+  total_tasks: number
+  completed_tasks: number
+  total_elapsed_time: number
 }

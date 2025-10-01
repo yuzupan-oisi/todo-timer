@@ -1,38 +1,30 @@
 'use client'
-// frontend/components/CategoryItem.tsx
 
 import React from 'react'
 import TaskList from './TaskList'
-import CompletedTaskSection from './CompletedTaskSection' // Import CompletedTaskSection
-import TrashSection from './TrashSection' // Import TrashSection
 import { Icon } from '@/components/ui/icon'
 import { Button } from '@/components/ui/button'
-import type { Task } from '../lib/types'
+import type { Category } from '../lib/types'
+import { formatTime, separateTasksByStatus } from '@/lib/utils'
+import CompletedTaskSection from './CompletedTaskSection'
+import TrashSection from './TrashSection'
 
 interface CategoryItemProps {
-  category: {
-    id: number
-    name: string
-    tasks: Task[] // TaskListに渡すタスクの型に合わせる
-  }
+  category: Category
 }
 
 const CategoryItem: React.FC<CategoryItemProps> = ({ category }) => {
-  // ダミーデータ
-  const completedTasks = 2
-  const totalTasks = category.tasks.length + completedTasks // 仮
-  const totalTime = '01:23:45' // 仮
+  // タスクをステータスごとに分類
+  const { activeTasks, completedTasks, trashTasks } = separateTasksByStatus(
+    category.tasks,
+  )
 
   return (
     <div className="bg-category-background border-border min-w-170 border p-2">
-      {/* --- 追加するヘッダーここから --- */}
       <div className="mb-2">
-        {/* カテゴリー名 */}
         <h4 className="text-lg font-semibold">{category.name}</h4>
 
-        {/* 進捗とボタン */}
         <div className="mt-1 flex items-center justify-between">
-          {/* 右寄せ: ボタン */}
           <div>
             <Button variant="ghost" size="sm">
               <Icon name="add_task" />
@@ -40,25 +32,24 @@ const CategoryItem: React.FC<CategoryItemProps> = ({ category }) => {
             </Button>
           </div>
 
-          {/* 左寄せ: 進捗 */}
           <div className="text-primary-500 flex items-center space-x-4 text-base font-medium">
-            {/* タスク進捗 */}
             <div className="flex items-center space-x-1">
               <Icon name="done_all" />
-              <span>{`${completedTasks}/${totalTasks}`}</span>
+              <span>{`${category.completed_tasks}/${category.total_tasks}`}</span>
             </div>
-            {/* 合計実施時間 */}
             <div className="flex items-center space-x-1">
               <Icon name="access_alarms" />
-              <span>{totalTime}</span>
+              <span>{formatTime(category.total_elapsed_time)}</span>
             </div>
           </div>
         </div>
       </div>
-      {/* --- 追加するヘッダーここまで --- */}
-      <TaskList tasks={category.tasks} />
-      <CompletedTaskSection /> {/* Render CompletedTaskSection */}
-      <TrashSection /> {/* Render TrashSection */}
+      <TaskList tasks={activeTasks} />
+      {/* 完了タスクとゴミ箱タスクが0件でなければセクションを表示 */}
+      {completedTasks.length > 0 && (
+        <CompletedTaskSection tasks={completedTasks} />
+      )}
+      {trashTasks.length > 0 && <TrashSection tasks={trashTasks} />}
     </div>
   )
 }

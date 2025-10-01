@@ -1,14 +1,11 @@
 import React from 'react'
 
 import { IconButton } from '@/components/ui/icon-button'
+import { formatTime } from '@/lib/utils' // formatTimeをインポート
+import type { Task } from '@/lib/types' // Task型をインポート
 
 interface TaskItemProps {
-  task: {
-    id: number
-    title: string
-    category_id: number // Add category_id
-    // 他のタスクプロパティもここに追加
-  }
+  task: Task
 }
 
 const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
@@ -27,7 +24,9 @@ const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
       {/* 右寄せ */}
       <div className="flex items-center space-x-2">
         {/* 時間表示 */}
-        <span className="text-primary-500 text-base font-medium">00:00</span>
+        <span className="text-primary-500 text-base font-medium">
+          {formatTime(task.elapsed_time)}
+        </span>
         {/* more_vert アイコンボタン */}
         <IconButton iconName="more_vert" />
       </div>

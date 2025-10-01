@@ -1,7 +1,6 @@
 'use client'
-// frontend/components/Workspace.tsx
 
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import CategoryList from './CategoryList'
 import CurrentTaskDisplay from './CurrentTaskDisplay'
 import Timer from './Timer'
@@ -32,11 +31,32 @@ const SidePanel = () => (
   </div>
 )
 
-interface WorkspaceProps {
-  categories: Category[]
-}
+const Workspace: React.FC = () => {
+  const [categories, setCategories] = useState<Category[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<Error | null>(null)
 
-const Workspace: React.FC<WorkspaceProps> = ({ categories }) => {
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const res = await fetch('/api/categories')
+        if (!res.ok) {
+          throw new Error('データの取得に失敗しました。')
+        }
+        const data: Category[] = await res.json()
+        setCategories(data)
+      } catch (e) {
+        setError(e as Error)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+    fetchData()
+  }, [])
+
+  if (isLoading) return <div>ローディング中...</div>
+  if (error) return <div>エラー: {error.message}</div>
+
   return (
     <main className="flex flex-1 overflow-hidden">
       <TaskPanel categories={categories} />

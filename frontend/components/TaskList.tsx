@@ -12,7 +12,7 @@ const TaskList: React.FC<TaskListProps> = ({ tasks }) => {
   return (
     <div className="mb-2 p-2">
       {tasks.length === 0 ? (
-        <p>タスクがありません。</p> // 日本語のメッセージに変更
+        <p>タスクがありません</p> // 日本語のメッセージに変更
       ) : (
         tasks.map((task) => <TaskItem key={task.id} task={task} />)
       )}

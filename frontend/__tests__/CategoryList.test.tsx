@@ -14,6 +14,9 @@ describe('CategoryList', () => {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         tasks: [],
+        total_tasks: 0,
+        completed_tasks: 0,
+        total_elapsed_time: 0,
       },
       {
         id: 2,
@@ -22,6 +25,9 @@ describe('CategoryList', () => {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         tasks: [],
+        total_tasks: 0,
+        completed_tasks: 0,
+        total_elapsed_time: 0,
       },
     ]
     render(<CategoryList categories={categories} />)

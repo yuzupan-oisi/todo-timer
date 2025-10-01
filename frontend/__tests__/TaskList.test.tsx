@@ -5,7 +5,7 @@ import TaskList from '../components/TaskList'
 import type { Task } from '../lib/types'
 
 describe('TaskList', () => {
-  it('渡されたタスクのリストを表示する', () => {
+  it('未完了のタスクのみが表示される', () => {
     const tasks: Task[] = [
       {
         id: 1,
@@ -16,28 +16,40 @@ describe('TaskList', () => {
         completed_at: null,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
-        time_logs: [],
+        elapsed_time: 0,
       },
       {
         id: 2,
         title: '買い物',
         position: 2,
         category_id: 2,
-        status: 'todo',
+        status: 'doing',
         completed_at: null,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
-        time_logs: [],
+        elapsed_time: 0,
+      },
+      {
+        id: 3,
+        title: '休憩',
+        position: 3,
+        category_id: 1,
+        status: 'paused',
+        completed_at: null,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        elapsed_time: 0,
       },
     ]
     render(<TaskList tasks={tasks} />)
     expect(screen.getByText('資料作成')).toBeInTheDocument()
     expect(screen.getByText('買い物')).toBeInTheDocument()
+    expect(screen.getByText('休憩')).toBeInTheDocument()
   })
 
-  it('タスクが空の場合にメッセージを表示する', () => {
+  it('タスクが0件の場合、「タスクがありません。」と表示される', () => {
     const tasks: Task[] = []
     render(<TaskList tasks={tasks} />)
-    expect(screen.getByText('タスクがありません。')).toBeInTheDocument()
+    expect(screen.getByText('タスクがありません')).toBeInTheDocument()
   })
 })

@@ -2,18 +2,16 @@
 
 import React from 'react'
 import CompletedTaskItem from './CompletedTaskItem'
+import type { Task } from '@/lib/types'
 
-const CompletedTaskList = () => {
-  // ダミーデータ
-  const completedTasks = [
-    { id: 1, title: '完了したタスク1' },
-    { id: 2, title: '完了したタスク2' },
-    { id: 3, title: '完了したタスク3' },
-  ]
+interface CompletedTaskListProps {
+  tasks: Task[]
+}
 
+const CompletedTaskList: React.FC<CompletedTaskListProps> = ({ tasks }) => {
   return (
     <div className="mb-2">
-      {completedTasks.map((task) => (
+      {tasks.map((task) => (
         <CompletedTaskItem key={task.id} task={task} />
       ))}
     </div>
