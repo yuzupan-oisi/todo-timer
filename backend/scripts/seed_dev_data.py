@@ -23,6 +23,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 SEED_DATA_FILE = os.path.join(os.path.dirname(__file__), "seed_data.json")
 
+
 def seed_data():
     Base.metadata.drop_all(bind=engine)  # Drop existing tables
     Base.metadata.create_all(bind=engine)  # Create tables
@@ -54,7 +55,7 @@ def seed_data():
                 task = Task(
                     category_id=category.id,
                     title=task_data["title"],
-                    status=TaskStatus[task_data["status"]], # Convert string to enum
+                    status=TaskStatus[task_data["status"]],  # Convert string to enum
                     position=task_data["position"],
                     created_at=datetime.now(),
                     updated_at=datetime.now(),
@@ -80,15 +81,25 @@ def seed_data():
                         end_time = now
 
                         if "start_offset_minutes" in timelog_data:
-                            start_time -= timedelta(minutes=timelog_data["start_offset_minutes"])
+                            start_time -= timedelta(
+                                minutes=timelog_data["start_offset_minutes"]
+                            )
                         if "end_offset_minutes" in timelog_data:
-                            end_time -= timedelta(minutes=timelog_data["end_offset_minutes"])
+                            end_time -= timedelta(
+                                minutes=timelog_data["end_offset_minutes"]
+                            )
                         if "start_offset_hours" in timelog_data:
-                            start_time -= timedelta(hours=timelog_data["start_offset_hours"])
+                            start_time -= timedelta(
+                                hours=timelog_data["start_offset_hours"]
+                            )
                         if "end_offset_hours" in timelog_data:
-                            end_time -= timedelta(hours=timelog_data["end_offset_hours"])
+                            end_time -= timedelta(
+                                hours=timelog_data["end_offset_hours"]
+                            )
                         if "start_offset_days" in timelog_data:
-                            start_time -= timedelta(days=timelog_data["start_offset_days"])
+                            start_time -= timedelta(
+                                days=timelog_data["start_offset_days"]
+                            )
                         if "end_offset_days" in timelog_data:
                             end_time -= timedelta(days=timelog_data["end_offset_days"])
 
@@ -98,7 +109,7 @@ def seed_data():
                             end_time=end_time,
                         )
                         all_timelogs.append(timelog)
-        
+
         db.add_all(all_timelogs)
         db.commit()
 
