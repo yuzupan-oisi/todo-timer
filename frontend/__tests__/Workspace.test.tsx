@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event'; // インポート
 import Workspace from '@/components/Workspace';
 import { Category } from '@/lib/types';
 
@@ -69,7 +70,8 @@ describe('Workspace', () => {
     (fetch as jest.Mock).mockClear();
   });
 
-  it('APIからデータを取得してカテゴリーとタスクを表示する', async () => {
+  it('APIからデータを取得してカテゴリーとタスクを表示し、完了済みタスクを展開できる', async () => {
+    const user = userEvent.setup(); // userEventのセットアップ
     (fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
       json: async () => mockCategories,
@@ -77,11 +79,19 @@ describe('Workspace', () => {
 
     render(<Workspace />);
 
-    await waitFor(() => {
-      expect(screen.getByText('仕事')).toBeInTheDocument();
-      expect(screen.getByText('学習')).toBeInTheDocument();
-      expect(screen.getByText('要件定義')).toBeInTheDocument();
-    });
+    // カテゴリー名が表示されるのを待つ
+    await screen.findByText('仕事');
+    expect(screen.getByText('学習')).toBeInTheDocument();
+    
+    // 未完了タスクが表示されていることを確認
+    expect(screen.getByText('設計')).toBeInTheDocument();
+
+    // 「完了」ヘッダーをクリックしてアコーディオンを開く
+    const completedHeader = screen.getByText('完了');
+    await user.click(completedHeader);
+
+    // 完了済みタスク「要件定義」が表示されるのを待つ
+    await screen.findByText('要件定義');
   });
 
   it('APIから空のデータを取得した場合、何も表示しない', async () => {
@@ -103,7 +113,7 @@ describe('Workspace', () => {
     render(<Workspace />);
 
     await waitFor(() => {
-      expect(screen.getByText('データの読み込みに失敗しました。')).toBeInTheDocument();
+      expect(screen.getByText('エラー: API error')).toBeInTheDocument();
     });
   });
 });

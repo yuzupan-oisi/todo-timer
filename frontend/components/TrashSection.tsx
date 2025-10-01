@@ -9,8 +9,13 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
+import type { Task } from '@/lib/types'
 
-const TrashSection = () => {
+interface TrashSectionProps {
+  tasks: Task[]
+}
+
+const TrashSection: React.FC<TrashSectionProps> = ({ tasks }) => {
   const [isOpen, setIsOpen] = useState(false)
 
   const handleValueChange = (value: string) => {
@@ -25,7 +30,7 @@ const TrashSection = () => {
             <TrashHeader isOpen={isOpen} />
           </AccordionTrigger>
           <AccordionContent>
-            <TrashList />
+            <TrashList tasks={tasks} />
           </AccordionContent>
         </AccordionItem>
       </Accordion>

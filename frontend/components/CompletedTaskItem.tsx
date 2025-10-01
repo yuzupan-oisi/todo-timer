@@ -2,13 +2,11 @@
 
 import React, { useState } from 'react'
 import { IconButton } from '@/components/ui/icon-button'
+import type { Task } from '@/lib/types'
+import { formatTime } from '@/lib/utils'
 
 interface CompletedTaskItemProps {
-  task: {
-    id: number
-    title: string
-    // 他のタスクプロパティもここに追加
-  }
+  task: Task
 }
 
 const CompletedTaskItem: React.FC<CompletedTaskItemProps> = ({ task }) => {
@@ -33,7 +31,7 @@ const CompletedTaskItem: React.FC<CompletedTaskItemProps> = ({ task }) => {
       {/* 右寄せ */}
       <div className="flex items-center space-x-2">
         {/* 時間表示 */}
-        <span className="text-primary-500 text-base font-medium">00:00</span>
+        <span className="text-primary-500 text-base font-medium">{formatTime(task.elapsed_time).slice(0, 5)}</span>
         {/* delete アイコンボタン */}
         <IconButton iconName="more_vert" />
       </div>

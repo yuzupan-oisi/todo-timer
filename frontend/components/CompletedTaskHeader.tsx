@@ -3,13 +3,18 @@
 import React from 'react'
 import { cn } from '@/lib/utils'
 import { Icon } from '@/components/ui/icon'
+import { formatTime } from '@/lib/utils'
 
 interface CompletedTaskHeaderProps {
   isOpen: boolean
+  completedTasks: number // `completedTasksCount` から `completedTasks` に変更
+  totalElapsedTime: number
 }
 
 const CompletedTaskHeader: React.FC<CompletedTaskHeaderProps> = ({
   isOpen,
+  completedTasks, // `completedTasksCount` から `completedTasks` に変更
+  totalElapsedTime,
 }) => (
   <div className="flex flex-1 items-center justify-between p-1">
     {/* 左寄せ */}
@@ -23,9 +28,10 @@ const CompletedTaskHeader: React.FC<CompletedTaskHeaderProps> = ({
       />
       <span className="text-primary-500 text-base font-medium">完了</span>
       <div className="flex items-center">
-        <Icon name="done" />
-        <Icon name="done" />
-        <Icon name="done" />
+        {/* completedTasks の数だけアイコンを表示 */}
+        {Array.from({ length: completedTasks }).map((_, index) => (
+          <Icon key={index} name="done" data-testid="done-icon" />
+        ))}
       </div>
     </div>
 
@@ -33,7 +39,7 @@ const CompletedTaskHeader: React.FC<CompletedTaskHeaderProps> = ({
     <div className="flex items-center">
       {/* 時間表示 */}
       <span className="text-primary-500 mr-8 text-base font-medium">
-        00:00:00
+        {formatTime(totalElapsedTime)}
       </span>
     </div>
   </div>

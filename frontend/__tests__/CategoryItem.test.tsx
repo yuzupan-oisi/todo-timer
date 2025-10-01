@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import CategoryItem from '@/components/CategoryItem';
 import { Category } from '@/lib/types';
 
@@ -18,17 +18,14 @@ const mockCategory: Category = {
   total_elapsed_time: 1800
 };
 
-// Mock a function to format elapsed time
-jest.mock('@/lib/utils', () => ({
-  ...jest.requireActual('@/lib/utils'),
-  formatElapsedTime: jest.fn(() => '00:30:00'),
-}));
-
 describe('CategoryItem', () => {
   it('タスクの集計情報(完了数/総数)と合計時間を表示する', () => {
     render(<CategoryItem category={mockCategory} />);
 
     expect(screen.getByText('1/3')).toBeInTheDocument();
-    expect(screen.getByText('00:30:00')).toBeInTheDocument();
+    
+    const timeDisplay = screen.getByText('access_alarms').parentElement;
+    expect(timeDisplay).not.toBeNull();
+    expect(within(timeDisplay!).getByText('00:30')).toBeInTheDocument();
   });
 });

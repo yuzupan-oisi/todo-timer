@@ -17,6 +17,6 @@ describe('CompletedTaskHeader', () => {
 
     const icons = screen.getAllByTestId('done-icon');
     expect(icons.length).toBe(completedTasks);
-    expect(screen.getByText('01:30:00')).toBeInTheDocument();
+    expect(screen.getByText('01:30')).toBeInTheDocument();
   });
 });
