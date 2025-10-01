@@ -51,8 +51,8 @@ def test_get_categories_with_summary(db_session: Session):
     # THEN
     assert len(categories) == 1
     assert categories[0].name == "Category A"
-    assert categories[0].total_tasks == 1
-    assert categories[0].completed_tasks == 1
+    assert categories[0].total_task_count == 1
+    assert categories[0].completed_task_count == 1
     assert categories[0].total_elapsed_time == 1800  # 30分 = 1800秒
     assert len(categories[0].tasks) == 1
     assert categories[0].tasks[0].title == "Task A1"

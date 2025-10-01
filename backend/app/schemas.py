@@ -32,7 +32,7 @@ class Task(TaskBase):
     completed_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime
-    time_logs: List[TimeLog] = []
+    elapsed_time: float = 0.0
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -52,11 +52,12 @@ class Category(CategoryBase):
     created_at: datetime
     updated_at: datetime
     tasks: List[Task] = []
+    total_elapsed_time: float = 0.0
 
     model_config = ConfigDict(from_attributes=True)
 
 
 class CategoryWithSummary(Category):
-    total_tasks: int
-    completed_tasks: int
-    total_elapsed_time: int
+    total_task_count: int
+    completed_task_count: int
+    total_elapsed_time: float

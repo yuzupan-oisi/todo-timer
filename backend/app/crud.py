@@ -1,12 +1,27 @@
-from sqlalchemy.orm import Session
+from datetime import datetime
 from typing import List
+
+from sqlalchemy.orm import Session
 
 from . import models, schemas
 from .models import TaskStatus
 
 
-from sqlalchemy import func, case, text
+from sqlalchemy import func, case
 from sqlalchemy.orm import selectinload
+
+
+def _calculate_elapsed_time(time_logs: List[models.TimeLog]) -> float:
+    """
+    TimeLogのリストから合計経過時間を計算します。
+    """
+    total_seconds = 0.0
+    for log in time_logs:
+        start = log.start_time
+        end = log.end_time if log.end_time else datetime.now()
+        if start and end:
+            total_seconds += (end - start).total_seconds()
+    return total_seconds
 
 
 # Category CRUD
@@ -14,16 +29,15 @@ def _get_category_summary_subquery(db: Session):
     """
     カテゴリーごとのタスク数、完了タスク数、合計経過時間の集計サブクエリを生成します。
     """
-    total_tasks_sub = func.count(models.Task.id).label("total_tasks")
-    completed_tasks_sub = func.count(
+    total_task_count_sub = func.count(models.Task.id).label("total_task_count")
+    completed_task_count_sub = func.count(
         case((models.Task.status == TaskStatus.completed, models.Task.id))
-    ).label("completed_tasks")
+    ).label("completed_task_count")
     # MySQLのTIMESTAMPDIFF関数を直接使用し、秒単位で差分を計算
     total_elapsed_time_sub = func.coalesce(
         func.sum(
-            func.timestampdiff(
-                text("SECOND"), models.TimeLog.start_time, models.TimeLog.end_time
-            )
+            func.unix_timestamp(func.coalesce(models.TimeLog.end_time, func.now()))
+            - func.unix_timestamp(models.TimeLog.start_time)
         ),
         0,
     ).label("total_elapsed_time")
@@ -31,8 +45,8 @@ def _get_category_summary_subquery(db: Session):
     return (
         db.query(
             models.Category.id.label("category_id"),
-            total_tasks_sub,
-            completed_tasks_sub,
+            total_task_count_sub,
+            completed_task_count_sub,
             total_elapsed_time_sub,
         )
         .outerjoin(models.Task, models.Category.id == models.Task.category_id)
@@ -51,8 +65,8 @@ def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary
     results = (
         db.query(
             models.Category,
-            summary_subquery.c.total_tasks,
-            summary_subquery.c.completed_tasks,
+            summary_subquery.c.total_task_count,
+            summary_subquery.c.completed_task_count,
             summary_subquery.c.total_elapsed_time,
         )
         .outerjoin(
@@ -73,10 +87,23 @@ def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary
             position=category.position,
             created_at=category.created_at,
             updated_at=category.updated_at,
-            tasks=category.tasks,
-            total_tasks=total or 0,
-            completed_tasks=completed or 0,
-            total_elapsed_time=int(elapsed or 0),
+            tasks=[
+                schemas.Task(
+                    id=task.id,
+                    category_id=task.category_id,
+                    title=task.title,
+                    status=task.status,
+                    position=task.position,
+                    completed_at=task.completed_at,
+                    created_at=task.created_at,
+                    updated_at=task.updated_at,
+                    elapsed_time=_calculate_elapsed_time(task.time_logs),
+                )
+                for task in category.tasks
+            ],
+            total_task_count=total or 0,
+            completed_task_count=completed or 0,
+            total_elapsed_time=float(elapsed or 0.0),
         )
         categories_with_summary.append(cat_summary)
 
@@ -95,11 +122,35 @@ def create_category(db: Session, category: schemas.CategoryCreate) -> models.Cat
 
 
 # Task CRUD
-def get_tasks(db: Session, skip: int = 0, limit: int = 100) -> List[models.Task]:
+def get_tasks(db: Session, skip: int = 0, limit: int = 100) -> List[schemas.Task]:
     """
     タスクを複数取得します。
     """
-    return db.query(models.Task).offset(skip).limit(limit).all()
+    db_tasks = (
+        db.query(models.Task)
+        .options(selectinload(models.Task.time_logs))
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+
+    tasks_with_elapsed_time = []
+    for task in db_tasks:
+        elapsed_time = _calculate_elapsed_time(task.time_logs)
+        tasks_with_elapsed_time.append(
+            schemas.Task(
+                id=task.id,
+                category_id=task.category_id,
+                title=task.title,
+                status=task.status,
+                position=task.position,
+                completed_at=task.completed_at,
+                created_at=task.created_at,
+                updated_at=task.updated_at,
+                elapsed_time=elapsed_time,
+            )
+        )
+    return tasks_with_elapsed_time
 
 
 def create_task(db: Session, task: schemas.TaskCreate) -> models.Task:
