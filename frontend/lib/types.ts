@@ -17,7 +17,7 @@ export type Category = {
   created_at: string
   updated_at: string
   tasks: Task[]
-  total_tasks: number
-  completed_tasks: number
+  total_task_count: number
+  completed_task_count: number
   total_elapsed_time: number
 }

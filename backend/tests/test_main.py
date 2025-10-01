@@ -70,8 +70,8 @@ def test_read_categories_with_summary(client: TestClient, db_session: Session):
 
     # カテゴリーAの検証
     assert data[0]["name"] == "Category A"
-    assert data[0]["total_tasks"] == 2
-    assert data[0]["completed_tasks"] == 1
+    assert data[0]["total_task_count"] == 2
+    assert data[0]["completed_task_count"] == 1
     # タイムログは合計60分 = 3600秒
     assert data[0]["total_elapsed_time"] == 3600
     assert len(data[0]["tasks"]) == 2
@@ -80,8 +80,8 @@ def test_read_categories_with_summary(client: TestClient, db_session: Session):
 
     # カテゴリーBの検証
     assert data[1]["name"] == "Category B"
-    assert data[1]["total_tasks"] == 1
-    assert data[1]["completed_tasks"] == 0
+    assert data[1]["total_task_count"] == 1
+    assert data[1]["completed_task_count"] == 0
     assert data[1]["total_elapsed_time"] == 0
     assert len(data[1]["tasks"]) == 1
     assert data[1]["tasks"][0]["title"] == "Task B1"
@@ -124,8 +124,8 @@ def test_read_categories_with_no_tasks(client: TestClient, db_session: Session):
     data = response.json()
     assert len(data) == 1
     assert data[0]["name"] == "Category C"
-    assert data[0]["total_tasks"] == 0
-    assert data[0]["completed_tasks"] == 0
+    assert data[0]["total_task_count"] == 0
+    assert data[0]["completed_task_count"] == 0
     assert data[0]["total_elapsed_time"] == 0
     assert len(data[0]["tasks"]) == 0
 

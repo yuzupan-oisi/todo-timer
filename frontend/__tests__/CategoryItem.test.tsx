@@ -43,8 +43,8 @@ const mockCategory: Category = {
       elapsed_time: 0,
     },
   ],
-  total_tasks: 3,
-  completed_tasks: 1,
+  total_task_count: 3,
+  completed_task_count: 1,
   total_elapsed_time: 1800,
 }
 

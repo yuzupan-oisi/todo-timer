@@ -14,8 +14,8 @@ describe('CategoryList', () => {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         tasks: [],
-        total_tasks: 0,
-        completed_tasks: 0,
+        total_task_count: 0,
+        completed_task_count: 0,
         total_elapsed_time: 0,
       },
       {
@@ -25,8 +25,8 @@ describe('CategoryList', () => {
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         tasks: [],
-        total_tasks: 0,
-        completed_tasks: 0,
+        total_task_count: 0,
+        completed_task_count: 0,
         total_elapsed_time: 0,
       },
     ]
