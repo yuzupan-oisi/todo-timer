@@ -15,7 +15,8 @@ export async function GET() {
     return NextResponse.json(data)
   } catch (error) {
     console.error('Error in /api/categories:', error)
-    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred'
+    const errorMessage =
+      error instanceof Error ? error.message : 'An unknown error occurred'
     return NextResponse.json({ message: errorMessage }, { status: 500 })
   }
 }

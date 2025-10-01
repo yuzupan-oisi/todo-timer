@@ -7,7 +7,9 @@ import Timer from './Timer'
 import { IconButton } from '@/components/ui/icon-button'
 import type { Category } from '../lib/types'
 
-const CategorySection: React.FC<{ categories: Category[] }> = ({ categories }) => (
+const CategorySection: React.FC<{ categories: Category[] }> = ({
+  categories,
+}) => (
   <div className="inline-block">
     <div className="flex items-start gap-2 p-4">
       <IconButton iconName="library_add" className="mt-2" />

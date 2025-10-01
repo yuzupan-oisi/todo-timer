@@ -16,10 +16,13 @@ interface CategoryItemProps {
 const CategoryItem: React.FC<CategoryItemProps> = ({ category }) => {
   // タスクをステータスごとにフィルタリング
   const activeTasks = category.tasks.filter(
-    (task) => task.status === 'todo' || task.status === 'doing' || task.status === 'paused'
+    (task) =>
+      task.status === 'todo' ||
+      task.status === 'doing' ||
+      task.status === 'paused',
   )
   const completedTasks = category.tasks.filter(
-    (task) => task.status === 'completed'
+    (task) => task.status === 'completed',
   )
   const trashTasks = category.tasks.filter((task) => task.status === 'trash')
 
@@ -50,7 +53,9 @@ const CategoryItem: React.FC<CategoryItemProps> = ({ category }) => {
       </div>
       <TaskList tasks={activeTasks} />
       {/* 完了タスクとゴミ箱タスクが0件でなければセクションを表示 */}
-      {completedTasks.length > 0 && <CompletedTaskSection tasks={completedTasks} />}
+      {completedTasks.length > 0 && (
+        <CompletedTaskSection tasks={completedTasks} />
+      )}
       {trashTasks.length > 0 && <TrashSection tasks={trashTasks} />}
     </div>
   )

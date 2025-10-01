@@ -31,7 +31,9 @@ const CompletedTaskItem: React.FC<CompletedTaskItemProps> = ({ task }) => {
       {/* 右寄せ */}
       <div className="flex items-center space-x-2">
         {/* 時間表示 */}
-        <span className="text-primary-500 text-base font-medium">{formatTime(task.elapsed_time).slice(0, 5)}</span>
+        <span className="text-primary-500 text-base font-medium">
+          {formatTime(task.elapsed_time).slice(0, 5)}
+        </span>
         {/* delete アイコンボタン */}
         <IconButton iconName="more_vert" />
       </div>

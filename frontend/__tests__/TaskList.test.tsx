@@ -47,7 +47,7 @@ describe('TaskList', () => {
     expect(screen.getByText('休憩')).toBeInTheDocument()
   })
 
-  it("タスクが0件の場合、「タスクがありません。」と表示される", () => {
+  it('タスクが0件の場合、「タスクがありません。」と表示される', () => {
     const tasks: Task[] = []
     render(<TaskList tasks={tasks} />)
     expect(screen.getByText('タスクがありません')).toBeInTheDocument()

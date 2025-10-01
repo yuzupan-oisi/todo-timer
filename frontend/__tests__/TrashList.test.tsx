@@ -1,7 +1,6 @@
-
-import { render, screen } from '@testing-library/react';
-import TrashList from '@/components/TrashList';
-import { Task } from '@/lib/types';
+import { render, screen } from '@testing-library/react'
+import TrashList from '@/components/TrashList'
+import { Task } from '@/lib/types'
 
 const mockTasks: Task[] = [
   {
@@ -26,12 +25,12 @@ const mockTasks: Task[] = [
     updated_at: '2023-01-01T00:00:00Z',
     elapsed_time: 0,
   },
-];
+]
 
 describe('TrashList', () => {
   it('ゴミ箱のタスクのリストを表示する', () => {
-    render(<TrashList tasks={mockTasks} />);
-    expect(screen.getByText('削除済みタスク1')).toBeInTheDocument();
-    expect(screen.getByText('削除済みタスク2')).toBeInTheDocument();
-  });
-});
+    render(<TrashList tasks={mockTasks} />)
+    expect(screen.getByText('削除済みタスク1')).toBeInTheDocument()
+    expect(screen.getByText('削除済みタスク2')).toBeInTheDocument()
+  })
+})

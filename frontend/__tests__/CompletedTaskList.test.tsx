@@ -1,7 +1,6 @@
-
-import { render, screen } from '@testing-library/react';
-import CompletedTaskList from '@/components/CompletedTaskList';
-import { Task } from '@/lib/types';
+import { render, screen } from '@testing-library/react'
+import CompletedTaskList from '@/components/CompletedTaskList'
+import { Task } from '@/lib/types'
 
 const mockTasks: Task[] = [
   {
@@ -26,12 +25,12 @@ const mockTasks: Task[] = [
     updated_at: '2023-01-01T00:00:00Z',
     elapsed_time: 1800,
   },
-];
+]
 
 describe('CompletedTaskList', () => {
   it('完了済みのタスクのリストを表示する', () => {
-    render(<CompletedTaskList tasks={mockTasks} />);
-    expect(screen.getByText('完了タスク1')).toBeInTheDocument();
-    expect(screen.getByText('完了タスク2')).toBeInTheDocument();
-  });
-});
+    render(<CompletedTaskList tasks={mockTasks} />)
+    expect(screen.getByText('完了タスク1')).toBeInTheDocument()
+    expect(screen.getByText('完了タスク2')).toBeInTheDocument()
+  })
+})

@@ -1,22 +1,21 @@
-import { render, screen } from '@testing-library/react';
-import CompletedTaskHeader from '@/components/CompletedTaskHeader';
+import { render, screen } from '@testing-library/react'
+import CompletedTaskHeader from '@/components/CompletedTaskHeader'
 
-const completedTasks = 2;
-const totalElapsedTime = ((1 * 60) + 30) * 60; // 1時間30分
+const completedTasks = 2
+const totalElapsedTime = (1 * 60 + 30) * 60 // 1時間30分
 
 describe('CompletedTaskHeader', () => {
   it('完了タスク数に応じたアイコンと合計時間を表示する', () => {
-
     render(
       <CompletedTaskHeader
         isOpen={true} // isOpenはテストに関係ないのでtrueで固定
         completedTasks={completedTasks}
         totalElapsedTime={totalElapsedTime}
       />,
-    );
+    )
 
-    const icons = screen.getAllByTestId('done-icon');
-    expect(icons.length).toBe(completedTasks);
-    expect(screen.getByText('01:30')).toBeInTheDocument();
-  });
-});
+    const icons = screen.getAllByTestId('done-icon')
+    expect(icons.length).toBe(completedTasks)
+    expect(screen.getByText('01:30')).toBeInTheDocument()
+  })
+})

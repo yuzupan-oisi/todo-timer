@@ -31,7 +31,9 @@ const TrashItem: React.FC<TrashItemProps> = ({ task }) => {
       {/* 右寄せ */}
       <div className="flex items-center space-x-2">
         {/* 時間表示 */}
-        <span className="text-base font-medium text-gray-500">{formatTime(task.elapsed_time).slice(0, 5)}</span>
+        <span className="text-base font-medium text-gray-500">
+          {formatTime(task.elapsed_time).slice(0, 5)}
+        </span>
         {/* delete_forever アイコンボタン */}
         <IconButton iconName="more_vert" />
       </div>

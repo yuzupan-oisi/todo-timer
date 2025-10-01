@@ -15,22 +15,27 @@ interface CompletedTaskSectionProps {
   tasks: Task[]
 }
 
-const CompletedTaskSection: React.FC<CompletedTaskSectionProps> = ({ tasks }) => {
+const CompletedTaskSection: React.FC<CompletedTaskSectionProps> = ({
+  tasks,
+}) => {
   const [isOpen, setIsOpen] = useState(false)
 
   const handleValueChange = (value: string) => {
     setIsOpen(value === 'item-1')
   }
 
-  const totalElapsedTime = tasks.reduce((acc, task) => acc + task.elapsed_time, 0)
+  const totalElapsedTime = tasks.reduce(
+    (acc, task) => acc + task.elapsed_time,
+    0,
+  )
 
   return (
     <div className="px-2">
       <Accordion type="single" collapsible onValueChange={handleValueChange}>
         <AccordionItem value="item-1">
           <AccordionTrigger>
-            <CompletedTaskHeader 
-              isOpen={isOpen} 
+            <CompletedTaskHeader
+              isOpen={isOpen}
               completedTasksCount={tasks.length}
               totalElapsedTime={totalElapsedTime}
             />

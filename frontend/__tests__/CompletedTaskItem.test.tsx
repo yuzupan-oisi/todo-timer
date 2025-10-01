@@ -1,7 +1,6 @@
-
-import { render, screen } from '@testing-library/react';
-import CompletedTaskItem from '@/components/CompletedTaskItem';
-import { Task } from '@/lib/types';
+import { render, screen } from '@testing-library/react'
+import CompletedTaskItem from '@/components/CompletedTaskItem'
+import { Task } from '@/lib/types'
 
 const mockTask: Task = {
   id: 1,
@@ -13,13 +12,13 @@ const mockTask: Task = {
   created_at: '2023-09-29T09:00:00Z',
   updated_at: '2023-09-29T10:00:00Z',
   elapsed_time: 1800,
-};
+}
 
 describe('CompletedTaskItem', () => {
   it('タスク情報（タスク名、実施時間）が正しく表示される', () => {
-    render(<CompletedTaskItem task={mockTask} />);
+    render(<CompletedTaskItem task={mockTask} />)
 
-    expect(screen.getByText('完了タスク')).toBeInTheDocument();
-    expect(screen.getByText('00:30')).toBeInTheDocument();
-  });
-});
+    expect(screen.getByText('完了タスク')).toBeInTheDocument()
+    expect(screen.getByText('00:30')).toBeInTheDocument()
+  })
+})

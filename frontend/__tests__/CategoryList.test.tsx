@@ -16,7 +16,7 @@ describe('CategoryList', () => {
         tasks: [],
         total_tasks: 0,
         completed_tasks: 0,
-        total_elapsed_time: 0
+        total_elapsed_time: 0,
       },
       {
         id: 2,
@@ -27,7 +27,7 @@ describe('CategoryList', () => {
         tasks: [],
         total_tasks: 0,
         completed_tasks: 0,
-        total_elapsed_time: 0
+        total_elapsed_time: 0,
       },
     ]
     render(<CategoryList categories={categories} />)
