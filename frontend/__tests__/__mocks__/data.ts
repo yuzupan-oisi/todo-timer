@@ -31,8 +31,8 @@ export const mockCategories: Category[] = [
         elapsed_time: 0,
       },
     ],
-    total_tasks: 2,
-    completed_tasks: 1,
+    total_task_count: 2,
+    completed_task_count: 1,
     total_elapsed_time: 1800,
   },
   {
@@ -54,8 +54,8 @@ export const mockCategories: Category[] = [
         elapsed_time: 0,
       },
     ],
-    total_tasks: 1,
-    completed_tasks: 0,
+    total_task_count: 1,
+    completed_task_count: 0,
     total_elapsed_time: 0,
   },
 ]
