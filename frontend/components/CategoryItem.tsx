@@ -5,26 +5,17 @@ import TaskList from './TaskList'
 import { Icon } from '@/components/ui/icon'
 import { Button } from '@/components/ui/button'
 import type { Category } from '../lib/types'
-import { formatTime } from '@/lib/utils'
-import CompletedTaskSection from './CompletedTaskSection' // インポート
-import TrashSection from './TrashSection' // インポート
+import { formatTime, separateTasksByStatus } from '@/lib/utils'
 
 interface CategoryItemProps {
   category: Category
 }
 
 const CategoryItem: React.FC<CategoryItemProps> = ({ category }) => {
-  // タスクをステータスごとにフィルタリング
-  const activeTasks = category.tasks.filter(
-    (task) =>
-      task.status === 'todo' ||
-      task.status === 'doing' ||
-      task.status === 'paused',
+  // タスクをステータスごとに分類
+  const { activeTasks, completedTasks, trashTasks } = separateTasksByStatus(
+    category.tasks,
   )
-  const completedTasks = category.tasks.filter(
-    (task) => task.status === 'completed',
-  )
-  const trashTasks = category.tasks.filter((task) => task.status === 'trash')
 
   return (
     <div className="bg-category-background border-border min-w-170 border p-2">

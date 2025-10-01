@@ -7,13 +7,13 @@ import { formatTime } from '@/lib/utils'
 
 interface CompletedTaskHeaderProps {
   isOpen: boolean
-  completedTasks: number // `completedTasksCount` から `completedTasks` に変更
+  completedTasksCount: number // `completedTasks` から `completedTasksCount` に変更
   totalElapsedTime: number
 }
 
 const CompletedTaskHeader: React.FC<CompletedTaskHeaderProps> = ({
   isOpen,
-  completedTasks, // `completedTasksCount` から `completedTasks` に変更
+  completedTasksCount, // `completedTasks` から `completedTasksCount` に変更
   totalElapsedTime,
 }) => (
   <div className="flex flex-1 items-center justify-between p-1">
@@ -28,8 +28,8 @@ const CompletedTaskHeader: React.FC<CompletedTaskHeaderProps> = ({
       />
       <span className="text-primary-500 text-base font-medium">完了</span>
       <div className="flex items-center">
-        {/* completedTasks の数だけアイコンを表示 */}
-        {Array.from({ length: completedTasks }).map((_, index) => (
+        {/* completedTasksCount の数だけアイコンを表示 */}
+        {Array.from({ length: completedTasksCount }).map((_, index) => (
           <Icon key={index} name="done" data-testid="done-icon" />
         ))}
       </div>
