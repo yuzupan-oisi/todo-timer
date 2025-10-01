@@ -18,7 +18,10 @@ export function formatTime(seconds: number): string {
 
 export function separateTasksByStatus(tasks: Task[]) {
   const activeTasks = tasks.filter(
-    (task) => task.status === 'todo' || task.status === 'doing' || task.status === 'paused'
+    (task) =>
+      task.status === 'todo' ||
+      task.status === 'doing' ||
+      task.status === 'paused',
   )
   const completedTasks = tasks.filter((task) => task.status === 'completed')
   const trashTasks = tasks.filter((task) => task.status === 'trash')
