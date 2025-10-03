@@ -197,7 +197,7 @@ def test_create_category_success(client: TestClient, db_session: Session):
     """
     GIVEN: カテゴリー名を持つJSONデータ
     WHEN: POST /api/categories を呼び出す
-    THEN: ステータスコード200と、作成されたカテゴリー情報が返される
+    THEN: ステータスコード201と、作成されたカテゴリー情報が返される
     """
     # GIVEN
     category_data = {"name": "New Category"}
@@ -206,7 +206,7 @@ def test_create_category_success(client: TestClient, db_session: Session):
     response = client.post("/api/categories", json=category_data)
 
     # THEN
-    assert response.status_code == 200
+    assert response.status_code == 201
     data = response.json()
     assert data["name"] == "New Category"
     assert "id" in data
