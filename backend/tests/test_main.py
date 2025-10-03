@@ -182,8 +182,15 @@ def test_create_task_success(client: TestClient, db_session: Session):
     assert response.status_code == 201
     data = response.json()
     assert data["title"] == "New Task"
+    assert data["category_id"] == category.id
     assert "id" in data
     assert "position" in data
+
+    # DBに保存されていることを確認
+    db_task = db_session.query(crud.models.Task).filter_by(id=data["id"]).first()
+    assert db_task is not None
+    assert db_task.title == "New Task"
+    assert db_task.category_id == category.id
 
 
 def test_create_category_success(client: TestClient, db_session: Session):
