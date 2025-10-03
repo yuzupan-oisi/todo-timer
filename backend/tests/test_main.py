@@ -163,21 +163,17 @@ def test_read_tasks(client: TestClient, db_session: Session):
     assert data[1]["title"] == "Task B"
 
 
-def test_create_task(client: TestClient, db_session: Session):
+def test_create_task_success(client: TestClient, db_session: Session):
     """
-    GIVEN: タスク作成用のJSONデータ
+    GIVEN: 有効なタイトルとカテゴリーIDを持つタスクデータ
     WHEN: POST /api/tasks を呼び出す
-    THEN: ステータスコード201と、作成されたタスクの情報が返される
+    THEN: ステータスコード201と、作成されたタスク情報が返される
     """
     # GIVEN
     category = crud.create_category(
         db_session, schemas.CategoryCreate(name="Test Category", position=1.0)
     )
-    task_data = {
-        "title": "New Task",
-        "position": 1.0,
-        "category_id": category.id,
-    }
+    task_data = {"title": "New Task", "category_id": category.id}
 
     # WHEN
     response = client.post("/api/tasks", json=task_data)
@@ -187,3 +183,82 @@ def test_create_task(client: TestClient, db_session: Session):
     data = response.json()
     assert data["title"] == "New Task"
     assert "id" in data
+    assert "position" in data
+
+
+def test_create_category_success(client: TestClient, db_session: Session):
+    """
+    GIVEN: カテゴリー名を持つJSONデータ
+    WHEN: POST /api/categories を呼び出す
+    THEN: ステータスコード200と、作成されたカテゴリー情報が返される
+    """
+    # GIVEN
+    category_data = {"name": "New Category"}
+
+    # WHEN
+    response = client.post("/api/categories", json=category_data)
+
+    # THEN
+    assert response.status_code == 200
+    data = response.json()
+    assert data["name"] == "New Category"
+    assert "id" in data
+    # positionが自動採番されていることを確認
+    assert "position" in data
+    
+    # DBに保存されていることを確認
+    db_category = db_session.query(crud.models.Category).filter_by(id=data["id"]).first()
+    assert db_category is not None
+    assert db_category.name == "New Category"
+
+
+def test_create_category_validation_error(client: TestClient, db_session: Session):
+    """
+    GIVEN: 空のカテゴリー名を持つJSONデータ
+    WHEN: POST /api/categories を呼び出す
+    THEN: ステータスコード422が返される
+    """
+    # GIVEN
+    category_data = {"name": ""}
+
+    # WHEN
+    response = client.post("/api/categories", json=category_data)
+
+    # THEN
+    assert response.status_code == 422
+
+
+def test_create_task_with_nonexistent_category(client: TestClient, db_session: Session):
+    """
+    GIVEN: 存在しないカテゴリーIDを持つタスクデータ
+    WHEN: POST /api/tasks を呼び出す
+    THEN: ステータスコード404が返される
+    """
+    # GIVEN
+    task_data = {"title": "A Task", "category_id": 999}
+
+    # WHEN
+    response = client.post("/api/tasks", json=task_data)
+
+    # THEN
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Category not found"
+
+
+def test_create_task_validation_error(client: TestClient, db_session: Session):
+    """
+    GIVEN: 空のタイトルを持つタスクデータ
+    WHEN: POST /api/tasks を呼び出す
+    THEN: ステータスコード422が返される
+    """
+    # GIVEN
+    category = crud.create_category(
+        db_session, schemas.CategoryCreate(name="Test Category", position=1.0)
+    )
+    task_data = {"title": "", "category_id": category.id}
+
+    # WHEN
+    response = client.post("/api/tasks", json=task_data)
+
+    # THEN
+    assert response.status_code == 422
