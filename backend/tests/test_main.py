@@ -212,9 +212,11 @@ def test_create_category_success(client: TestClient, db_session: Session):
     assert "id" in data
     # positionが自動採番されていることを確認
     assert "position" in data
-    
+
     # DBに保存されていることを確認
-    db_category = db_session.query(crud.models.Category).filter_by(id=data["id"]).first()
+    db_category = (
+        db_session.query(crud.models.Category).filter_by(id=data["id"]).first()
+    )
     assert db_category is not None
     assert db_category.name == "New Category"
 
