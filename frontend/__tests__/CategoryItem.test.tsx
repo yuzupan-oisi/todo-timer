@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, within, fireEvent } from '@testing-library/react'
 import CategoryItem from '@/components/CategoryItem'
 import { Category } from '@/lib/types'
 
@@ -57,5 +57,52 @@ describe('CategoryItem', () => {
     const timeDisplay = screen.getByText('access_alarms').parentElement
     expect(timeDisplay).not.toBeNull()
     expect(within(timeDisplay!).getByText('00:30')).toBeInTheDocument()
+  })
+
+  describe('isEditing mode', () => {
+    it('isEditingがtrueの場合、入力フィールドが表示される', () => {
+      render(<CategoryItem category={mockCategory} isEditing={true} onCreate={jest.fn()} onCancel={jest.fn()} />)
+      expect(screen.getByRole('textbox')).toBeInTheDocument()
+    })
+
+    it('入力フィールドに値を入力しEnterキーを押すとonCreateが呼ばれる', () => {
+      const onCreateMock = jest.fn()
+      render(<CategoryItem category={mockCategory} isEditing={true} onCreate={onCreateMock} onCancel={jest.fn()} />)
+      const input = screen.getByRole('textbox')
+      fireEvent.change(input, { target: { value: '新しいカテゴリー' } })
+      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' })
+      expect(onCreateMock).toHaveBeenCalledWith('新しいカテゴリー')
+    })
+
+    it('入力フィールドが空のままEnterキーを押すとonCancelが呼ばれる', () => {
+      const onCancelMock = jest.fn()
+      render(<CategoryItem category={mockCategory} isEditing={true} onCreate={jest.fn()} onCancel={onCancelMock} />)
+      const input = screen.getByRole('textbox')
+      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' })
+      expect(onCancelMock).toHaveBeenCalled()
+    })
+
+    it('入力フィールドからフォーカスが外れると、入力値が空でなければonCreateが呼ばれる', () => {
+      const onCreateMock = jest.fn()
+      render(<CategoryItem category={mockCategory} isEditing={true} onCreate={onCreateMock} onCancel={jest.fn()} />)
+      const input = screen.getByRole('textbox')
+      fireEvent.change(input, { target: { value: '新しいカテゴリー' } })
+      fireEvent.blur(input)
+      expect(onCreateMock).toHaveBeenCalledWith('新しいカテゴリー')
+    })
+
+    it('API通信が失敗した場合、onCancelが呼ばれる', async () => {
+      const onCancelMock = jest.fn()
+      const onCreateMock = jest.fn(() => Promise.reject(new Error('API Error')))
+      render(<CategoryItem category={mockCategory} isEditing={true} onCreate={onCreateMock} onCancel={onCancelMock} />)
+      const input = screen.getByRole('textbox')
+      fireEvent.change(input, { target: { value: '新しいカテゴリー' } })
+      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' })
+
+      // onCreateが呼ばれた後にエラーが発生し、onCancelが呼ばれることを確認
+      await screen.findByRole('textbox') // onCreateが非同期なので待機
+      expect(onCreateMock).toHaveBeenCalledWith('新しいカテゴリー')
+      expect(onCancelMock).toHaveBeenCalled()
+    })
   })
 })
