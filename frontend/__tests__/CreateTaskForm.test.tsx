@@ -1,19 +1,14 @@
-
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import CreateTaskForm from '@/components/CreateTaskForm'; // このコンポーネントはまだ存在しない
-import { Category } from '@/lib/types';
 
 // fetchをグローバルにモックする
 global.fetch = jest.fn();
 
 describe('CreateTaskForm', () => {
   const mockOnTaskCreated = jest.fn();
-  const mockCategories: Category[] = [
-    { id: 1, name: 'カテゴリーA' },
-    { id: 2, name: 'カテゴリーB' },
-  ];
+  const categoryId = 1;
 
   beforeEach(() => {
     (fetch as jest.Mock).mockClear();
@@ -24,18 +19,16 @@ describe('CreateTaskForm', () => {
     // Arrange
     (fetch as jest.Mock).mockResolvedValueOnce({
       ok: true,
-      json: async () => ({ id: 1, title: '新しいタスク', category_id: 1 }),
+      json: async () => ({ id: 1, title: '新しいタスク', category_id: categoryId }),
     });
 
-    render(<CreateTaskForm categories={mockCategories} onTaskCreated={mockOnTaskCreated} />);
+    render(<CreateTaskForm categoryId={categoryId} onTaskCreated={mockOnTaskCreated} />);
 
     const input = screen.getByPlaceholderText('新しいタスク名');
-    const select = screen.getByRole('combobox');
     const button = screen.getByRole('button', { name: '作成' });
 
     // Act
     fireEvent.change(input, { target: { value: '新しいタスク' } });
-    fireEvent.change(select, { target: { value: '1' } });
     fireEvent.click(button);
 
     // Assert
@@ -47,7 +40,7 @@ describe('CreateTaskForm', () => {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ title: '新しいタスク', category_id: 1 }),
+      body: JSON.stringify({ title: '新しいタスク', category_id: categoryId }),
     });
     await waitFor(() => {
       expect(mockOnTaskCreated).toHaveBeenCalledTimes(1);
@@ -56,7 +49,7 @@ describe('CreateTaskForm', () => {
 
   test('異常系: タスク名が空のまま作成しようとする', async () => {
     // Arrange
-    render(<CreateTaskForm categories={mockCategories} onTaskCreated={mockOnTaskCreated} />);
+    render(<CreateTaskForm categoryId={categoryId} onTaskCreated={mockOnTaskCreated} />);
     const button = screen.getByRole('button', { name: '作成' });
 
     // Act
@@ -65,25 +58,6 @@ describe('CreateTaskForm', () => {
     // Assert
     await waitFor(() => {
         const errorMessage = screen.getByText('タスク名は必須です');
-        expect(errorMessage).toBeInTheDocument();
-    });
-    expect(fetch).not.toHaveBeenCalled();
-    expect(mockOnTaskCreated).not.toHaveBeenCalled();
-  });
-
-  test('異常系: カテゴリーが未選択のまま作成しようとする', async () => {
-    // Arrange
-    render(<CreateTaskForm categories={mockCategories} onTaskCreated={mockOnTaskCreated} />);
-    const input = screen.getByPlaceholderText('新しいタスク名');
-    const button = screen.getByRole('button', { name: '作成' });
-
-    // Act
-    fireEvent.change(input, { target: { value: 'タスクだけ入力' } });
-    fireEvent.click(button);
-
-    // Assert
-    await waitFor(() => {
-        const errorMessage = screen.getByText('カテゴリーを選択してください');
         expect(errorMessage).toBeInTheDocument();
     });
     expect(fetch).not.toHaveBeenCalled();

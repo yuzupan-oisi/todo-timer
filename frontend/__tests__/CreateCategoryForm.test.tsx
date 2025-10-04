@@ -51,9 +51,11 @@ describe('CreateCategoryForm', () => {
   test('異常系: カテゴリー名が空のまま作成しようとする', async () => {
     // Arrange
     render(<CreateCategoryForm onCategoryCreated={mockOnCategoryCreated} />);
+    const input = screen.getByPlaceholderText('新しいカテゴリー名');
     const button = screen.getByRole('button', { name: '作成' });
 
     // Act
+    fireEvent.change(input, { target: { value: '' } });
     fireEvent.click(button);
 
     // Assert
