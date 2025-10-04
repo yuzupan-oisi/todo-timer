@@ -57,7 +57,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
       {/* 左寄せ */}
       <div className="flex items-center space-x-2 grow">
         {/* play_arrow アイコンボタン */}
-        <IconButton iconName="play_arrow" />
+        <IconButton iconName="play_arrow" disabled={isEditing} />
         {/* タスク名表示 */}
         {isEditing ? (
           <Input
@@ -80,11 +80,11 @@ const TaskItem: React.FC<TaskItemProps> = ({
       {/* 右寄せ */}
       <div className="flex items-center space-x-2">
         {/* 時間表示 */}
-        <span className="text-primary-500 text-base font-medium">
+        <span className={`text-primary-500 text-base font-medium ${isEditing ? 'opacity-50' : ''}`}>
           {formatTime(task.elapsed_time)}
         </span>
         {/* more_vert アイコンボタン */}
-        <IconButton iconName="more_vert" />
+        <IconButton iconName="more_vert" disabled={isEditing} />
       </div>
     </div>
   )
