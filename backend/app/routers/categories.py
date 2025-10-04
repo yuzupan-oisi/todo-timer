@@ -27,7 +27,7 @@ def read_categories_with_summary(
 @router.post(
     "/api/categories",
     response_model=schemas.Category,
-    status_code=201, # 201 Created を明示的に指定
+    status_code=201,  # 201 Created を明示的に指定
     summary="新しいカテゴリーを作成",
     description="新しいカテゴリーをデータベースに作成します。カテゴリー名を受け取ります。positionは自動採番されます。",
 )

@@ -166,13 +166,17 @@ def create_task(db: Session, task: schemas.TaskCreate) -> models.Task:
     """
     新しいタスクを作成します。positionは自動採番されます。
     """
-    max_position = db.query(func.max(models.Task.position)).filter(models.Task.category_id == task.category_id).scalar()
+    max_position = (
+        db.query(func.max(models.Task.position))
+        .filter(models.Task.category_id == task.category_id)
+        .scalar()
+    )
     new_position = (max_position or 0) + 1
     db_task = models.Task(
         title=task.title,
         category_id=task.category_id,
         status=TaskStatus.todo,
-        position=new_position
+        position=new_position,
     )
     db.add(db_task)
     db.commit()

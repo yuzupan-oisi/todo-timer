@@ -40,6 +40,8 @@ def create_task(
     # カテゴリーの存在チェック
     db_category = crud.get_category(db, category_id=task.category_id)
     if db_category is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Category not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Category not found"
+        )
 
     return crud.create_task(db=db, task=task)

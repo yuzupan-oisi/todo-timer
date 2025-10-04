@@ -32,8 +32,7 @@ class Task(TaskBase):
     created_at: datetime
     updated_at: datetime
     elapsed_time: float = 0.0
-    position: float # positionをTaskBaseからTaskに移動
-
+    position: float  # positionをTaskBaseからTaskに移動
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -51,7 +50,7 @@ class Category(CategoryBase):
     id: int
     created_at: datetime
     updated_at: datetime
-    position: float # positionをCategoryBaseからCategoryに移動
+    position: float  # positionをCategoryBaseからCategoryに移動
     total_elapsed_time: float = 0.0
 
 
@@ -59,4 +58,4 @@ class CategoryWithSummary(Category):
     total_task_count: int
     completed_task_count: int
     total_elapsed_time: float
-    tasks: List[Task] = [] # カテゴリーに紐づくタスクのリスト
+    tasks: List[Task] = []  # カテゴリーに紐づくタスクのリスト
