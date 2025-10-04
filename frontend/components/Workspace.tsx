@@ -14,6 +14,7 @@ const CategorySection: React.FC<
     onAddNewCategory: () => void
     onCategoryCreate: (name: string) => Promise<void>
     onCancelCreateCategory: () => void
+    onCreateTask: (title: string, categoryId: number) => Promise<void>
   }
 > = ({
   categories,
@@ -21,6 +22,7 @@ const CategorySection: React.FC<
   onAddNewCategory,
   onCategoryCreate,
   onCancelCreateCategory,
+  onCreateTask,
 }) => (
   <div className="inline-block">
     <div className="flex items-start gap-2 p-4">
@@ -30,6 +32,7 @@ const CategorySection: React.FC<
         pendingCategory={pendingCategory}
         onCategoryCreate={onCategoryCreate}
         onCancelCreate={onCancelCreateCategory}
+        onCreateTask={onCreateTask}
       />
     </div>
   </div>
@@ -42,6 +45,7 @@ const TaskPanel: React.FC<
     onAddNewCategory: () => void
     onCategoryCreate: (name: string) => Promise<void>
     onCancelCreateCategory: () => void
+    onCreateTask: (title: string, categoryId: number) => Promise<void>
   }
 > = ({
   categories,
@@ -49,6 +53,7 @@ const TaskPanel: React.FC<
   onAddNewCategory,
   onCategoryCreate,
   onCancelCreateCategory,
+  onCreateTask,
 }) => (
   <div className="bg-theme-background border-border grow overflow-y-auto border-r">
     <CategorySection
@@ -57,6 +62,7 @@ const TaskPanel: React.FC<
       onAddNewCategory={onAddNewCategory}
       onCategoryCreate={onCategoryCreate}
       onCancelCreateCategory={onCancelCreateCategory}
+      onCreateTask={onCreateTask}
     />
   </div>
 )
@@ -168,6 +174,7 @@ const Workspace: React.FC = () => {
         onAddNewCategory={handleAddNewCategory}
         onCategoryCreate={handleCreateCategory}
         onCancelCreateCategory={handleCancelCreateCategory}
+        onCreateTask={handleCreateTask}
       />
       <SidePanel />
     </main>

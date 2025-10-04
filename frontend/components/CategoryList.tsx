@@ -9,6 +9,7 @@ interface CategoryListProps {
   pendingCategory: { id: string } | null
   onCategoryCreate: (name: string) => Promise<void>
   onCancelCreate: () => void
+  onCreateTask: (title: string, categoryId: number) => Promise<void> // 追加
 }
 
 const CategoryList: React.FC<CategoryListProps> = ({
@@ -16,6 +17,7 @@ const CategoryList: React.FC<CategoryListProps> = ({
   pendingCategory,
   onCategoryCreate,
   onCancelCreate,
+  onCreateTask, // 追加
 }) => {
   return (
     <div className="flex items-start gap-2">
@@ -36,13 +38,14 @@ const CategoryList: React.FC<CategoryListProps> = ({
           isEditing={true}
           onCreate={onCategoryCreate}
           onCancel={onCancelCreate}
+          onCreateTask={onCreateTask} // 追加
         />
       )}
       {categories.length === 0 && !pendingCategory ? (
         <p>カテゴリーがありません。</p> // 日本語のメッセージに変更
       ) : (
         categories.map((category) => (
-          <CategoryItem key={category.id} category={category} />
+          <CategoryItem key={category.id} category={category} onCreateTask={onCreateTask} /> // 追加
         ))
       )}
     </div>
