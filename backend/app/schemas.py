@@ -5,16 +5,6 @@ from typing import List, Optional
 from .models import TaskStatus
 
 
-# TimeLog Schemas (今回はAPIで直接返さないが、Taskスキーマの関連として定義)
-class TimeLog(BaseModel):
-    id: int
-    task_id: int
-    start_time: datetime
-    end_time: Optional[datetime] = None
-
-    model_config = ConfigDict(from_attributes=True)
-
-
 # Task Schemas
 class TaskBase(BaseModel):
     title: str = Field(min_length=1, max_length=255)

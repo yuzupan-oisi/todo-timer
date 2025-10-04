@@ -1,27 +1,35 @@
 from datetime import datetime
 from typing import List
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
+from sqlalchemy import func, case
 
 from . import models, schemas
 from .models import TaskStatus
 
 
-from sqlalchemy import func, case
-from sqlalchemy.orm import selectinload
-
-
-def _calculate_elapsed_time(time_logs: List[models.TimeLog]) -> float:
+def _convert_db_task_to_schema(task: models.Task) -> schemas.Task:
     """
-    TimeLogのリストから合計経過時間を計算します。
+    DBモデルのTaskをAPIスキーマのTaskに変換し、経過時間を計算します。
     """
     total_seconds = 0.0
-    for log in time_logs:
+    for log in task.time_logs:
         start = log.start_time
         end = log.end_time if log.end_time else datetime.now()
         if start and end:
             total_seconds += (end - start).total_seconds()
-    return total_seconds
+
+    return schemas.Task(
+        id=task.id,
+        category_id=task.category_id,
+        title=task.title,
+        status=task.status,
+        position=task.position,
+        completed_at=task.completed_at,
+        created_at=task.created_at,
+        updated_at=task.updated_at,
+        elapsed_time=total_seconds,
+    )
 
 
 # Category CRUD
@@ -87,20 +95,7 @@ def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary
             position=category.position,
             created_at=category.created_at,
             updated_at=category.updated_at,
-            tasks=[
-                schemas.Task(
-                    id=task.id,
-                    category_id=task.category_id,
-                    title=task.title,
-                    status=task.status,
-                    position=task.position,
-                    completed_at=task.completed_at,
-                    created_at=task.created_at,
-                    updated_at=task.updated_at,
-                    elapsed_time=_calculate_elapsed_time(task.time_logs),
-                )
-                for task in category.tasks
-            ],
+            tasks=[_convert_db_task_to_schema(task) for task in category.tasks],
             total_task_count=total or 0,
             completed_task_count=completed or 0,
             total_elapsed_time=float(elapsed or 0.0),
@@ -142,24 +137,7 @@ def get_tasks(db: Session, skip: int = 0, limit: int = 100) -> List[schemas.Task
         .limit(limit)
         .all()
     )
-
-    tasks_with_elapsed_time = []
-    for task in db_tasks:
-        elapsed_time = _calculate_elapsed_time(task.time_logs)
-        tasks_with_elapsed_time.append(
-            schemas.Task(
-                id=task.id,
-                category_id=task.category_id,
-                title=task.title,
-                status=task.status,
-                position=task.position,
-                completed_at=task.completed_at,
-                created_at=task.created_at,
-                updated_at=task.updated_at,
-                elapsed_time=elapsed_time,
-            )
-        )
-    return tasks_with_elapsed_time
+    return [_convert_db_task_to_schema(task) for task in db_tasks]
 
 
 def create_task(db: Session, task: schemas.TaskCreate) -> models.Task:
