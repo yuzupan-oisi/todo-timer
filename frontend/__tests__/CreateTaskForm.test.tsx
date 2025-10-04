@@ -63,4 +63,39 @@ describe('CreateTaskForm', () => {
     expect(fetch).not.toHaveBeenCalled();
     expect(mockOnTaskCreated).not.toHaveBeenCalled();
   });
+
+  test('異常系: API通信が失敗する', async () => {
+    // Arrange
+    (fetch as jest.Mock).mockResolvedValueOnce({
+      ok: false,
+      status: 500,
+    });
+
+    render(<CreateTaskForm categoryId={categoryId} onTaskCreated={mockOnTaskCreated} />);
+
+    const input = screen.getByPlaceholderText('新しいタスク名');
+    const button = screen.getByRole('button', { name: '作成' });
+
+    // Act
+    fireEvent.change(input, { target: { value: 'APIエラータスク' } });
+    fireEvent.click(button);
+
+    // Assert
+    await waitFor(() => {
+      expect(fetch).toHaveBeenCalledTimes(1);
+    });
+    expect(fetch).toHaveBeenCalledWith('/api/tasks', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ title: 'APIエラータスク', category_id: categoryId }),
+      });
+
+    await waitFor(() => {
+      const errorMessage = screen.getByText('作成に失敗しました');
+      expect(errorMessage).toBeInTheDocument();
+    });
+    expect(mockOnTaskCreated).not.toHaveBeenCalled();
+  });
 });
