@@ -22,3 +22,19 @@ def read_categories_with_summary(
     """
     categories = crud.get_categories_with_summary(db=db)
     return categories
+
+
+@router.post(
+    "/api/categories",
+    response_model=schemas.Category,
+    status_code=201,  # 201 Created を明示的に指定
+    summary="新しいカテゴリーを作成",
+    description="新しいカテゴリーをデータベースに作成します。カテゴリー名を受け取ります。positionは自動採番されます。",
+)
+def create_category(
+    category: schemas.CategoryCreate, db: Session = Depends(get_db)
+) -> schemas.Category:
+    """
+    新しいカテゴリーを作成するAPIエンドポイント。
+    """
+    return crud.create_category(db=db, category=category)
