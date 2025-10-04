@@ -18,7 +18,6 @@ class TimeLog(BaseModel):
 # Task Schemas
 class TaskBase(BaseModel):
     title: str = Field(max_length=255)
-    position: float
 
 
 class TaskCreate(TaskBase):
@@ -33,6 +32,8 @@ class Task(TaskBase):
     created_at: datetime
     updated_at: datetime
     elapsed_time: float = 0.0
+    position: float # positionをTaskBaseからTaskに移動
+
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -40,7 +41,6 @@ class Task(TaskBase):
 # Category Schemas
 class CategoryBase(BaseModel):
     name: str = Field(max_length=255)
-    position: float
 
 
 class CategoryCreate(CategoryBase):
@@ -51,10 +51,8 @@ class Category(CategoryBase):
     id: int
     created_at: datetime
     updated_at: datetime
-    tasks: List[Task] = []
+    position: float # positionをCategoryBaseからCategoryに移動
     total_elapsed_time: float = 0.0
-
-    model_config = ConfigDict(from_attributes=True)
 
 
 class CategoryWithSummary(Category):

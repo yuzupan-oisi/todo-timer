@@ -112,13 +112,22 @@ def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary
 
 def create_category(db: Session, category: schemas.CategoryCreate) -> models.Category:
     """
-    新しいカテゴリーを作成します。
+    新しいカテゴリーを作成します。positionは自動採番されます。
     """
-    db_category = models.Category(name=category.name, position=category.position)
+    max_position = db.query(func.max(models.Category.position)).scalar()
+    new_position = (max_position or 0) + 1
+    db_category = models.Category(name=category.name, position=new_position)
     db.add(db_category)
     db.commit()
     db.refresh(db_category)
     return db_category
+
+
+def get_category(db: Session, category_id: int) -> models.Category | None:
+    """
+    指定されたIDを持つカテゴリーをデータベースから取得します。
+    """
+    return db.query(models.Category).filter(models.Category.id == category_id).first()
 
 
 # Task CRUD
@@ -155,9 +164,16 @@ def get_tasks(db: Session, skip: int = 0, limit: int = 100) -> List[schemas.Task
 
 def create_task(db: Session, task: schemas.TaskCreate) -> models.Task:
     """
-    新しいタスクを作成します。
+    新しいタスクを作成します。positionは自動採番されます。
     """
-    db_task = models.Task(**task.model_dump(), status=TaskStatus.todo)
+    max_position = db.query(func.max(models.Task.position)).filter(models.Task.category_id == task.category_id).scalar()
+    new_position = (max_position or 0) + 1
+    db_task = models.Task(
+        title=task.title,
+        category_id=task.category_id,
+        status=TaskStatus.todo,
+        position=new_position
+    )
     db.add(db_task)
     db.commit()
     db.refresh(db_task)
