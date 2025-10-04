@@ -50,9 +50,11 @@ describe('CreateTaskForm', () => {
   test('異常系: タスク名が空のまま作成しようとする', async () => {
     // Arrange
     render(<CreateTaskForm categoryId={categoryId} onTaskCreated={mockOnTaskCreated} />);
+    const input = screen.getByPlaceholderText('新しいタスク名');
     const button = screen.getByRole('button', { name: '作成' });
 
     // Act
+    fireEvent.change(input, { target: { value: '' } });
     fireEvent.click(button);
 
     // Assert
