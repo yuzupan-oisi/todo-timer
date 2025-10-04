@@ -17,7 +17,7 @@ class TimeLog(BaseModel):
 
 # Task Schemas
 class TaskBase(BaseModel):
-    title: str = Field(max_length=255)
+    title: str = Field(min_length=1, max_length=255)
 
 
 class TaskCreate(TaskBase):
@@ -40,7 +40,7 @@ class Task(TaskBase):
 
 # Category Schemas
 class CategoryBase(BaseModel):
-    name: str = Field(max_length=255)
+    name: str = Field(min_length=1, max_length=255)
 
 
 class CategoryCreate(CategoryBase):
@@ -59,3 +59,4 @@ class CategoryWithSummary(Category):
     total_task_count: int
     completed_task_count: int
     total_elapsed_time: float
+    tasks: List[Task] = [] # カテゴリーに紐づくタスクのリスト
