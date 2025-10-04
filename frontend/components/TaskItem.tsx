@@ -29,7 +29,14 @@ const TaskItem: React.FC<TaskItemProps> = ({
 
   const handleCreate = async () => {
     if (inputValue.trim() && onCreate) {
-      await onCreate(inputValue.trim())
+      try {
+        await onCreate(inputValue.trim())
+      } catch (error) {
+        console.error("Failed to create task:", error);
+        if (onCancel) {
+          onCancel();
+        }
+      }
     } else if (onCancel) {
       onCancel()
     }

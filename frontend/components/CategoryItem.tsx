@@ -34,7 +34,14 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
 
   const handleCreate = async () => {
     if (inputValue.trim() && onCreate) {
-      await onCreate(inputValue.trim())
+      try {
+        await onCreate(inputValue.trim())
+      } catch (error) {
+        console.error("Failed to create category:", error);
+        if (onCancel) {
+          onCancel();
+        }
+      }
     } else if (onCancel) {
       onCancel()
     }
