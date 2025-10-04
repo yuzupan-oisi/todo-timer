@@ -1,9 +1,10 @@
 'use client'
 
-import React from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import TaskList from './TaskList'
 import { Icon } from '@/components/ui/icon'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import type { Category } from '../lib/types'
 import { formatTime, separateTasksByStatus } from '@/lib/utils'
 import CompletedTaskSection from './CompletedTaskSection'
@@ -11,9 +12,44 @@ import TrashSection from './TrashSection'
 
 interface CategoryItemProps {
   category: Category
+  isEditing?: boolean
+  onCreate?: (name: string) => Promise<void>
+  onCancel?: () => void
 }
 
-const CategoryItem: React.FC<CategoryItemProps> = ({ category }) => {
+const CategoryItem: React.FC<CategoryItemProps> = ({
+  category,
+  isEditing = false,
+  onCreate,
+  onCancel,
+}) => {
+  const [inputValue, setInputValue] = useState(category.name)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (isEditing && inputRef.current) {
+      inputRef.current.focus()
+    }
+  }, [isEditing])
+
+  const handleCreate = async () => {
+    if (inputValue.trim() && onCreate) {
+      await onCreate(inputValue.trim())
+    } else if (onCancel) {
+      onCancel()
+    }
+  }
+
+  const handleKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      await handleCreate()
+    }
+  }
+
+  const handleBlur = async () => {
+    await handleCreate()
+  }
+
   // タスクをステータスごとに分類
   const { activeTasks, completedTasks, trashTasks } = separateTasksByStatus(
     category.tasks,
@@ -22,29 +58,44 @@ const CategoryItem: React.FC<CategoryItemProps> = ({ category }) => {
   return (
     <div className="bg-category-background border-border min-w-170 border p-2">
       <div className="mb-2">
-        <h4 className="text-lg font-semibold">{category.name}</h4>
+        {isEditing ? (
+          <Input
+            ref={inputRef}
+            type="text"
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            onKeyDown={handleKeyDown}
+            onBlur={handleBlur}
+            placeholder="カテゴリー名"
+            className="mb-2"
+          />
+        ) : (
+          <h4 className="text-lg font-semibold">{category.name}</h4>
+        )}
 
-        <div className="mt-1 flex items-center justify-between">
-          <div>
-            <Button variant="ghost" size="sm">
-              <Icon name="add_task" />
-              タスクを追加
-            </Button>
-          </div>
+        {!isEditing && (
+          <div className="mt-1 flex items-center justify-between">
+            <div>
+              <Button variant="ghost" size="sm">
+                <Icon name="add_task" />
+                タスクを追加
+              </Button>
+            </div>
 
-          <div className="text-primary-500 flex items-center space-x-4 text-base font-medium">
-            <div className="flex items-center space-x-1">
-              <Icon name="done_all" />
-              <span>{`${category.completed_task_count}/${category.total_task_count}`}</span>
-            </div>
-            <div className="flex items-center space-x-1">
-              <Icon name="access_alarms" />
-              <span>{formatTime(category.total_elapsed_time)}</span>
+            <div className="text-primary-500 flex items-center space-x-4 text-base font-medium">
+              <div className="flex items-center space-x-1">
+                <Icon name="done_all" />
+                <span>{`${category.completed_task_count}/${category.total_task_count}`}</span>
+              </div>
+              <div className="flex items-center space-x-1">
+                <Icon name="access_alarms" />
+                <span>{formatTime(category.total_elapsed_time)}</span>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
-      <TaskList tasks={activeTasks} />
+      <TaskList tasks={activeTasks} categoryId={category.id} />
       {/* 完了タスクとゴミ箱タスクが0件でなければセクションを表示 */}
       {completedTasks.length > 0 && (
         <CompletedTaskSection tasks={completedTasks} />
