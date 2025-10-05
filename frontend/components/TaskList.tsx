@@ -7,19 +7,19 @@ import type { Task } from '../lib/types'
 interface TaskListProps {
   tasks: Task[]
   categoryId: number
-  isCreatingNewTask: boolean // 追加
-  newPendingTask: Task // 追加
-  handleCreateTask: (title: string) => Promise<void> // 追加
-  handleCancelCreateTask: () => void // 追加
+  isCreatingNewTask: boolean
+  newPendingTask: Task
+  handleCreateTask: (title: string) => Promise<void>
+  handleCancelCreateTask: () => void
 }
 
 const TaskList: React.FC<TaskListProps> = ({
   tasks,
   categoryId,
-  isCreatingNewTask, // 追加
-  newPendingTask, // 追加
-  handleCreateTask, // 追加
-  handleCancelCreateTask, // 追加
+  isCreatingNewTask,
+  newPendingTask,
+  handleCreateTask,
+  handleCancelCreateTask,
 }) => {
   return (
     <div className="mb-2 p-2">
