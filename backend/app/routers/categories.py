@@ -41,7 +41,17 @@ def create_category(
     try:
         db_category = crud.create_category(db=db, category=category)
         # crudから返されたモデルをCategoryWithSummaryスキーマに変換して返す
-        return schemas.CategoryWithSummary.model_validate(db_category)
+        return schemas.CategoryWithSummary(
+            id=db_category.id,
+            name=db_category.name,
+            created_at=db_category.created_at,
+            updated_at=db_category.updated_at,
+            position=db_category.position,
+            total_elapsed_time=0.0,
+            total_task_count=0,
+            completed_task_count=0,
+            tasks=[],
+        )
     except IntegrityError:
         db.rollback()  # エラーが発生した場合はロールバック
         raise HTTPException(
