@@ -1,5 +1,6 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status # statusを追加
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError # IntegrityErrorをインポート
 from typing import List
 
 from .. import crud, schemas
@@ -26,15 +27,34 @@ def read_categories_with_summary(
 
 @router.post(
     "/api/categories",
-    response_model=schemas.Category,
-    status_code=201,  # 201 Created を明示的に指定
+    response_model=schemas.CategoryWithSummary, # レスポンスモデルを変更
+    status_code=201,
     summary="新しいカテゴリーを作成",
     description="新しいカテゴリーをデータベースに作成します。カテゴリー名を受け取ります。positionは自動採番されます。",
 )
 def create_category(
     category: schemas.CategoryCreate, db: Session = Depends(get_db)
-) -> schemas.Category:
+) -> schemas.CategoryWithSummary: # 戻り値の型ヒントを変更
     """
     新しいカテゴリーを作成するAPIエンドポイント。
     """
-    return crud.create_category(db=db, category=category)
+    try:
+        db_category = crud.create_category(db=db, category=category)
+        # crudから返されたモデルをCategoryWithSummaryスキーマに変換して返す
+        return schemas.CategoryWithSummary(
+            id=db_category.id,
+            name=db_category.name,
+            position=db_category.position,
+            created_at=db_category.created_at,
+            updated_at=db_category.updated_at,
+            total_task_count=0,
+            completed_task_count=0,
+            total_elapsed_time=0.0,
+            tasks=[],
+        )
+    except IntegrityError:
+        db.rollback() # エラーが発生した場合はロールバック
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A category with this name already exists.",
+        )
