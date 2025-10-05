@@ -3,6 +3,7 @@
 import React from 'react'
 import CategoryItem from './CategoryItem' // CategoryItemをインポート
 import type { Category } from '../lib/types'
+import { DEFAULT_CATEGORY } from '../lib/types'
 
 interface CategoryListProps {
   categories: Category[]
@@ -24,17 +25,7 @@ const CategoryList: React.FC<CategoryListProps> = ({
       {pendingCategory && (
         <CategoryItem
           key={pendingCategory.id}
-          category={{
-            id: 0,
-            name: '',
-            position: 0,
-            created_at: '',
-            updated_at: '',
-            tasks: [],
-            total_task_count: 0,
-            completed_task_count: 0,
-            total_elapsed_time: 0,
-          }}
+          category={DEFAULT_CATEGORY}
           isEditing={true}
           onCreate={onCategoryCreate}
           onCancel={onCancelCreate}

@@ -9,7 +9,6 @@ import type { Category, Task } from '../lib/types' // Task型もインポート
 import { formatTime, separateTasksByStatus } from '@/lib/utils'
 import CompletedTaskSection from './CompletedTaskSection'
 import TrashSection from './TrashSection'
-// TaskItemをインポート
 
 interface CategoryItemProps {
   category: Category
@@ -79,19 +78,6 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
     category.tasks,
   )
 
-  // 新規タスク用のダミーデータ
-  const newPendingTask: Task = {
-    id: 0,
-    title: '',
-    position: 0,
-    category_id: category.id,
-    status: 'todo',
-    completed_at: null,
-    created_at: '',
-    updated_at: '',
-    elapsed_time: 0,
-  }
-
   return (
     <div className="bg-category-background border-border min-w-170 border p-2">
       <div className="mb-2">
@@ -140,7 +126,7 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
       <TaskList
         tasks={activeTasks}
         isCreatingNewTask={isCreatingNewTask}
-        newPendingTask={newPendingTask}
+        categoryId={category.id} // categoryId を渡す
         handleCreateTask={handleCreateTask}
         handleCancelCreateTask={handleCancelCreateTask}
       />

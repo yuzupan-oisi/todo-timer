@@ -7,14 +7,16 @@ import Timer from './Timer'
 import { IconButton } from '@/components/ui/icon-button'
 import type { Category, Task } from '../lib/types'
 
-const CategorySection: React.FC<{
-  categories: Category[]
-  pendingCategory: { id: string } | null
-  onAddNewCategory: () => void
-  onCategoryCreate: (name: string) => Promise<void>
-  onCancelCreateCategory: () => void
-  onCreateTask: (title: string, categoryId: number) => Promise<void>
-}> = ({
+interface CategoryPanelProps {
+  categories: Category[];
+  pendingCategory: { id: string } | null;
+  onAddNewCategory: () => void;
+  onCategoryCreate: (name: string) => Promise<void>;
+  onCancelCreateCategory: () => void;
+  onCreateTask: (title: string, categoryId: number) => Promise<void>;
+}
+
+const CategoryPanel: React.FC<CategoryPanelProps> = ({
   categories,
   pendingCategory,
   onAddNewCategory,
@@ -22,7 +24,7 @@ const CategorySection: React.FC<{
   onCancelCreateCategory,
   onCreateTask,
 }) => (
-  <div className="inline-block min-w-full">
+  <div className="bg-theme-background border-border grow overflow-y-auto border-r">
     <div className="flex items-start gap-2 p-4">
       <IconButton
         iconName="library_add"
@@ -38,41 +40,14 @@ const CategorySection: React.FC<{
       />
     </div>
   </div>
-)
-
-const TaskPanel: React.FC<{
-  categories: Category[]
-  pendingCategory: { id: string } | null
-  onAddNewCategory: () => void
-  onCategoryCreate: (name: string) => Promise<void>
-  onCancelCreateCategory: () => void
-  onCreateTask: (title: string, categoryId: number) => Promise<void>
-}> = ({
-  categories,
-  pendingCategory,
-  onAddNewCategory,
-  onCategoryCreate,
-  onCancelCreateCategory,
-  onCreateTask,
-}) => (
-  <div className="bg-theme-background border-border grow overflow-y-auto border-r">
-    <CategorySection
-      categories={categories}
-      pendingCategory={pendingCategory}
-      onAddNewCategory={onAddNewCategory}
-      onCategoryCreate={onCategoryCreate}
-      onCancelCreateCategory={onCancelCreateCategory}
-      onCreateTask={onCreateTask}
-    />
-  </div>
-)
+);
 
 const SidePanel = () => (
   <div className="bg-side-panel-background w-[400px] shrink-0 space-y-4 overflow-y-auto p-4">
     <CurrentTaskDisplay />
     <Timer />
   </div>
-)
+);
 
 const Workspace: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([])
@@ -138,7 +113,7 @@ const Workspace: React.FC = () => {
       setPendingCategory(null)
     } catch (e) {
       setError(e as Error)
-      setPendingCategory(null) // エラー時も作成モードを終了
+      // setPendingCategory(null) は削除。ユーザーがエラーを確認し、手動でキャンセルできるようにする。
     }
   }, [])
 
@@ -166,7 +141,7 @@ const Workspace: React.FC = () => {
         setPendingTask(null)
       } catch (e) {
         setError(e as Error)
-        setPendingTask(null) // エラー時も作成モードを終了
+        // setPendingTask(null) は削除。ユーザーがエラーを確認し、手動でキャンセルできるようにする。
       }
     },
     [],
@@ -177,7 +152,7 @@ const Workspace: React.FC = () => {
   return (
     <>
       <main className="flex flex-1 overflow-hidden">
-        <TaskPanel
+        <CategoryPanel
           categories={categories}
           pendingCategory={pendingCategory}
           onAddNewCategory={handleAddNewCategory}

@@ -21,3 +21,15 @@ export type Category = {
   completed_task_count: number
   total_elapsed_time: number
 }
+
+export const DEFAULT_CATEGORY: Category = {
+  id: 0,
+  name: '',
+  position: 0,
+  created_at: '',
+  updated_at: '',
+  tasks: [],
+  total_task_count: 0,
+  completed_task_count: 0,
+  total_elapsed_time: 0,
+}
