@@ -138,7 +138,6 @@ const Workspace: React.FC = () => {
               : category,
           ),
         )
-
       } catch (e) {
         setError(e as Error)
         // setPendingTask(null) は削除。ユーザーがエラーを確認し、手動でキャンセルできるようにする。
