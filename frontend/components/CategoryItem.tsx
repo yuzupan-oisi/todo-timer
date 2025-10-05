@@ -9,7 +9,7 @@ import type { Category, Task } from '../lib/types' // Task型もインポート
 import { formatTime, separateTasksByStatus } from '@/lib/utils'
 import CompletedTaskSection from './CompletedTaskSection'
 import TrashSection from './TrashSection'
-import TaskItem from './TaskItem' // TaskItemをインポート
+// TaskItemをインポート
 
 interface CategoryItemProps {
   category: Category
@@ -139,7 +139,6 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
       </div>
       <TaskList
         tasks={activeTasks}
-        categoryId={category.id}
         isCreatingNewTask={isCreatingNewTask}
         newPendingTask={newPendingTask}
         handleCreateTask={handleCreateTask}

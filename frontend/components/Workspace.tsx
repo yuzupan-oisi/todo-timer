@@ -81,10 +81,6 @@ const Workspace: React.FC = () => {
   const [pendingCategory, setPendingCategory] = useState<{ id: string } | null>(
     null,
   )
-  const [pendingTask, setPendingTask] = useState<{
-    id: string
-    categoryId: number
-  } | null>(null)
 
   useEffect(() => {
     if (error) {
@@ -144,14 +140,6 @@ const Workspace: React.FC = () => {
       setError(e as Error)
       setPendingCategory(null) // エラー時も作成モードを終了
     }
-  }, [])
-
-  const handleAddNewTask = useCallback((categoryId: number) => {
-    setPendingTask({ id: `pending-${Date.now()}`, categoryId })
-  }, [])
-
-  const handleCancelCreateTask = useCallback(() => {
-    setPendingTask(null)
   }, [])
 
   const handleCreateTask = useCallback(

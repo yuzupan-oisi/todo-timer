@@ -1,3 +1,5 @@
+import unusedImports from "eslint-plugin-unused-imports";
+
 import { dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { FlatCompat } from '@eslint/eslintrc'
@@ -11,6 +13,24 @@ const compat = new FlatCompat({
 
 const eslintConfig = [
   ...compat.extends('next/core-web-vitals', 'next/typescript', 'prettier'),
+  {
+    plugins: {
+      "unused-imports": unusedImports,
+    },
+    rules: {
+        "@typescript-eslint/no-unused-vars": "off", 
+        "unused-imports/no-unused-imports": "error",
+        "unused-imports/no-unused-vars": [
+            "warn",
+            {
+                "args": "after-used",
+                "argsIgnorePattern": "^_",
+                "vars": "all",
+                "varsIgnorePattern": "^_"
+            },
+        ]
+    },
+  },
 ]
 
 export default eslintConfig

@@ -6,7 +6,6 @@ import type { Task } from '../lib/types'
 
 interface TaskListProps {
   tasks: Task[]
-  categoryId: number
   isCreatingNewTask: boolean
   newPendingTask: Task
   handleCreateTask: (title: string) => Promise<void>
@@ -15,7 +14,6 @@ interface TaskListProps {
 
 const TaskList: React.FC<TaskListProps> = ({
   tasks,
-  categoryId,
   isCreatingNewTask,
   newPendingTask,
   handleCreateTask,
