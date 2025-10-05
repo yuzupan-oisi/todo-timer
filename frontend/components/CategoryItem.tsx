@@ -41,9 +41,9 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
       try {
         await onCreate(inputValue.trim())
       } catch (error) {
-        console.error("Failed to create category:", error);
+        console.error('Failed to create category:', error)
         if (onCancel) {
-          onCancel();
+          onCancel()
         }
       }
     } else if (onCancel) {
@@ -104,7 +104,7 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
             onKeyDown={handleKeyDown}
             onBlur={handleBlur}
             placeholder="カテゴリー名"
-            className="h-6 text-lg font-semibold mb-2"
+            className="mb-2 h-6 text-lg font-semibold"
           />
         ) : (
           <h4 className="text-lg font-semibold">{category.name}</h4>
@@ -112,13 +112,20 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
 
         <div className="mt-1 flex items-center justify-between">
           <div>
-            <Button variant="ghost" size="sm" onClick={handleAddTaskClick} disabled={isEditing}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleAddTaskClick}
+              disabled={isEditing}
+            >
               <Icon name="add_task" />
               タスクを追加
             </Button>
           </div>
 
-          <div className={`text-primary-500 flex items-center space-x-4 text-base font-medium ${isEditing ? 'opacity-50' : ''}`}>
+          <div
+            className={`text-primary-500 flex items-center space-x-4 text-base font-medium ${isEditing ? 'opacity-50' : ''}`}
+          >
             <div className="flex items-center space-x-1">
               <Icon name="done_all" />
               <span>{`${category.completed_task_count}/${category.total_task_count}`}</span>

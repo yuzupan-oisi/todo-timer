@@ -1,6 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, status # statusを追加
+from fastapi import APIRouter, Depends, HTTPException, status  # statusを追加
 from sqlalchemy.orm import Session
-from sqlalchemy.exc import IntegrityError # IntegrityErrorをインポート
+from sqlalchemy.exc import IntegrityError  # IntegrityErrorをインポート
 from typing import List
 
 from .. import crud, schemas
@@ -27,14 +27,14 @@ def read_categories_with_summary(
 
 @router.post(
     "/api/categories",
-    response_model=schemas.CategoryWithSummary, # レスポンスモデルを変更
+    response_model=schemas.CategoryWithSummary,  # レスポンスモデルを変更
     status_code=201,
     summary="新しいカテゴリーを作成",
     description="新しいカテゴリーをデータベースに作成します。カテゴリー名を受け取ります。positionは自動採番されます。",
 )
 def create_category(
     category: schemas.CategoryCreate, db: Session = Depends(get_db)
-) -> schemas.CategoryWithSummary: # 戻り値の型ヒントを変更
+) -> schemas.CategoryWithSummary:  # 戻り値の型ヒントを変更
     """
     新しいカテゴリーを作成するAPIエンドポイント。
     """
@@ -53,7 +53,7 @@ def create_category(
             tasks=[],
         )
     except IntegrityError:
-        db.rollback() # エラーが発生した場合はロールバック
+        db.rollback()  # エラーが発生した場合はロールバック
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="A category with this name already exists.",

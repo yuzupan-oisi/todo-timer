@@ -32,9 +32,9 @@ const TaskItem: React.FC<TaskItemProps> = ({
       try {
         await onCreate(inputValue.trim())
       } catch (error) {
-        console.error("Failed to create task:", error);
+        console.error('Failed to create task:', error)
         if (onCancel) {
-          onCancel();
+          onCancel()
         }
       }
     } else if (onCancel) {
@@ -53,9 +53,9 @@ const TaskItem: React.FC<TaskItemProps> = ({
   }
 
   return (
-    <div className="hover:bg-item-hover-background flex items-center justify-between p-1 space-x-4">
+    <div className="hover:bg-item-hover-background flex items-center justify-between space-x-4 p-1">
       {/* 左寄せ */}
-      <div className="flex items-center space-x-2 grow">
+      <div className="flex grow items-center space-x-2">
         {/* play_arrow アイコンボタン */}
         <IconButton iconName="play_arrow" disabled={isEditing} />
         {/* タスク名表示 */}
@@ -68,7 +68,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
             onKeyDown={handleKeyDown}
             onBlur={handleBlur}
             placeholder="タスク名"
-            className="h-6 text-primary-500 text-base font-medium grow" // h-6 を追加
+            className="text-primary-500 h-6 grow text-base font-medium" // h-6 を追加
           />
         ) : (
           <span className="text-primary-500 text-base font-medium">
@@ -80,7 +80,9 @@ const TaskItem: React.FC<TaskItemProps> = ({
       {/* 右寄せ */}
       <div className="flex items-center space-x-2">
         {/* 時間表示 */}
-        <span className={`text-primary-500 text-base font-medium ${isEditing ? 'opacity-50' : ''}`}>
+        <span
+          className={`text-primary-500 text-base font-medium ${isEditing ? 'opacity-50' : ''}`}
+        >
           {formatTime(task.elapsed_time)}
         </span>
         {/* more_vert アイコンボタン */}

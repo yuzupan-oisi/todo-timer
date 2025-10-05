@@ -45,7 +45,11 @@ const CategoryList: React.FC<CategoryListProps> = ({
         <p>カテゴリーがありません。</p> // 日本語のメッセージに変更
       ) : (
         [...categories].reverse().map((category) => (
-          <CategoryItem key={category.id} category={category} onCreateTask={onCreateTask} /> // 追加
+          <CategoryItem
+            key={category.id}
+            category={category}
+            onCreateTask={onCreateTask}
+          /> // 追加
         ))
       )}
     </div>

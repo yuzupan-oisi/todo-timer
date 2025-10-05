@@ -38,13 +38,27 @@ describe('TaskItem', () => {
     }
 
     it('isEditingがtrueの場合、入力フィールドが表示される', () => {
-      render(<TaskItem task={mockTask} isEditing={true} onCreate={jest.fn()} onCancel={jest.fn()} />)
+      render(
+        <TaskItem
+          task={mockTask}
+          isEditing={true}
+          onCreate={jest.fn()}
+          onCancel={jest.fn()}
+        />,
+      )
       expect(screen.getByRole('textbox')).toBeInTheDocument()
     })
 
     it('入力フィールドに値を入力しEnterキーを押すとonCreateが呼ばれる', () => {
       const onCreateMock = jest.fn()
-      render(<TaskItem task={mockTask} isEditing={true} onCreate={onCreateMock} onCancel={jest.fn()} />)
+      render(
+        <TaskItem
+          task={mockTask}
+          isEditing={true}
+          onCreate={onCreateMock}
+          onCancel={jest.fn()}
+        />,
+      )
       const input = screen.getByRole('textbox')
       fireEvent.change(input, { target: { value: '新しいタスク' } })
       fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' })
@@ -53,7 +67,14 @@ describe('TaskItem', () => {
 
     it('入力フィールドが空のままEnterキーを押すとonCancelが呼ばれる', () => {
       const onCancelMock = jest.fn()
-      render(<TaskItem task={mockTask} isEditing={true} onCreate={jest.fn()} onCancel={onCancelMock} />)
+      render(
+        <TaskItem
+          task={mockTask}
+          isEditing={true}
+          onCreate={jest.fn()}
+          onCancel={onCancelMock}
+        />,
+      )
       const input = screen.getByRole('textbox')
       fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' })
       expect(onCancelMock).toHaveBeenCalled()
@@ -61,7 +82,14 @@ describe('TaskItem', () => {
 
     it('入力フィールドからフォーカスが外れると、入力値が空でなければonCreateが呼ばれる', () => {
       const onCreateMock = jest.fn()
-      render(<TaskItem task={mockTask} isEditing={true} onCreate={onCreateMock} onCancel={jest.fn()} />)
+      render(
+        <TaskItem
+          task={mockTask}
+          isEditing={true}
+          onCreate={onCreateMock}
+          onCancel={jest.fn()}
+        />,
+      )
       const input = screen.getByRole('textbox')
       fireEvent.change(input, { target: { value: '新しいタスク' } })
       fireEvent.blur(input)
@@ -71,7 +99,14 @@ describe('TaskItem', () => {
     it('API通信が失敗した場合、onCancelが呼ばれる', async () => {
       const onCancelMock = jest.fn()
       const onCreateMock = jest.fn(() => Promise.reject(new Error('API Error')))
-      render(<TaskItem task={mockTask} isEditing={true} onCreate={onCreateMock} onCancel={onCancelMock} />)
+      render(
+        <TaskItem
+          task={mockTask}
+          isEditing={true}
+          onCreate={onCreateMock}
+          onCancel={onCancelMock}
+        />,
+      )
       const input = screen.getByRole('textbox')
       fireEvent.change(input, { target: { value: '新しいタスク' } })
       fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' })

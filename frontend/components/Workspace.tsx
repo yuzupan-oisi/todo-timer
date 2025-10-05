@@ -7,16 +7,14 @@ import Timer from './Timer'
 import { IconButton } from '@/components/ui/icon-button'
 import type { Category, Task } from '../lib/types'
 
-const CategorySection: React.FC<
-  {
-    categories: Category[]
-    pendingCategory: { id: string } | null
-    onAddNewCategory: () => void
-    onCategoryCreate: (name: string) => Promise<void>
-    onCancelCreateCategory: () => void
-    onCreateTask: (title: string, categoryId: number) => Promise<void>
-  }
-> = ({
+const CategorySection: React.FC<{
+  categories: Category[]
+  pendingCategory: { id: string } | null
+  onAddNewCategory: () => void
+  onCategoryCreate: (name: string) => Promise<void>
+  onCancelCreateCategory: () => void
+  onCreateTask: (title: string, categoryId: number) => Promise<void>
+}> = ({
   categories,
   pendingCategory,
   onAddNewCategory,
@@ -26,7 +24,11 @@ const CategorySection: React.FC<
 }) => (
   <div className="inline-block min-w-full">
     <div className="flex items-start gap-2 p-4">
-      <IconButton iconName="library_add" className="mt-2" onClick={onAddNewCategory} />
+      <IconButton
+        iconName="library_add"
+        className="mt-2"
+        onClick={onAddNewCategory}
+      />
       <CategoryList
         categories={categories}
         pendingCategory={pendingCategory}
@@ -38,16 +40,14 @@ const CategorySection: React.FC<
   </div>
 )
 
-const TaskPanel: React.FC<
-  {
-    categories: Category[]
-    pendingCategory: { id: string } | null
-    onAddNewCategory: () => void
-    onCategoryCreate: (name: string) => Promise<void>
-    onCancelCreateCategory: () => void
-    onCreateTask: (title: string, categoryId: number) => Promise<void>
-  }
-> = ({
+const TaskPanel: React.FC<{
+  categories: Category[]
+  pendingCategory: { id: string } | null
+  onAddNewCategory: () => void
+  onCategoryCreate: (name: string) => Promise<void>
+  onCancelCreateCategory: () => void
+  onCreateTask: (title: string, categoryId: number) => Promise<void>
+}> = ({
   categories,
   pendingCategory,
   onAddNewCategory,
@@ -78,8 +78,13 @@ const Workspace: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<Error | null>(null)
-  const [pendingCategory, setPendingCategory] = useState<{ id: string } | null>(null)
-  const [pendingTask, setPendingTask] = useState<{ id: string; categoryId: number } | null>(null)
+  const [pendingCategory, setPendingCategory] = useState<{ id: string } | null>(
+    null,
+  )
+  const [pendingTask, setPendingTask] = useState<{
+    id: string
+    categoryId: number
+  } | null>(null)
 
   useEffect(() => {
     if (error) {
@@ -149,32 +154,35 @@ const Workspace: React.FC = () => {
     setPendingTask(null)
   }, [])
 
-  const handleCreateTask = useCallback(async (title: string, categoryId: number) => {
-    try {
-      const res = await fetch('/api/tasks', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ title, category_id: categoryId }),
-      })
-      if (!res.ok) {
-        throw new Error('タスクの作成に失敗しました。')
+  const handleCreateTask = useCallback(
+    async (title: string, categoryId: number) => {
+      try {
+        const res = await fetch('/api/tasks', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ title, category_id: categoryId }),
+        })
+        if (!res.ok) {
+          throw new Error('タスクの作成に失敗しました。')
+        }
+        const newTask: Task = await res.json()
+        setCategories((prev) =>
+          prev.map((category) =>
+            category.id === categoryId
+              ? { ...category, tasks: [...category.tasks, newTask] }
+              : category,
+          ),
+        )
+        setPendingTask(null)
+      } catch (e) {
+        setError(e as Error)
+        setPendingTask(null) // エラー時も作成モードを終了
       }
-      const newTask: Task = await res.json()
-      setCategories((prev) =>
-        prev.map((category) =>
-          category.id === categoryId
-            ? { ...category, tasks: [...category.tasks, newTask] }
-            : category,
-        ),
-      )
-      setPendingTask(null)
-    } catch (e) {
-      setError(e as Error)
-      setPendingTask(null) // エラー時も作成モードを終了
-    }
-  }, [])
+    },
+    [],
+  )
 
   if (isLoading) return <div>ローディング中...</div>
 
@@ -192,7 +200,7 @@ const Workspace: React.FC = () => {
         <SidePanel />
       </main>
       {error && (
-        <div className="fixed bottom-10 left-1/2 z-50 -translate-x-1/2 transform rounded-md bg-destructive px-6 py-3 text-destructive-foreground shadow-lg">
+        <div className="bg-destructive text-destructive-foreground fixed bottom-10 left-1/2 z-50 -translate-x-1/2 transform rounded-md px-6 py-3 shadow-lg">
           <p>エラー: {error.message}</p>
         </div>
       )}
