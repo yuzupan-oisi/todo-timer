@@ -25,6 +25,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -101,9 +102,8 @@
   ); /* Accent背景色の上に表示される文字色 */
 
   /* --- Destructive --- */
-  --destructive: oklch(
-    0.577 0.245 27.325
-  ); /* 削除ボタンなど、破壊的な操作を示す要素の色 */
+  --destructive: oklch(0.65 0.2 25);
+  --destructive-foreground: oklch(0.98 0.01 25);
 
   /* --- Border --- */
   --border: oklch(
@@ -158,6 +158,7 @@
   --accent: oklch(35.833% 0.04216 260.759);
   --accent-foreground: oklch(0.984 0.003 247.858);
   --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.551 0.027 264.364);

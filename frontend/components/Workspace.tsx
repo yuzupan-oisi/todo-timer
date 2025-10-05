@@ -24,7 +24,7 @@ const CategorySection: React.FC<
   onCancelCreateCategory,
   onCreateTask,
 }) => (
-  <div className="inline-block">
+  <div className="inline-block min-w-full">
     <div className="flex items-start gap-2 p-4">
       <IconButton iconName="library_add" className="mt-2" onClick={onAddNewCategory} />
       <CategoryList
@@ -82,6 +82,15 @@ const Workspace: React.FC = () => {
   const [pendingTask, setPendingTask] = useState<{ id: string; categoryId: number } | null>(null)
 
   useEffect(() => {
+    if (error) {
+      const timer = setTimeout(() => {
+        setError(null)
+      }, 5000) // 5秒後にエラーをクリア
+      return () => clearTimeout(timer)
+    }
+  }, [error])
+
+  useEffect(() => {
     const fetchData = async () => {
       try {
         const res = await fetch('/api/categories')
@@ -117,6 +126,10 @@ const Workspace: React.FC = () => {
         body: JSON.stringify({ name }),
       })
       if (!res.ok) {
+        if (res.status === 409) {
+          const errorData = await res.json()
+          throw new Error(errorData.detail)
+        }
         throw new Error('カテゴリーの作成に失敗しました。')
       }
       const newCategory: Category = await res.json()
@@ -164,20 +177,26 @@ const Workspace: React.FC = () => {
   }, [])
 
   if (isLoading) return <div>ローディング中...</div>
-  if (error) return <div>エラー: {error.message}</div>
 
   return (
-    <main className="flex flex-1 overflow-hidden">
-      <TaskPanel
-        categories={categories}
-        pendingCategory={pendingCategory}
-        onAddNewCategory={handleAddNewCategory}
-        onCategoryCreate={handleCreateCategory}
-        onCancelCreateCategory={handleCancelCreateCategory}
-        onCreateTask={handleCreateTask}
-      />
-      <SidePanel />
-    </main>
+    <>
+      <main className="flex flex-1 overflow-hidden">
+        <TaskPanel
+          categories={categories}
+          pendingCategory={pendingCategory}
+          onAddNewCategory={handleAddNewCategory}
+          onCategoryCreate={handleCreateCategory}
+          onCancelCreateCategory={handleCancelCreateCategory}
+          onCreateTask={handleCreateTask}
+        />
+        <SidePanel />
+      </main>
+      {error && (
+        <div className="fixed bottom-10 left-1/2 z-50 -translate-x-1/2 transform rounded-md bg-destructive px-6 py-3 text-destructive-foreground shadow-lg">
+          <p>エラー: {error.message}</p>
+        </div>
+      )}
+    </>
   )
 }
 
