@@ -34,7 +34,7 @@ const TaskList: React.FC<TaskListProps> = ({
       {tasks.length === 0 && !isCreatingNewTask ? (
         <p className='opacity-50'>タスクがありません</p>
       ) : (
-        tasks.map((task) => <TaskItem key={task.id} task={task} />)
+        [...tasks].reverse().map((task) => <TaskItem key={task.id} task={task} />)
       )}
     </div>
   )
