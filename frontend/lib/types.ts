@@ -10,6 +10,11 @@ export type Task = {
   elapsed_time: number
 }
 
+export type TaskCreate = {
+  category_id: number
+  title: string
+}
+
 export type Category = {
   id: number
   name: string
@@ -20,4 +25,16 @@ export type Category = {
   total_task_count: number
   completed_task_count: number
   total_elapsed_time: number
+}
+
+export const DEFAULT_CATEGORY: Category = {
+  id: 0,
+  name: '',
+  position: 0,
+  created_at: '',
+  updated_at: '',
+  tasks: [],
+  total_task_count: 0,
+  completed_task_count: 0,
+  total_elapsed_time: 0,
 }

@@ -30,14 +30,30 @@ describe('CategoryList', () => {
         total_elapsed_time: 0,
       },
     ]
-    render(<CategoryList categories={categories} />)
+    render(
+      <CategoryList
+        categories={categories}
+        pendingCategory={null}
+        onCategoryCreate={jest.fn()}
+        onCancelCreate={jest.fn()}
+        onCreateTask={jest.fn()}
+      />,
+    )
     expect(screen.getByText('仕事')).toBeInTheDocument()
     expect(screen.getByText('プライベート')).toBeInTheDocument()
   })
 
   it('カテゴリーが空の場合にメッセージを表示する', () => {
     const categories: Category[] = []
-    render(<CategoryList categories={categories} />)
+    render(
+      <CategoryList
+        categories={categories}
+        pendingCategory={null}
+        onCategoryCreate={jest.fn()}
+        onCancelCreate={jest.fn()}
+        onCreateTask={jest.fn()}
+      />,
+    )
     expect(screen.getByText('カテゴリーがありません。')).toBeInTheDocument()
   })
 })

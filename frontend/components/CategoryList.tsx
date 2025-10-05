@@ -3,20 +3,47 @@
 import React from 'react'
 import CategoryItem from './CategoryItem' // CategoryItemをインポート
 import type { Category } from '../lib/types'
+import { DEFAULT_CATEGORY } from '../lib/types'
 
 interface CategoryListProps {
   categories: Category[]
+  pendingCategory: { id: string } | null
+  onCategoryCreate: (name: string) => Promise<void>
+  onCancelCreate: () => void
+  onCreateTask: (title: string, categoryId: number) => Promise<void>
 }
 
-const CategoryList: React.FC<CategoryListProps> = ({ categories }) => {
+const CategoryList: React.FC<CategoryListProps> = ({
+  categories,
+  pendingCategory,
+  onCategoryCreate,
+  onCancelCreate,
+  onCreateTask,
+}) => {
   return (
     <div className="flex items-start gap-2">
-      {categories.length === 0 ? (
+      {pendingCategory && (
+        <CategoryItem
+          key={pendingCategory.id}
+          category={DEFAULT_CATEGORY}
+          isEditing={true}
+          onCreate={onCategoryCreate}
+          onCancel={onCancelCreate}
+          onCreateTask={onCreateTask}
+        />
+      )}
+      {categories.length === 0 && !pendingCategory ? (
         <p>カテゴリーがありません。</p> // 日本語のメッセージに変更
       ) : (
-        categories.map((category) => (
-          <CategoryItem key={category.id} category={category} />
-        ))
+        [...categories]
+          .reverse()
+          .map((category) => (
+            <CategoryItem
+              key={category.id}
+              category={category}
+              onCreateTask={onCreateTask}
+            />
+          ))
       )}
     </div>
   )
