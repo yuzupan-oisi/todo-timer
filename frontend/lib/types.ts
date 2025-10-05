@@ -10,6 +10,11 @@ export type Task = {
   elapsed_time: number
 }
 
+export type TaskCreate = {
+  category_id: number
+  title: string
+}
+
 export type Category = {
   id: number
   name: string

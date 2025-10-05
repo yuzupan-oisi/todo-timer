@@ -5,7 +5,7 @@ import TaskList from './TaskList'
 import { Icon } from '@/components/ui/icon'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import type { Category, Task } from '../lib/types' // Task型もインポート
+import type { Category } from '../lib/types' // Task型もインポート
 import { formatTime, separateTasksByStatus } from '@/lib/utils'
 import CompletedTaskSection from './CompletedTaskSection'
 import TrashSection from './TrashSection'

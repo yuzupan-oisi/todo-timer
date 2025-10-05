@@ -50,7 +50,7 @@ const mockCategory: Category = {
 
 describe('CategoryItem', () => {
   it('タスクの集計情報(完了数/総数)と合計時間を表示する', () => {
-    render(<CategoryItem category={mockCategory} />)
+    render(<CategoryItem category={mockCategory} onCreateTask={jest.fn()} />)
 
     expect(screen.getByText('1/3')).toBeInTheDocument()
 
@@ -79,6 +79,7 @@ describe('CategoryItem', () => {
           isEditing={true}
           onCreate={jest.fn()}
           onCancel={jest.fn()}
+          onCreateTask={jest.fn()}
         />,
       )
       expect(screen.getByRole('textbox')).toBeInTheDocument()
@@ -92,6 +93,7 @@ describe('CategoryItem', () => {
           isEditing={true}
           onCreate={onCreateMock}
           onCancel={jest.fn()}
+          onCreateTask={jest.fn()}
         />,
       )
       const input = screen.getByRole('textbox')
@@ -108,6 +110,7 @@ describe('CategoryItem', () => {
           isEditing={true}
           onCreate={jest.fn()}
           onCancel={onCancelMock}
+          onCreateTask={jest.fn()}
         />,
       )
       const input = screen.getByRole('textbox')
@@ -123,6 +126,7 @@ describe('CategoryItem', () => {
           isEditing={true}
           onCreate={onCreateMock}
           onCancel={jest.fn()}
+          onCreateTask={jest.fn()}
         />,
       )
       const input = screen.getByRole('textbox')
@@ -140,6 +144,7 @@ describe('CategoryItem', () => {
           isEditing={true}
           onCreate={onCreateMock}
           onCancel={onCancelMock}
+          onCreateTask={jest.fn()}
         />,
       )
       const input = screen.getByRole('textbox')

@@ -41,7 +41,15 @@ describe('TaskList', () => {
         elapsed_time: 0,
       },
     ]
-    render(<TaskList tasks={tasks} />)
+    render(
+      <TaskList
+        tasks={tasks}
+        isCreatingNewTask={false}
+        categoryId={1}
+        handleCreateTask={jest.fn()}
+        handleCancelCreateTask={jest.fn()}
+      />,
+    )
     expect(screen.getByText('資料作成')).toBeInTheDocument()
     expect(screen.getByText('買い物')).toBeInTheDocument()
     expect(screen.getByText('休憩')).toBeInTheDocument()
@@ -49,7 +57,15 @@ describe('TaskList', () => {
 
   it('タスクが0件の場合、「タスクがありません。」と表示される', () => {
     const tasks: Task[] = []
-    render(<TaskList tasks={tasks} />)
+    render(
+      <TaskList
+        tasks={tasks}
+        isCreatingNewTask={false}
+        categoryId={1}
+        handleCreateTask={jest.fn()}
+        handleCancelCreateTask={jest.fn()}
+      />,
+    )
     expect(screen.getByText('タスクがありません')).toBeInTheDocument()
   })
 })

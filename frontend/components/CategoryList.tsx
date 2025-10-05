@@ -35,13 +35,15 @@ const CategoryList: React.FC<CategoryListProps> = ({
       {categories.length === 0 && !pendingCategory ? (
         <p>カテゴリーがありません。</p> // 日本語のメッセージに変更
       ) : (
-        [...categories].reverse().map((category) => (
-          <CategoryItem
-            key={category.id}
-            category={category}
-            onCreateTask={onCreateTask}
-          />
-        ))
+        [...categories]
+          .reverse()
+          .map((category) => (
+            <CategoryItem
+              key={category.id}
+              category={category}
+              onCreateTask={onCreateTask}
+            />
+          ))
       )}
     </div>
   )

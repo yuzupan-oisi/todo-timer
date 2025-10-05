@@ -8,12 +8,12 @@ import { IconButton } from '@/components/ui/icon-button'
 import type { Category, Task } from '../lib/types'
 
 interface CategoryPanelProps {
-  categories: Category[];
-  pendingCategory: { id: string } | null;
-  onAddNewCategory: () => void;
-  onCategoryCreate: (name: string) => Promise<void>;
-  onCancelCreateCategory: () => void;
-  onCreateTask: (title: string, categoryId: number) => Promise<void>;
+  categories: Category[]
+  pendingCategory: { id: string } | null
+  onAddNewCategory: () => void
+  onCategoryCreate: (name: string) => Promise<void>
+  onCancelCreateCategory: () => void
+  onCreateTask: (title: string, categoryId: number) => Promise<void>
 }
 
 const CategoryPanel: React.FC<CategoryPanelProps> = ({
@@ -40,14 +40,14 @@ const CategoryPanel: React.FC<CategoryPanelProps> = ({
       />
     </div>
   </div>
-);
+)
 
 const SidePanel = () => (
   <div className="bg-side-panel-background w-[400px] shrink-0 space-y-4 overflow-y-auto p-4">
     <CurrentTaskDisplay />
     <Timer />
   </div>
-);
+)
 
 const Workspace: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([])
@@ -138,7 +138,7 @@ const Workspace: React.FC = () => {
               : category,
           ),
         )
-        setPendingTask(null)
+
       } catch (e) {
         setError(e as Error)
         // setPendingTask(null) は削除。ユーザーがエラーを確認し、手動でキャンセルできるようにする。
