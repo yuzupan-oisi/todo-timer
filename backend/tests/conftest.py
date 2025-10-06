@@ -2,8 +2,8 @@ import os
 import time
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy import create_engine, text, event
+from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.exc import OperationalError
 
 from app.main import app
@@ -48,20 +48,41 @@ def setup_database():
 
 
 @pytest.fixture(scope="function")
-def db_session():
+def db_session() -> Session:
     """
     各テスト関数に対して、ネストされたトランザクション内でDBセッションを提供する。
-    テスト終了後、トランザクションをロールバックして変更を元に戻す。
+    テスト終了後、ルートとなるトランザクションをロールバックして変更を元に戻す。
+    これにより、テスト対象コード内で commit() が呼ばれてもテスト間の独立性が保たれる。
     """
     connection = engine.connect()
+    # (1) ルートとなるトランザクションを開始
     transaction = connection.begin()
+    
+    # bindするセッションを作成
     session = TestingSessionLocal(bind=connection)
+    
+    # (2) ネストされたトランザクション（SAVEPOINT）を開始
+    # テストコード内のcommitはこのSAVEPOINTに対して行われる
+    nested_transaction = connection.begin_nested()
 
-    yield session
+    @event.listens_for(session, "after_transaction_end")
+    def end_savepoint(session, transaction):
+        """
+        テスト対象コード内でcommit/rollbackされてSAVEPOINTが終わった場合に、
+        新しいSAVEPOINTを開始し、テストが継続できるようにするリスナー。
+        """
+        nonlocal nested_transaction
+        if not nested_transaction.is_active:
+            nested_transaction = connection.begin_nested()
 
-    session.close()
-    transaction.rollback()
-    connection.close()
+    try:
+        yield session
+    finally:
+        session.close()
+        # (3) ルートトランザクションをロールバック
+        # これにより、SAVEPOINTでコミットされた内容も全て破棄される
+        transaction.rollback()
+        connection.close()
 
 
 @pytest.fixture(scope="function")
@@ -75,5 +96,5 @@ def client(db_session):
         return db_session
 
     app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app) as c:
+    with TestClient(app, raise_server_exceptions=False) as c:
         yield c
