@@ -2,11 +2,16 @@ from fastapi import FastAPI
 
 from . import models
 from .database import engine
-from .routers import tasks, categories
+from .error_handlers import add_exception_handlers
+from .routers import categories, tasks
 
 models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
+
+# Add exception handlers
+add_exception_handlers(app)
+
 
 app.include_router(tasks.router)
 app.include_router(categories.router)

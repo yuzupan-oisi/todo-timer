@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, status  # statusを追加
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
-from sqlalchemy.exc import IntegrityError  # IntegrityErrorをインポート
+from sqlalchemy.exc import IntegrityError
 from typing import List
 
-from .. import crud, schemas
+from .. import crud, schemas, exceptions
 from ..dependencies import get_db
 
 router = APIRouter()
@@ -54,7 +54,4 @@ def create_category(
         )
     except IntegrityError:
         db.rollback()  # エラーが発生した場合はロールバック
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="A category with this name already exists.",
-        )
+        raise exceptions.ResourceConflict("同じ名前のカテゴリが既に存在します。")

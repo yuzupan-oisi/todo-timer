@@ -140,10 +140,16 @@ def get_tasks(db: Session, skip: int = 0, limit: int = 100) -> List[schemas.Task
     return [_convert_db_task_to_schema(task) for task in db_tasks]
 
 
-def create_task(db: Session, task: schemas.TaskCreate) -> models.Task:
+def create_task(db: Session, task: schemas.TaskCreate) -> models.Task | None:
     """
     新しいタスクを作成します。positionは自動採番されます。
+    指定されたcategory_idが存在しない場合はNoneを返します。
     """
+    # 指定されたcategory_idが存在するかチェック
+    category = get_category(db, task.category_id)
+    if not category:
+        return None
+
     max_position = (
         db.query(func.max(models.Task.position))
         .filter(models.Task.category_id == task.category_id)
