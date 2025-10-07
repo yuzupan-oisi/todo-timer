@@ -27,17 +27,19 @@ def read_tasks(
 @router.post(
     "/api/tasks",
     response_model=schemas.Task,
-    status_code=201,
+    status_code=status.HTTP_201_CREATED, # 201 Created
     summary="新しいタスクを作成",
     description="新しいタスクを登録します。",
 )
 def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db)) -> schemas.Task:
     """
     新しいタスクを作成するAPIエンドポイント。
+    カテゴリが存在しない場合は422エラーを返します。
     """
-    db_task = crud.create_task(db=db, task=task)
-    if db_task is None:
+    try:
+        db_task = crud.create_task(db=db, task=task)
+        return db_task
+    except exceptions.ResourceNotFound:
         raise exceptions.InvalidInputError(
-            message="指定されたカテゴリは有効ではありません。", field=["body", "category_id"]
+            message="指定されたカテゴリIDは存在しません。", field=("body", "category_id")
         )
-    return db_task
