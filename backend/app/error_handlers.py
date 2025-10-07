@@ -31,7 +31,10 @@ async def resource_conflict_exception_handler(
     logger.warning(f"Resource conflict: {exc}")
     return JSONResponse(
         status_code=status.HTTP_409_CONFLICT,
-        content={"code": "RESOURCE_CONFLICT", "message": str(exc) or "リソースが競合しています。"},
+        content={
+            "code": "RESOURCE_CONFLICT",
+            "message": str(exc) or "リソースが競合しています。",
+        },
     )
 
 
@@ -87,5 +90,7 @@ def add_exception_handlers(app):
         exceptions.ResourceConflict, resource_conflict_exception_handler
     )
     app.add_exception_handler(RequestValidationError, validation_exception_handler)
-    app.add_exception_handler(exceptions.InvalidInputError, invalid_input_exception_handler)
+    app.add_exception_handler(
+        exceptions.InvalidInputError, invalid_input_exception_handler
+    )
     app.add_exception_handler(Exception, general_exception_handler)

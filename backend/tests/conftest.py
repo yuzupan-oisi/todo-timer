@@ -57,10 +57,10 @@ def db_session() -> Session:
     connection = engine.connect()
     # (1) ルートとなるトランザクションを開始
     transaction = connection.begin()
-    
+
     # bindするセッションを作成
     session = TestingSessionLocal(bind=connection)
-    
+
     # (2) ネストされたトランザクション（SAVEPOINT）を開始
     # テストコード内のcommitはこのSAVEPOINTに対して行われる
     nested_transaction = connection.begin_nested()

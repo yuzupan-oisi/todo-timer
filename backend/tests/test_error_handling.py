@@ -1,4 +1,3 @@
-import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 from unittest.mock import patch
@@ -80,9 +79,7 @@ def test_tc_tsk_002_create_task_empty_title(client: TestClient, db_session: Sess
     category = crud.create_category(db_session, schemas.CategoryCreate(name="test cat"))
 
     # Act
-    response = client.post(
-        "/api/tasks", json={"title": "", "category_id": category.id}
-    )
+    response = client.post("/api/tasks", json={"title": "", "category_id": category.id})
 
     # Assert
     assert response.status_code == 422
@@ -122,6 +119,4 @@ def test_tc_tsk_004_create_task_nonexistent_category_id(client: TestClient):
     json_response = response.json()
     assert json_response["code"] == "INPUT_VALIDATION_ERROR"
     assert json_response["message"] == "指定されたカテゴリIDは存在しません。"
-    assert any(
-        "category_id" in detail["field"] for detail in json_response["details"]
-    )
+    assert any("category_id" in detail["field"] for detail in json_response["details"])

@@ -123,7 +123,9 @@ def get_category(db: Session, category_id: int) -> models.Category:
     指定されたIDを持つカテゴリーをデータベースから取得します。
     見つからない場合は ResourceNotFound 例外を発生させます。
     """
-    category = db.query(models.Category).filter(models.Category.id == category_id).first()
+    category = (
+        db.query(models.Category).filter(models.Category.id == category_id).first()
+    )
     if not category:
         raise exceptions.ResourceNotFound(f"Category with id {category_id} not found")
     return category
