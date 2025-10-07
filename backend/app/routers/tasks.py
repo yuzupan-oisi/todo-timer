@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from typing import List
 
-from .. import crud, schemas
+from .. import crud, schemas, exceptions
 from ..dependencies import get_db
 
 router = APIRouter()
@@ -27,7 +27,7 @@ def read_tasks(
 @router.post(
     "/api/tasks",
     response_model=schemas.Task,
-    status_code=201,
+    status_code=status.HTTP_201_CREATED,  # 201 Created
     summary="新しいタスクを作成",
     description="新しいタスクを登録します。",
 )
@@ -36,12 +36,13 @@ def create_task(
 ) -> schemas.Task:
     """
     新しいタスクを作成するAPIエンドポイント。
+    カテゴリが存在しない場合は422エラーを返します。
     """
-    # カテゴリーの存在チェック
-    db_category = crud.get_category(db, category_id=task.category_id)
-    if db_category is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Category not found"
+    try:
+        db_task = crud.create_task(db=db, task=task)
+        return db_task
+    except exceptions.ResourceNotFound:
+        raise exceptions.InvalidInputError(
+            message="指定されたカテゴリIDは存在しません。",
+            field=("body", "category_id"),
         )
-
-    return crud.create_task(db=db, task=task)

@@ -241,7 +241,7 @@ def test_create_task_with_nonexistent_category(client: TestClient, db_session: S
     """
     GIVEN: 存在しないカテゴリーIDを持つタスクデータ
     WHEN: POST /api/tasks を呼び出す
-    THEN: ステータスコード404が返される
+    THEN: ステータスコード422と、適切なエラーレスポンスが返される
     """
     # GIVEN
     task_data = {"title": "A Task", "category_id": 999}
@@ -250,8 +250,11 @@ def test_create_task_with_nonexistent_category(client: TestClient, db_session: S
     response = client.post("/api/tasks", json=task_data)
 
     # THEN
-    assert response.status_code == 404
-    assert response.json()["detail"] == "Category not found"
+    assert response.status_code == 422
+    json_response = response.json()
+    assert json_response["code"] == "INPUT_VALIDATION_ERROR"
+    assert json_response["message"] == "指定されたカテゴリIDは存在しません。"
+    assert any("category_id" in detail["field"] for detail in json_response["details"])
 
 
 def test_create_task_validation_error(client: TestClient, db_session: Session):

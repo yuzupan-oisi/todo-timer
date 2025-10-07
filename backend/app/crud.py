@@ -4,7 +4,7 @@ from typing import List
 from sqlalchemy.orm import Session, selectinload
 from sqlalchemy import func, case
 
-from . import models, schemas
+from . import models, schemas, exceptions
 from .models import TaskStatus
 
 
@@ -118,11 +118,17 @@ def create_category(db: Session, category: schemas.CategoryCreate) -> models.Cat
     return db_category
 
 
-def get_category(db: Session, category_id: int) -> models.Category | None:
+def get_category(db: Session, category_id: int) -> models.Category:
     """
     指定されたIDを持つカテゴリーをデータベースから取得します。
+    見つからない場合は ResourceNotFound 例外を発生させます。
     """
-    return db.query(models.Category).filter(models.Category.id == category_id).first()
+    category = (
+        db.query(models.Category).filter(models.Category.id == category_id).first()
+    )
+    if not category:
+        raise exceptions.ResourceNotFound(f"Category with id {category_id} not found")
+    return category
 
 
 # Task CRUD
@@ -143,7 +149,11 @@ def get_tasks(db: Session, skip: int = 0, limit: int = 100) -> List[schemas.Task
 def create_task(db: Session, task: schemas.TaskCreate) -> models.Task:
     """
     新しいタスクを作成します。positionは自動採番されます。
+    指定されたcategory_idが存在しない場合はResourceNotFound例外が発生します。
     """
+    # 指定されたcategory_idが存在するかチェック (存在しない場合はget_categoryが例外を出す)
+    get_category(db, task.category_id)
+
     max_position = (
         db.query(func.max(models.Task.position))
         .filter(models.Task.category_id == task.category_id)
