@@ -6,7 +6,7 @@ import CurrentTaskDisplay from './CurrentTaskDisplay'
 import Timer from './Timer'
 import { IconButton } from '@/components/ui/icon-button'
 import type { Category, Task } from '../lib/types'
-import { useApi, type AppError } from '@/hooks/use-api'
+import { useApi } from '@/hooks/use-api'
 
 interface CategoryPanelProps {
   categories: Category[]
@@ -69,7 +69,7 @@ const Workspace: React.FC = () => {
       }, 5000) // 5秒後にエラーをクリア
       return () => clearTimeout(timer)
     }
-  }, [error])
+  }, [error, setError])
 
   useEffect(() => {
     const fetchData = async () => {

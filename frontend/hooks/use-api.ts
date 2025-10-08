@@ -23,7 +23,11 @@ interface RequestOptions {
 
 export const useApi = () => {
   const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<AppError | null>(null)
+  const [error, setErrorState] = useState<AppError | null>(null)
+
+  const setError = useCallback((err: AppError | null) => {
+    setErrorState(err)
+  }, [])
 
   const request = useCallback(async <T>(endpoint: string, options: RequestOptions): Promise<T | null> => {
     setIsLoading(true)
