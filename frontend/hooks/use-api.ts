@@ -29,50 +29,54 @@ export const useApi = () => {
     setErrorState(err)
   }, [])
 
-  const request = useCallback(async <T>(endpoint: string, options: RequestOptions): Promise<T | null> => {
-    setIsLoading(true)
-    setError(null)
+  const request = useCallback(
+    async <T>(endpoint: string, options: RequestOptions): Promise<T | null> => {
+      setIsLoading(true)
+      setError(null)
 
-    try {
-      const res = await fetch(endpoint, {
-        method: options.method,
-        headers: {
-          'Content-Type': 'application/json',
-          ...options.headers,
-        },
-        body: options.body ? JSON.stringify(options.body) : null,
-      })
+      try {
+        const res = await fetch(endpoint, {
+          method: options.method,
+          headers: {
+            'Content-Type': 'application/json',
+            ...options.headers,
+          },
+          body: options.body ? JSON.stringify(options.body) : null,
+        })
 
-      if (!res.ok) {
-        let errorData = null
-        try {
-          errorData = await res.json()
-        } catch (e) {
-          // JSONパースに失敗した場合は、errorDataはnullのまま
+        if (!res.ok) {
+          let errorData = null
+          try {
+            errorData = await res.json()
+          } catch (e) {
+            // JSONパースに失敗した場合は、errorDataはnullのまま
+          }
+
+          const err: AppError = {
+            code: errorData?.code,
+            message:
+              errorData?.message ||
+              `HTTPエラー: ${res.status} ${res.statusText}`,
+            details: errorData?.details,
+          }
+          throw err
         }
 
-        const err: AppError = {
-          code: errorData?.code,
-          message:
-            errorData?.message || `HTTPエラー: ${res.status} ${res.statusText}`,
-          details: errorData?.details,
+        // 204 No Content のようなレスポンスボディがない場合を考慮
+        if (res.status === 204) {
+          return null
         }
-        throw err
-      }
 
-      // 204 No Content のようなレスポンスボディがない場合を考慮
-      if (res.status === 204) {
+        return (await res.json()) as T
+      } catch (e: any) {
+        setError(e as AppError)
         return null
+      } finally {
+        setIsLoading(false)
       }
-
-      return await res.json() as T
-    } catch (e: any) {
-      setError(e as AppError)
-      return null
-    } finally {
-      setIsLoading(false)
-    }
-  }, [])
+    },
+    [],
+  )
 
   const get = useCallback(
     <T>(endpoint: string) => {

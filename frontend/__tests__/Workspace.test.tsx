@@ -75,86 +75,60 @@ describe('Workspace', () => {
     // エラーメッセージが表示されるのを待つ
     await screen.findByText('サーバーがダウンしています')
 
-        // 詳細エラーのリストは表示されない
+    // 詳細エラーのリストは表示されない
 
-        expect(screen.queryByRole('list')).not.toBeInTheDocument()
+    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+  })
 
-      })
+  it('詳細なバリデーションエラーが発生した場合、エラーメッセージと詳細リストを表示する', async () => {
+    // useApiが詳細エラーを返すように設定
 
-    
+    const mockError: AppError = {
+      message: '入力内容に誤りがあります。',
 
-      it('詳細なバリデーションエラーが発生した場合、エラーメッセージと詳細リストを表示する', async () => {
+      details: [
+        { field: ['name'], message: '名前は1文字以上である必要があります' },
 
-        // useApiが詳細エラーを返すように設定
+        { field: ['email'], message: '有効なメールアドレスを入力してください' },
+      ],
+    }
 
-        const mockError: AppError = {
+    mockUseApi.mockReturnValue({
+      isLoading: false,
 
-          message: '入力内容に誤りがあります。',
+      error: mockError,
 
-          details: [
+      get: jest.fn().mockResolvedValue([]),
 
-            { field: ['name'], message: '名前は1文字以上である必要があります' },
+      post: jest.fn(),
 
-            { field: ['email'], message: '有効なメールアドレスを入力してください' },
-
-          ],
-
-        }
-
-        mockUseApi.mockReturnValue({
-
-          isLoading: false,
-
-          error: mockError,
-
-          get: jest.fn().mockResolvedValue([]),
-
-          post: jest.fn(),
-
-          setError: jest.fn(),
-
-        })
-
-    
-
-        render(<Workspace />)
-
-    
-
-        // メインのエラーメッセージが表示される
-
-        await screen.findByText('入力内容に誤りがあります。')
-
-    
-
-        // 詳細エラーがリストで表示される
-
-        const list = screen.getByRole('list')
-
-        expect(list).toBeInTheDocument()
-
-    
-
-        // 各詳細エラーの内容が表示されていることを確認
-
-        expect(screen.getByText(/name:/)).toBeInTheDocument()
-
-        expect(
-
-          screen.getByText('名前は1文字以上である必要があります'),
-
-        ).toBeInTheDocument()
-
-        expect(screen.getByText(/email:/)).toBeInTheDocument()
-
-        expect(
-
-          screen.getByText('有効なメールアドレスを入力してください'),
-
-        ).toBeInTheDocument()
-
-      })
-
+      setError: jest.fn(),
     })
 
-    
+    render(<Workspace />)
+
+    // メインのエラーメッセージが表示される
+
+    await screen.findByText('入力内容に誤りがあります。')
+
+    // 詳細エラーがリストで表示される
+
+    const list = screen.getByRole('list')
+
+    expect(list).toBeInTheDocument()
+
+    // 各詳細エラーの内容が表示されていることを確認
+
+    expect(screen.getByText(/name:/)).toBeInTheDocument()
+
+    expect(
+      screen.getByText('名前は1文字以上である必要があります'),
+    ).toBeInTheDocument()
+
+    expect(screen.getByText(/email:/)).toBeInTheDocument()
+
+    expect(
+      screen.getByText('有効なメールアドレスを入力してください'),
+    ).toBeInTheDocument()
+  })
+})
