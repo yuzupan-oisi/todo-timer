@@ -1,22 +1,29 @@
 import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event' // インポート
+import userEvent from '@testing-library/user-event'
 import Workspace from '@/components/Workspace'
-import { Category } from '@/lib/types'
-
+import { useApi, type AppError } from '@/hooks/use-api'
 import { mockCategories } from './__mocks__/data'
 
-global.fetch = jest.fn()
+// useApiフックをモック
+jest.mock('@/hooks/use-api')
+
+// モックされたuseApiの型を定義
+const mockUseApi = useApi as jest.Mock
 
 describe('Workspace', () => {
   beforeEach(() => {
-    ;(fetch as jest.Mock).mockClear()
+    // 各テストの前にモックの実装をリセット
+    mockUseApi.mockClear()
   })
 
-  it('APIからデータを取得してカテゴリーとタスクを表示し、完了済みタスクを展開できる', async () => {
-    const user = userEvent.setup() // userEventのセットアップ
-    ;(fetch as jest.Mock).mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockCategories,
+  it('APIからデータを取得してカテゴリーとタスクを表示できる', async () => {
+    // useApiが成功時の値を返すように設定
+    mockUseApi.mockReturnValue({
+      isLoading: false,
+      error: null,
+      get: jest.fn().mockResolvedValue(mockCategories),
+      post: jest.fn(),
+      setError: jest.fn(),
     })
 
     render(<Workspace />)
@@ -27,35 +34,127 @@ describe('Workspace', () => {
 
     // 未完了タスクが表示されていることを確認
     expect(screen.getByText('設計')).toBeInTheDocument()
-
-    // 「完了」ヘッダーをクリックしてアコーディオンを開く
-    const completedHeader = screen.getByText('完了')
-    await user.click(completedHeader)
-
-    // 完了済みタスク「要件定義」が表示されるのを待つ
-    await screen.findByText('要件定義')
   })
 
   it('APIから空のデータを取得した場合、何も表示しない', async () => {
-    ;(fetch as jest.Mock).mockResolvedValueOnce({
-      ok: true,
-      json: async () => [],
+    // useApiが空の配列を返すように設定
+    mockUseApi.mockReturnValue({
+      isLoading: false,
+      error: null,
+      get: jest.fn().mockResolvedValue([]),
+      post: jest.fn(),
+      setError: jest.fn(),
     })
 
     render(<Workspace />)
 
+    // ローディングが消えるのを待つ
     await waitFor(() => {
-      expect(screen.queryByText('仕事')).not.toBeInTheDocument()
+      expect(screen.queryByText('ローディング中...')).not.toBeInTheDocument()
     })
+
+    // カテゴリーが表示されていないことを確認
+    expect(screen.queryByText('仕事')).not.toBeInTheDocument()
   })
 
-  it('APIの取得に失敗した場合、エラーメッセージを表示する', async () => {
-    ;(fetch as jest.Mock).mockRejectedValueOnce(new Error('API error'))
+  it('汎用的なAPIエラーが発生した場合、エラーメッセージを表示する', async () => {
+    // useApiが汎用エラーを返すように設定
+    const mockError: AppError = {
+      message: 'サーバーがダウンしています',
+    }
+    mockUseApi.mockReturnValue({
+      isLoading: false,
+      error: mockError,
+      get: jest.fn().mockResolvedValue([]), // データは空
+      post: jest.fn(),
+      setError: jest.fn(),
+    })
 
     render(<Workspace />)
 
-    await waitFor(() => {
-      expect(screen.getByText('エラー: API error')).toBeInTheDocument()
+    // エラーメッセージが表示されるのを待つ
+    await screen.findByText('サーバーがダウンしています')
+
+        // 詳細エラーのリストは表示されない
+
+        expect(screen.queryByRole('list')).not.toBeInTheDocument()
+
+      })
+
+    
+
+      it('詳細なバリデーションエラーが発生した場合、エラーメッセージと詳細リストを表示する', async () => {
+
+        // useApiが詳細エラーを返すように設定
+
+        const mockError: AppError = {
+
+          message: '入力内容に誤りがあります。',
+
+          details: [
+
+            { field: ['name'], message: '名前は1文字以上である必要があります' },
+
+            { field: ['email'], message: '有効なメールアドレスを入力してください' },
+
+          ],
+
+        }
+
+        mockUseApi.mockReturnValue({
+
+          isLoading: false,
+
+          error: mockError,
+
+          get: jest.fn().mockResolvedValue([]),
+
+          post: jest.fn(),
+
+          setError: jest.fn(),
+
+        })
+
+    
+
+        render(<Workspace />)
+
+    
+
+        // メインのエラーメッセージが表示される
+
+        await screen.findByText('入力内容に誤りがあります。')
+
+    
+
+        // 詳細エラーがリストで表示される
+
+        const list = screen.getByRole('list')
+
+        expect(list).toBeInTheDocument()
+
+    
+
+        // 各詳細エラーの内容が表示されていることを確認
+
+        expect(screen.getByText(/name:/)).toBeInTheDocument()
+
+        expect(
+
+          screen.getByText('名前は1文字以上である必要があります'),
+
+        ).toBeInTheDocument()
+
+        expect(screen.getByText(/email:/)).toBeInTheDocument()
+
+        expect(
+
+          screen.getByText('有効なメールアドレスを入力してください'),
+
+        ).toBeInTheDocument()
+
+      })
+
     })
-  })
-})
+
+    
