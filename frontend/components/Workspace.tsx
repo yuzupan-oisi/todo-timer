@@ -6,6 +6,7 @@ import CurrentTaskDisplay from './CurrentTaskDisplay'
 import Timer from './Timer'
 import { IconButton } from '@/components/ui/icon-button'
 import type { Category, Task } from '../lib/types'
+import { useApi, type AppError } from '@/hooks/use-api'
 
 interface CategoryPanelProps {
   categories: Category[]
@@ -51,8 +52,7 @@ const SidePanel = () => (
 
 const Workspace: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<Error | null>(null)
+  const { isLoading, error, get, post, setError } = useApi()
   const [pendingCategory, setPendingCategory] = useState<{ id: string } | null>(
     null,
   )
@@ -68,20 +68,14 @@ const Workspace: React.FC = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      try {
-        const res = await fetch('/api/categories')
-        if (!res.ok) {
-          throw new Error('データの取得に失敗しました。')
-        }
-        const data: Category[] = await res.json()
+      const data = await get<Category[]>('/api/categories')
+      if (data) {
         setCategories(data)
-      } catch (e) {
-        setError(e as Error)
-      } finally {
-        setIsLoading(false)
       }
     }
     fetchData()
+    // getを依存配列に追加すると無限ループする可能性があるため、eslint-disableで無効化
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handleAddNewCategory = useCallback(() => {
@@ -92,45 +86,24 @@ const Workspace: React.FC = () => {
     setPendingCategory(null)
   }, [])
 
-  const handleCreateCategory = useCallback(async (name: string) => {
-    try {
-      const res = await fetch('/api/categories', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ name }),
-      })
-      if (!res.ok) {
-        if (res.status === 409) {
-          const errorData = await res.json()
-          throw new Error(errorData.detail)
-        }
-        throw new Error('カテゴリーの作成に失敗しました。')
+  const handleCreateCategory = useCallback(
+    async (name: string) => {
+      const newCategory = await post<Category>('/api/categories', { name })
+      if (newCategory) {
+        setCategories((prev) => [...prev, newCategory])
+        setPendingCategory(null)
       }
-      const newCategory: Category = await res.json()
-      setCategories((prev) => [...prev, newCategory])
-      setPendingCategory(null)
-    } catch (e) {
-      setError(e as Error)
-      // setPendingCategory(null) は削除。ユーザーがエラーを確認し、手動でキャンセルできるようにする。
-    }
-  }, [])
+    },
+    [post],
+  )
 
   const handleCreateTask = useCallback(
     async (title: string, categoryId: number) => {
-      try {
-        const res = await fetch('/api/tasks', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ title, category_id: categoryId }),
-        })
-        if (!res.ok) {
-          throw new Error('タスクの作成に失敗しました。')
-        }
-        const newTask: Task = await res.json()
+      const newTask = await post<Task>('/api/tasks', {
+        title,
+        category_id: categoryId,
+      })
+      if (newTask) {
         setCategories((prev) =>
           prev.map((category) =>
             category.id === categoryId
@@ -138,15 +111,12 @@ const Workspace: React.FC = () => {
               : category,
           ),
         )
-      } catch (e) {
-        setError(e as Error)
-        // setPendingTask(null) は削除。ユーザーがエラーを確認し、手動でキャンセルできるようにする。
       }
     },
-    [],
+    [post],
   )
 
-  if (isLoading) return <div>ローディング中...</div>
+  if (isLoading && categories.length === 0) return <div>ローディング中...</div>
 
   return (
     <>
@@ -162,8 +132,20 @@ const Workspace: React.FC = () => {
         <SidePanel />
       </main>
       {error && (
-        <div className="bg-destructive text-destructive-foreground fixed bottom-10 left-1/2 z-50 -translate-x-1/2 transform rounded-md px-6 py-3 shadow-lg">
-          <p>エラー: {error.message}</p>
+        <div className="bg-destructive text-destructive-foreground fixed bottom-10 left-1/2 z-50 w-auto max-w-md -translate-x-1/2 transform rounded-md px-6 py-4 shadow-lg">
+          <p className="font-bold">{error.message}</p>
+          {error.details && (
+            <ul className="mt-2 list-inside list-disc text-sm">
+              {error.details.map((detail, index) => (
+                <li key={index}>
+                  <span className="font-semibold">
+                    {detail.field.join('.')}:
+                  </span>{' '}
+                  {detail.message}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </>
