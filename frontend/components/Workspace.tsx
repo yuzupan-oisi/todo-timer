@@ -59,6 +59,11 @@ const Workspace: React.FC = () => {
 
   useEffect(() => {
     if (error) {
+      // 同名カテゴリーのエラーコードでない場合は、入力フォームを閉じる
+      if (error.code !== 'RESOURCE_CONFLICT') {
+        setPendingCategory(null)
+      }
+
       const timer = setTimeout(() => {
         setError(null)
       }, 5000) // 5秒後にエラーをクリア
@@ -74,9 +79,7 @@ const Workspace: React.FC = () => {
       }
     }
     fetchData()
-    // getを依存配列に追加すると無限ループする可能性があるため、eslint-disableで無効化
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [get])
 
   const handleAddNewCategory = useCallback(() => {
     setPendingCategory({ id: `pending-${Date.now()}` })

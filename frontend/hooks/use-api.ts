@@ -8,6 +8,7 @@ interface ErrorDetail {
 }
 
 export interface AppError {
+  code?: string
   message: string
   details?: ErrorDetail[]
 }
@@ -47,6 +48,7 @@ export const useApi = () => {
         }
 
         const err: AppError = {
+          code: errorData?.code,
           message:
             errorData?.message || `HTTPエラー: ${res.status} ${res.statusText}`,
           details: errorData?.details,
