@@ -276,7 +276,9 @@ def test_create_task_validation_error(client: TestClient, db_session: Session):
     assert response.status_code == 422
 
 
-def test_complete_task_success(client: TestClient, db_session: Session, test_task_for_status_change: dict):
+def test_complete_task_success(
+    client: TestClient, db_session: Session, test_task_for_status_change: dict
+):
     """
     GIVEN: DBに存在する未完了のタスク
     WHEN: PATCH /api/tasks/{task_id}/complete を呼び出す
@@ -301,7 +303,9 @@ def test_complete_task_success(client: TestClient, db_session: Session, test_tas
     assert task.completed_at is not None
 
 
-def test_trash_task_success(client: TestClient, db_session: Session, test_task_for_status_change: dict):
+def test_trash_task_success(
+    client: TestClient, db_session: Session, test_task_for_status_change: dict
+):
     """
     GIVEN: DBに存在するタスク
     WHEN: PATCH /api/tasks/{task_id}/trash を呼び出す
@@ -324,7 +328,9 @@ def test_trash_task_success(client: TestClient, db_session: Session, test_task_f
     assert task.status == TaskStatus.trash
 
 
-def test_restore_task_from_completed(client: TestClient, db_session: Session, test_task_for_status_change: dict):
+def test_restore_task_from_completed(
+    client: TestClient, db_session: Session, test_task_for_status_change: dict
+):
     """
     GIVEN: DBに存在する完了済みのタスク
     WHEN: PATCH /api/tasks/{task_id}/restore を呼び出す
@@ -349,7 +355,9 @@ def test_restore_task_from_completed(client: TestClient, db_session: Session, te
     assert task.completed_at is None
 
 
-def test_restore_task_from_trash(client: TestClient, db_session: Session, test_task_for_status_change: dict):
+def test_restore_task_from_trash(
+    client: TestClient, db_session: Session, test_task_for_status_change: dict
+):
     """
     GIVEN: DBに存在するゴミ箱状態のタスク
     WHEN: PATCH /api/tasks/{task_id}/restore を呼び出す

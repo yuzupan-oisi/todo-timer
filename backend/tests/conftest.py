@@ -121,7 +121,9 @@ def test_task_for_status_change(db_session: Session) -> dict:
 
     task_completed = crud.create_task(
         db_session,
-        schemas.TaskCreate(title="Task Completed", position=2.0, category_id=category.id),
+        schemas.TaskCreate(
+            title="Task Completed", position=2.0, category_id=category.id
+        ),
     )
     task_completed.status = TaskStatus.completed
     task_completed.completed_at = datetime.now()
