@@ -98,3 +98,47 @@ def client(db_session):
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app, raise_server_exceptions=False) as c:
         yield c
+
+
+@pytest.fixture(scope="function")
+def test_task_for_status_change(db_session: Session) -> dict:
+    """
+    ステータス変更テスト用のタスクをDBに作成し、その情報を辞書で返すフィクスチャ。
+    'todo', 'completed', 'trash' の3つの状態のタスクを作成する。
+    """
+    from app import crud, schemas
+    from app.models import TaskStatus
+    from datetime import datetime
+
+    category = crud.create_category(
+        db_session, schemas.CategoryCreate(name="Test Category", position=1.0)
+    )
+
+    task_todo = crud.create_task(
+        db_session,
+        schemas.TaskCreate(title="Task Todo", position=1.0, category_id=category.id),
+    )
+
+    task_completed = crud.create_task(
+        db_session,
+        schemas.TaskCreate(title="Task Completed", position=2.0, category_id=category.id),
+    )
+    task_completed.status = TaskStatus.completed
+    task_completed.completed_at = datetime.now()
+
+    task_trash = crud.create_task(
+        db_session,
+        schemas.TaskCreate(title="Task Trash", position=3.0, category_id=category.id),
+    )
+    task_trash.status = TaskStatus.trash
+
+    db_session.commit()
+    db_session.refresh(task_todo)
+    db_session.refresh(task_completed)
+    db_session.refresh(task_trash)
+
+    return {
+        "todo": task_todo,
+        "completed": task_completed,
+        "trash": task_trash,
+    }

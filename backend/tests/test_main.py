@@ -276,22 +276,14 @@ def test_create_task_validation_error(client: TestClient, db_session: Session):
     assert response.status_code == 422
 
 
-def test_complete_task_success(client: TestClient, db_session: Session):
+def test_complete_task_success(client: TestClient, db_session: Session, test_task_for_status_change: dict):
     """
     GIVEN: DBに存在する未完了のタスク
     WHEN: PATCH /api/tasks/{task_id}/complete を呼び出す
     THEN: ステータスコード200と、statusがcompletedに変更されたタスクが返される
     """
     # GIVEN
-    category = crud.create_category(
-        db_session, schemas.CategoryCreate(name="Test Category", position=1.0)
-    )
-    task = crud.create_task(
-        db_session,
-        schemas.TaskCreate(title="Test Task", position=1.0, category_id=category.id),
-    )
-    assert task.status == TaskStatus.todo
-    assert task.completed_at is None
+    task = test_task_for_status_change["todo"]
 
     # WHEN
     response = client.patch(f"/api/tasks/{task.id}/complete")
@@ -309,21 +301,14 @@ def test_complete_task_success(client: TestClient, db_session: Session):
     assert task.completed_at is not None
 
 
-def test_trash_task_success(client: TestClient, db_session: Session):
+def test_trash_task_success(client: TestClient, db_session: Session, test_task_for_status_change: dict):
     """
     GIVEN: DBに存在するタスク
     WHEN: PATCH /api/tasks/{task_id}/trash を呼び出す
     THEN: ステータスコード200と、statusがtrashに変更されたタスクが返される
     """
     # GIVEN
-    category = crud.create_category(
-        db_session, schemas.CategoryCreate(name="Test Category", position=1.0)
-    )
-    task = crud.create_task(
-        db_session,
-        schemas.TaskCreate(title="Test Task", position=1.0, category_id=category.id),
-    )
-    assert task.status == TaskStatus.todo
+    task = test_task_for_status_change["todo"]
 
     # WHEN
     response = client.patch(f"/api/tasks/{task.id}/trash")
@@ -339,26 +324,14 @@ def test_trash_task_success(client: TestClient, db_session: Session):
     assert task.status == TaskStatus.trash
 
 
-def test_restore_task_success(client: TestClient, db_session: Session):
+def test_restore_task_from_completed(client: TestClient, db_session: Session, test_task_for_status_change: dict):
     """
     GIVEN: DBに存在する完了済みのタスク
     WHEN: PATCH /api/tasks/{task_id}/restore を呼び出す
     THEN: ステータスコード200と、statusがtodoに、completed_atがnullに変更されたタスクが返される
     """
     # GIVEN
-    category = crud.create_category(
-        db_session, schemas.CategoryCreate(name="Test Category", position=1.0)
-    )
-    task = crud.create_task(
-        db_session,
-        schemas.TaskCreate(title="Test Task", position=1.0, category_id=category.id),
-    )
-    task.status = TaskStatus.completed
-    task.completed_at = datetime.now()
-    db_session.commit()
-    db_session.refresh(task)
-    assert task.status == TaskStatus.completed
-    assert task.completed_at is not None
+    task = test_task_for_status_change["completed"]
 
     # WHEN
     response = client.patch(f"/api/tasks/{task.id}/restore")
@@ -374,6 +347,29 @@ def test_restore_task_success(client: TestClient, db_session: Session):
     db_session.refresh(task)
     assert task.status == TaskStatus.todo
     assert task.completed_at is None
+
+
+def test_restore_task_from_trash(client: TestClient, db_session: Session, test_task_for_status_change: dict):
+    """
+    GIVEN: DBに存在するゴミ箱状態のタスク
+    WHEN: PATCH /api/tasks/{task_id}/restore を呼び出す
+    THEN: ステータスコード200と、statusがtodoに変更されたタスクが返される
+    """
+    # GIVEN
+    task = test_task_for_status_change["trash"]
+
+    # WHEN
+    response = client.patch(f"/api/tasks/{task.id}/restore")
+
+    # THEN
+    assert response.status_code == 200
+    data = response.json()
+    assert data["id"] == task.id
+    assert data["status"] == "todo"
+
+    # DBの状態も確認
+    db_session.refresh(task)
+    assert task.status == TaskStatus.todo
 
 
 def test_change_status_not_found(client: TestClient, db_session: Session):
