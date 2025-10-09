@@ -274,3 +274,127 @@ def test_create_task_validation_error(client: TestClient, db_session: Session):
 
     # THEN
     assert response.status_code == 422
+
+
+def test_complete_task_success(
+    client: TestClient, db_session: Session, test_task_for_status_change: dict
+):
+    """
+    GIVEN: DBに存在する未完了のタスク
+    WHEN: PATCH /api/tasks/{task_id}/complete を呼び出す
+    THEN: ステータスコード200と、statusがcompletedに変更されたタスクが返される
+    """
+    # GIVEN
+    task = test_task_for_status_change["todo"]
+
+    # WHEN
+    response = client.patch(f"/api/tasks/{task.id}/complete")
+
+    # THEN
+    assert response.status_code == 200
+    data = response.json()
+    assert data["id"] == task.id
+    assert data["status"] == "completed"
+    assert data["completed_at"] is not None
+
+    # DBの状態も確認
+    db_session.refresh(task)
+    assert task.status == TaskStatus.completed
+    assert task.completed_at is not None
+
+
+def test_trash_task_success(
+    client: TestClient, db_session: Session, test_task_for_status_change: dict
+):
+    """
+    GIVEN: DBに存在するタスク
+    WHEN: PATCH /api/tasks/{task_id}/trash を呼び出す
+    THEN: ステータスコード200と、statusがtrashに変更されたタスクが返される
+    """
+    # GIVEN
+    task = test_task_for_status_change["todo"]
+
+    # WHEN
+    response = client.patch(f"/api/tasks/{task.id}/trash")
+
+    # THEN
+    assert response.status_code == 200
+    data = response.json()
+    assert data["id"] == task.id
+    assert data["status"] == "trash"
+
+    # DBの状態も確認
+    db_session.refresh(task)
+    assert task.status == TaskStatus.trash
+
+
+def test_restore_task_from_completed(
+    client: TestClient, db_session: Session, test_task_for_status_change: dict
+):
+    """
+    GIVEN: DBに存在する完了済みのタスク
+    WHEN: PATCH /api/tasks/{task_id}/restore を呼び出す
+    THEN: ステータスコード200と、statusがtodoに、completed_atがnullに変更されたタスクが返される
+    """
+    # GIVEN
+    task = test_task_for_status_change["completed"]
+
+    # WHEN
+    response = client.patch(f"/api/tasks/{task.id}/restore")
+
+    # THEN
+    assert response.status_code == 200
+    data = response.json()
+    assert data["id"] == task.id
+    assert data["status"] == "todo"
+    assert data["completed_at"] is None
+
+    # DBの状態も確認
+    db_session.refresh(task)
+    assert task.status == TaskStatus.todo
+    assert task.completed_at is None
+
+
+def test_restore_task_from_trash(
+    client: TestClient, db_session: Session, test_task_for_status_change: dict
+):
+    """
+    GIVEN: DBに存在するゴミ箱状態のタスク
+    WHEN: PATCH /api/tasks/{task_id}/restore を呼び出す
+    THEN: ステータスコード200と、statusがtodoに変更されたタスクが返される
+    """
+    # GIVEN
+    task = test_task_for_status_change["trash"]
+
+    # WHEN
+    response = client.patch(f"/api/tasks/{task.id}/restore")
+
+    # THEN
+    assert response.status_code == 200
+    data = response.json()
+    assert data["id"] == task.id
+    assert data["status"] == "todo"
+
+    # DBの状態も確認
+    db_session.refresh(task)
+    assert task.status == TaskStatus.todo
+
+
+def test_change_status_not_found(client: TestClient, db_session: Session):
+    """
+    GIVEN: 存在しないタスクID
+    WHEN: complete, trash, restore のいずれかのAPIを呼び出す
+    THEN: ステータスコード404が返される
+    """
+    # GIVEN
+    invalid_task_id = 999
+
+    # WHEN & THEN
+    response_complete = client.patch(f"/api/tasks/{invalid_task_id}/complete")
+    assert response_complete.status_code == 404
+
+    response_trash = client.patch(f"/api/tasks/{invalid_task_id}/trash")
+    assert response_trash.status_code == 404
+
+    response_restore = client.patch(f"/api/tasks/{invalid_task_id}/restore")
+    assert response_restore.status_code == 404
