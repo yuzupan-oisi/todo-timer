@@ -46,3 +46,51 @@ def create_task(
             message="指定されたカテゴリIDは存在しません。",
             field=("body", "category_id"),
         )
+
+
+@router.patch(
+    "/api/tasks/{task_id}/complete",
+    response_model=schemas.Task,
+    summary="タスクを完了状態にする",
+    description="指定されたタスクのステータスを「完了(completed)」に更新します。",
+)
+def complete_task(task_id: int, db: Session = Depends(get_db)) -> schemas.Task:
+    """
+    タスクを完了状態にするAPIエンドポイント。
+    """
+    updated_task = crud.update_task_status(
+        db=db, task_id=task_id, new_status=crud.models.TaskStatus.completed
+    )
+    return updated_task
+
+
+@router.patch(
+    "/api/tasks/{task_id}/trash",
+    response_model=schemas.Task,
+    summary="タスクをゴミ箱に移動する",
+    description="指定されたタスクのステータスを「ゴミ箱(trash)」に更新します。",
+)
+def trash_task(task_id: int, db: Session = Depends(get_db)) -> schemas.Task:
+    """
+    タスクをゴミ箱に移動するAPIエンドポイント。
+    """
+    updated_task = crud.update_task_status(
+        db=db, task_id=task_id, new_status=crud.models.TaskStatus.trash
+    )
+    return updated_task
+
+
+@router.patch(
+    "/api/tasks/{task_id}/restore",
+    response_model=schemas.Task,
+    summary="タスクを元の状態に戻す",
+    description="指定されたタスクのステータスを「未完了(todo)」に戻します。",
+)
+def restore_task(task_id: int, db: Session = Depends(get_db)) -> schemas.Task:
+    """
+    タスクを元の状態に戻すAPIエンドポイント。
+    """
+    updated_task = crud.update_task_status(
+        db=db, task_id=task_id, new_status=crud.models.TaskStatus.todo
+    )
+    return updated_task

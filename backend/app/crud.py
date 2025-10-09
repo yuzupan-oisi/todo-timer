@@ -170,3 +170,38 @@ def create_task(db: Session, task: schemas.TaskCreate) -> models.Task:
     db.commit()
     db.refresh(db_task)
     return db_task
+
+
+def update_task_status(
+    db: Session, task_id: int, new_status: models.TaskStatus
+) -> models.Task:
+    """
+    タスクのステータスを更新します。
+
+    Args:
+        db (Session): データベースセッション。
+        task_id (int): 更新対象のタスクID。
+        new_status (models.TaskStatus): 新しいステータス。
+
+    Returns:
+        models.Task: 更新されたタスクオブジェクト。
+
+    Raises:
+        ResourceNotFound: タスクが見つからない場合に発生します。
+    """
+    task = db.query(models.Task).filter(models.Task.id == task_id).first()
+
+    if not task:
+        raise exceptions.ResourceNotFound(f"Task with id {task_id} not found")
+
+    task.status = new_status
+
+    if new_status == TaskStatus.completed:
+        task.completed_at = datetime.now()
+    elif new_status == TaskStatus.todo:
+        task.completed_at = None
+
+    db.add(task)
+    db.commit()
+    db.refresh(task)
+    return task
