@@ -92,5 +92,12 @@ export const useApi = () => {
     [request],
   )
 
-  return { isLoading, error, get, post, setError }
+  const patch = useCallback(
+    <T>(endpoint: string, body: any) => {
+      return request<T>(endpoint, { method: 'PATCH', body })
+    },
+    [request],
+  )
+
+  return { isLoading, error, get, post, patch, setError }
 }

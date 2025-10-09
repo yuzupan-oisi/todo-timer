@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Workspace from '@/components/Workspace'
 import { useApi, type AppError } from '@/hooks/use-api'
@@ -130,5 +130,41 @@ describe('Workspace', () => {
     expect(
       screen.getByText('有効なメールアドレスを入力してください'),
     ).toBeInTheDocument()
+  })
+
+  it('タスクステータス変更後、UI全体が更新される', async () => {
+    const mockGet = jest.fn().mockResolvedValue(mockCategories)
+    const mockPatch = jest.fn().mockResolvedValue({ message: 'Success' })
+
+    mockUseApi.mockReturnValue({
+      isLoading: false,
+      error: null,
+      get: mockGet,
+      post: jest.fn(),
+      patch: mockPatch, // patchメソッドをモック
+      setError: jest.fn(),
+    })
+
+    render(<Workspace />)
+
+    // 初期表示の確認
+    await screen.findByText('仕事')
+    expect(screen.getByText('設計')).toBeInTheDocument()
+    expect(screen.queryByText('完了済みタスク')).not.toBeInTheDocument()
+
+    // TaskItemのmore_vertボタンをクリックしてメニューを開く
+    const taskItem = screen.getByText('設計').closest('.flex.items-center.justify-between')
+    fireEvent.click(within(taskItem!).getByLabelText('more_vert'))
+
+    // 「完了」メニュー項目をクリック
+    fireEvent.click(screen.getByText('完了'))
+
+    // patch APIが呼ばれたことを確認
+    expect(mockPatch).toHaveBeenCalledWith('/api/tasks/1/complete', { status: 'completed' })
+
+    // UIが更新され、タスクがCompletedTaskListに移動したことを確認
+    await screen.findByText('完了済みタスク')
+    expect(screen.getByText('設計')).toBeInTheDocument()
+    expect(screen.queryByText('設計', { selector: '.TaskList' })).not.toBeInTheDocument()
   })
 })

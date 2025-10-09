@@ -142,4 +142,29 @@ describe('TaskItem', () => {
 
     expect(onCompleteTaskMock).toHaveBeenCalledWith(task.id)
   })
+
+  it('「ゴミ箱へ」メニューを選択するとonTrashTaskが呼ばれる', async () => {
+    const task: Task = {
+      id: 1,
+      title: 'テストタスク',
+      position: 1,
+      category_id: 1,
+      status: 'todo',
+      completed_at: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      elapsed_time: 0,
+    }
+    const onTrashTaskMock = jest.fn()
+
+    render(<TaskItem task={task} onTrashTask={onTrashTaskMock} />)
+
+    // more_vertボタンをクリックしてメニューを開く
+    fireEvent.click(screen.getByLabelText('more_vert')) // 仮のaria-label
+
+    // 「ゴミ箱へ」メニュー項目をクリック
+    fireEvent.click(screen.getByText('ゴミ箱へ')) // 仮のメニュー項目テキスト
+
+    expect(onTrashTaskMock).toHaveBeenCalledWith(task.id)
+  })
 })

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import TrashItem from '@/components/TrashItem'
 import { Task } from '@/lib/types'
 
@@ -20,5 +20,18 @@ describe('TrashItem', () => {
 
     expect(screen.getByText('削除済みタスク')).toBeInTheDocument()
     expect(screen.getByText('00:30')).toBeInTheDocument()
+  })
+
+  it('「タスクを戻す」アイコンボタンをクリックするとonRestoreTaskが呼ばれる', async () => {
+    const onRestoreTaskMock = jest.fn()
+    render(<TrashItem task={mockTask} onRestoreTask={onRestoreTaskMock} />)
+
+    // ホバーしてundoアイコンを表示させる
+    fireEvent.mouseEnter(screen.getByText(mockTask.title)) // タスク名にホバーすることで親要素にmouseEnterイベントを発生させる
+
+    // undoアイコンボタンをクリック
+    fireEvent.click(screen.getByLabelText('undo')) // 仮のaria-label
+
+    expect(onRestoreTaskMock).toHaveBeenCalledWith(mockTask.id)
   })
 })
