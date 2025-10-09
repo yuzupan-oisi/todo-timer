@@ -117,4 +117,29 @@ describe('TaskItem', () => {
       expect(onCancelMock).toHaveBeenCalled()
     })
   })
+
+  it('「完了」メニューを選択するとonCompleteTaskが呼ばれる', async () => {
+    const task: Task = {
+      id: 1,
+      title: 'テストタスク',
+      position: 1,
+      category_id: 1,
+      status: 'todo',
+      completed_at: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      elapsed_time: 0,
+    }
+    const onCompleteTaskMock = jest.fn()
+
+    render(<TaskItem task={task} onCompleteTask={onCompleteTaskMock} />)
+
+    // more_vertボタンをクリックしてメニューを開く
+    fireEvent.click(screen.getByLabelText('more_vert')) // 仮のaria-label
+
+    // 「完了」メニュー項目をクリック
+    fireEvent.click(screen.getByText('完了')) // 仮のメニュー項目テキスト
+
+    expect(onCompleteTaskMock).toHaveBeenCalledWith(task.id)
+  })
 })
