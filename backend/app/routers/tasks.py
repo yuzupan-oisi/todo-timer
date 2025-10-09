@@ -4,8 +4,22 @@ from typing import List
 
 from .. import crud, schemas, exceptions
 from ..dependencies import get_db
+from ..models import TaskStatus
 
 router = APIRouter()
+
+
+def _update_status_and_get_response(
+    task_id: int, new_status: TaskStatus, db: Session
+) -> schemas.Task:
+    """
+    タスクのステータスを更新し、APIレスポンス用のスキーマに変換する共通関数。
+    """
+    updated_db_task = crud.update_task_status(
+        db=db, task_id=task_id, new_status=new_status
+    )
+    # crud層から返されたDBモデルをAPIスキーマに変換する
+    return crud._convert_db_task_to_schema(updated_db_task)
 
 
 @router.get(
@@ -27,7 +41,7 @@ def read_tasks(
 @router.post(
     "/api/tasks",
     response_model=schemas.Task,
-    status_code=status.HTTP_201_CREATED,  # 201 Created
+    status_code=status.HTTP_201_CREATED,
     summary="新しいタスクを作成",
     description="新しいタスクを登録します。",
 )
@@ -40,7 +54,8 @@ def create_task(
     """
     try:
         db_task = crud.create_task(db=db, task=task)
-        return db_task
+        # DBモデルをAPIスキーマに明示的に変換する
+        return crud._convert_db_task_to_schema(db_task)
     except exceptions.ResourceNotFound:
         raise exceptions.InvalidInputError(
             message="指定されたカテゴリIDは存在しません。",
@@ -58,10 +73,9 @@ def complete_task(task_id: int, db: Session = Depends(get_db)) -> schemas.Task:
     """
     タスクを完了状態にするAPIエンドポイント。
     """
-    updated_task = crud.update_task_status(
-        db=db, task_id=task_id, new_status=crud.models.TaskStatus.completed
+    return _update_status_and_get_response(
+        task_id=task_id, new_status=TaskStatus.completed, db=db
     )
-    return updated_task
 
 
 @router.patch(
@@ -74,10 +88,9 @@ def trash_task(task_id: int, db: Session = Depends(get_db)) -> schemas.Task:
     """
     タスクをゴミ箱に移動するAPIエンドポイント。
     """
-    updated_task = crud.update_task_status(
-        db=db, task_id=task_id, new_status=crud.models.TaskStatus.trash
+    return _update_status_and_get_response(
+        task_id=task_id, new_status=TaskStatus.trash, db=db
     )
-    return updated_task
 
 
 @router.patch(
@@ -90,7 +103,6 @@ def restore_task(task_id: int, db: Session = Depends(get_db)) -> schemas.Task:
     """
     タスクを元の状態に戻すAPIエンドポイント。
     """
-    updated_task = crud.update_task_status(
-        db=db, task_id=task_id, new_status=crud.models.TaskStatus.todo
+    return _update_status_and_get_response(
+        task_id=task_id, new_status=TaskStatus.todo, db=db
     )
-    return updated_task
