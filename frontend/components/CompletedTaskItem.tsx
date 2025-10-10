@@ -7,10 +7,18 @@ import { formatTime } from '@/lib/utils'
 
 interface CompletedTaskItemProps {
   task: Task
+  onUpdateTaskStatus: (taskId: number, newStatus: Task['status']) => Promise<void>
 }
 
-const CompletedTaskItem: React.FC<CompletedTaskItemProps> = ({ task }) => {
+const CompletedTaskItem: React.FC<CompletedTaskItemProps> = ({
+  task,
+  onUpdateTaskStatus,
+}) => {
   const [isHovered, setIsHovered] = useState(false)
+
+  const handleRestoreTask = async () => {
+    await onUpdateTaskStatus(task.id, 'todo')
+  }
 
   return (
     <div
@@ -21,7 +29,11 @@ const CompletedTaskItem: React.FC<CompletedTaskItemProps> = ({ task }) => {
       {/* 左寄せ */}
       <div className="flex items-center space-x-2">
         {/* check_circle アイコンボタン */}
-        <IconButton iconName={isHovered ? 'undo' : 'done'} />
+        <IconButton
+          iconName={isHovered ? 'undo' : 'done'}
+          onClick={handleRestoreTask}
+          aria-label="タスクを元に戻す"
+        />
         {/* タスク名表示 */}
         <span className="text-primary-500 text-base font-medium">
           {task.title}

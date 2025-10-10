@@ -13,9 +13,10 @@ import type { Task } from '@/lib/types'
 
 interface TrashSectionProps {
   tasks: Task[]
+  onUpdateTaskStatus: (taskId: number, newStatus: Task['status']) => Promise<void>
 }
 
-const TrashSection: React.FC<TrashSectionProps> = ({ tasks }) => {
+const TrashSection: React.FC<TrashSectionProps> = ({ tasks, onUpdateTaskStatus }) => {
   const [isOpen, setIsOpen] = useState(false)
 
   const handleValueChange = (value: string) => {
@@ -30,7 +31,7 @@ const TrashSection: React.FC<TrashSectionProps> = ({ tasks }) => {
             <TrashHeader isOpen={isOpen} />
           </AccordionTrigger>
           <AccordionContent>
-            <TrashList tasks={tasks} />
+            <TrashList tasks={tasks} onUpdateTaskStatus={onUpdateTaskStatus} />
           </AccordionContent>
         </AccordionItem>
       </Accordion>

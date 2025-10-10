@@ -13,7 +13,7 @@ export interface AppError {
   details?: ErrorDetail[]
 }
 
-type ApiMethods = 'GET' | 'POST' | 'PUT' | 'DELETE'
+type ApiMethods = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH'
 
 interface RequestOptions {
   method: ApiMethods

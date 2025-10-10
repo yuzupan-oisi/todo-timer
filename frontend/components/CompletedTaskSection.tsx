@@ -13,10 +13,12 @@ import type { Task } from '@/lib/types'
 
 interface CompletedTaskSectionProps {
   tasks: Task[]
+  onUpdateTaskStatus: (taskId: number, newStatus: Task['status']) => Promise<void>
 }
 
 const CompletedTaskSection: React.FC<CompletedTaskSectionProps> = ({
   tasks,
+  onUpdateTaskStatus,
 }) => {
   const [isOpen, setIsOpen] = useState(false)
 
@@ -41,7 +43,10 @@ const CompletedTaskSection: React.FC<CompletedTaskSectionProps> = ({
             />
           </AccordionTrigger>
           <AccordionContent>
-            <CompletedTaskList tasks={tasks} />
+            <CompletedTaskList
+              tasks={tasks}
+              onUpdateTaskStatus={onUpdateTaskStatus}
+            />
           </AccordionContent>
         </AccordionItem>
       </Accordion>

@@ -6,13 +6,17 @@ import type { Task } from '@/lib/types'
 
 interface TrashListProps {
   tasks: Task[]
+  onUpdateTaskStatus: (taskId: number, newStatus: Task['status']) => Promise<void>
 }
 
-const TrashList: React.FC<TrashListProps> = ({ tasks }) => {
+const TrashList: React.FC<TrashListProps> = ({
+  tasks,
+  onUpdateTaskStatus,
+}) => {
   return (
     <div>
       {tasks.map((task) => (
-        <TrashItem key={task.id} task={task} />
+        <TrashItem key={task.id} task={task} onUpdateTaskStatus={onUpdateTaskStatus} />
       ))}
     </div>
   )

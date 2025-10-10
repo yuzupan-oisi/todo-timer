@@ -15,6 +15,7 @@ interface CategoryPanelProps {
   onCategoryCreate: (name: string) => Promise<void>
   onCancelCreateCategory: () => void
   onCreateTask: (title: string, categoryId: number) => Promise<void>
+  onUpdateTaskStatus: (taskId: number, newStatus: Task['status']) => Promise<void>
 }
 
 const CategoryPanel: React.FC<CategoryPanelProps> = ({
@@ -24,6 +25,7 @@ const CategoryPanel: React.FC<CategoryPanelProps> = ({
   onCategoryCreate,
   onCancelCreateCategory,
   onCreateTask,
+  onUpdateTaskStatus,
 }) => (
   <div className="bg-theme-background border-border grow overflow-y-auto border-r">
     <div className="flex items-start gap-2 p-4">
@@ -38,6 +40,7 @@ const CategoryPanel: React.FC<CategoryPanelProps> = ({
         onCategoryCreate={onCategoryCreate}
         onCancelCreate={onCancelCreateCategory}
         onCreateTask={onCreateTask}
+        onUpdateTaskStatus={onUpdateTaskStatus}
       />
     </div>
   </div>
@@ -52,7 +55,7 @@ const SidePanel = () => (
 
 const Workspace: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([])
-  const { isLoading, error, get, post, setError } = useApi()
+  const { isLoading, error, get, post, patch, setError } = useApi()
   const [pendingCategory, setPendingCategory] = useState<{ id: string } | null>(
     null,
   )
@@ -119,6 +122,106 @@ const Workspace: React.FC = () => {
     [post],
   )
 
+  const handleUpdateTaskStatus = useCallback(
+    async (taskId: number, newStatus: Task['status']) => {
+      let endpoint = ''
+      switch (newStatus) {
+        case 'completed':
+          endpoint = `/api/tasks/${taskId}/complete`
+          break
+        case 'trash':
+          endpoint = `/api/tasks/${taskId}/trash`
+          break
+        case 'todo':
+          endpoint = `/api/tasks/${taskId}/restore`
+          break
+        default:
+          return
+      }
+
+      const updatedTask = await patch<Task>(endpoint, {})
+
+      if (updatedTask) {
+        setCategories((prevCategories) => {
+          const newCategories = JSON.parse(JSON.stringify(prevCategories))
+
+          let originalCategory: Category | undefined
+          let originalTask: Task | undefined
+          let originalStatus: Task['status'] | undefined
+
+          for (const category of newCategories) {
+            const taskInTodo = category.tasks.find((t: Task) => t.id === taskId)
+            if (taskInTodo) {
+              originalCategory = category
+              originalTask = taskInTodo
+              originalStatus = 'todo'
+              break
+            }
+            const taskInCompleted = category.completed_tasks.find(
+              (t: Task) => t.id === taskId,
+            )
+            if (taskInCompleted) {
+              originalCategory = category
+              originalTask = taskInCompleted
+              originalStatus = 'completed'
+              break
+            }
+            const taskInTrashed = category.trashed_tasks.find(
+              (t: Task) => t.id === taskId,
+            )
+            if (taskInTrashed) {
+              originalCategory = category
+              originalTask = taskInTrashed
+              originalStatus = 'trash'
+              break
+            }
+          }
+
+          if (!originalCategory || !originalTask || !originalStatus) {
+            return prevCategories
+          }
+
+          return newCategories.map((cat: Category) => {
+            if (cat.id !== originalCategory!.id) {
+              return cat
+            }
+
+            // Remove from original list
+            if (originalStatus === 'todo') {
+              cat.tasks = cat.tasks.filter((t: Task) => t.id !== taskId)
+              cat.total_task_count -= 1
+            } else if (originalStatus === 'completed') {
+              cat.completed_tasks = cat.completed_tasks.filter(
+                (t: Task) => t.id !== taskId,
+              )
+              cat.completed_task_count -= 1
+            } else if (originalStatus === 'trash') {
+              cat.trashed_tasks = cat.trashed_tasks.filter(
+                (t: Task) => t.id !== taskId,
+              )
+              cat.trashed_tasks.length -= 1
+            }
+
+            // Add to new list
+            if (newStatus === 'todo') {
+              cat.tasks.push(updatedTask)
+              cat.total_task_count += 1
+            } else if (newStatus === 'completed') {
+              cat.completed_tasks.push(updatedTask)
+              cat.completed_task_count += 1
+            } else if (newStatus === 'trash') {
+              cat.trashed_tasks.push(updatedTask)
+              cat.trashed_tasks.length += 1
+            }
+
+            return cat
+          })
+        })
+      }
+    },
+    [patch],
+  )
+
   if (isLoading && categories.length === 0) return <div>ローディング中...</div>
 
   return (
@@ -131,6 +234,7 @@ const Workspace: React.FC = () => {
           onCategoryCreate={handleCreateCategory}
           onCancelCreateCategory={handleCancelCreateCategory}
           onCreateTask={handleCreateTask}
+          onUpdateTaskStatus={handleUpdateTaskStatus}
         />
         <SidePanel />
       </main>

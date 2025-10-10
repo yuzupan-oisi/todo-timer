@@ -22,6 +22,8 @@ export type Category = {
   created_at: string
   updated_at: string
   tasks: Task[]
+  completed_tasks: Task[]
+  trashed_tasks: Task[]
   total_task_count: number
   completed_task_count: number
   total_elapsed_time: number
@@ -34,6 +36,8 @@ export const DEFAULT_CATEGORY: Category = {
   created_at: '',
   updated_at: '',
   tasks: [],
+  completed_tasks: [], // 追加
+  trashed_tasks: [], // 追加
   total_task_count: 0,
   completed_task_count: 0,
   total_elapsed_time: 0,

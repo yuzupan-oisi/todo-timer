@@ -1,15 +1,21 @@
 import React, { useState, useEffect, useRef } from 'react'
-
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { IconButton } from '@/components/ui/icon-button'
 import { Input } from '@/components/ui/input'
-import { formatTime } from '@/lib/utils' // formatTimeをインポート
-import type { Task } from '@/lib/types' // Task型をインポート
+import { formatTime } from '@/lib/utils'
+import type { Task } from '@/lib/types'
 
 interface TaskItemProps {
   task: Task
   isEditing?: boolean
   onCreate?: (title: string) => Promise<void>
   onCancel?: () => void
+  onUpdateTaskStatus?: (taskId: number, newStatus: Task['status']) => Promise<void>
 }
 
 const TaskItem: React.FC<TaskItemProps> = ({
@@ -17,6 +23,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
   isEditing = false,
   onCreate,
   onCancel,
+  onUpdateTaskStatus,
 }) => {
   const [inputValue, setInputValue] = useState(task.title)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -50,6 +57,12 @@ const TaskItem: React.FC<TaskItemProps> = ({
 
   const handleBlur = async () => {
     await handleCreate()
+  }
+
+  const handleStatusChange = async (newStatus: Task['status']) => {
+    if (onUpdateTaskStatus) {
+      await onUpdateTaskStatus(task.id, newStatus)
+    }
   }
 
   return (
@@ -86,7 +99,23 @@ const TaskItem: React.FC<TaskItemProps> = ({
           {formatTime(task.elapsed_time)}
         </span>
         {/* more_vert アイコンボタン */}
-        <IconButton iconName="more_vert" disabled={isEditing} />
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <IconButton
+              iconName="more_vert"
+              aria-label="タスクオプション"
+              disabled={isEditing}
+            />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem onSelect={() => handleStatusChange('completed')}>
+              完了
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => handleStatusChange('trash')}>
+              ゴミ箱へ
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   )

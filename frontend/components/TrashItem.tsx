@@ -7,10 +7,15 @@ import { formatTime } from '@/lib/utils'
 
 interface TrashItemProps {
   task: Task
+  onUpdateTaskStatus: (taskId: number, newStatus: Task['status']) => Promise<void>
 }
 
-const TrashItem: React.FC<TrashItemProps> = ({ task }) => {
+const TrashItem: React.FC<TrashItemProps> = ({ task, onUpdateTaskStatus }) => {
   const [isHovered, setIsHovered] = useState(false)
+
+  const handleRestoreTask = async () => {
+    await onUpdateTaskStatus(task.id, 'todo')
+  }
 
   return (
     <div
@@ -21,7 +26,11 @@ const TrashItem: React.FC<TrashItemProps> = ({ task }) => {
       {/* 左寄せ */}
       <div className="flex items-center space-x-2">
         {/* restore_from_trash / delete アイコンボタン */}
-        <IconButton iconName={isHovered ? 'undo' : 'delete'} />
+        <IconButton
+          iconName={isHovered ? 'undo' : 'delete'}
+          onClick={handleRestoreTask}
+          aria-label="タスクを元に戻す"
+        />
         {/* タスク名表示 */}
         <span className="text-base font-medium text-gray-500">
           {task.title}
