@@ -74,6 +74,9 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
     setIsCreatingNewTask(false)
   }
 
+  // category.tasks を分離
+  const { activeTasks, completedTasks, trashTasks } = separateTasksByStatus(category.tasks)
+
   return (
     <div className="bg-category-background border-border min-w-170 border p-2">
       <div className="mb-2">
@@ -120,7 +123,7 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
         </div>
       </div>
       <TaskList
-        tasks={category.tasks}
+        tasks={activeTasks}
         isCreatingNewTask={isCreatingNewTask}
         categoryId={category.id} // categoryId を渡す
         handleCreateTask={handleCreateTask}
@@ -128,15 +131,15 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
         onUpdateTaskStatus={onUpdateTaskStatus} // 追加
       />
       {/* 完了タスクとゴミ箱タスクが0件でなければセクションを表示 */}
-      {category.completed_tasks && category.completed_tasks.length > 0 && (
+      {completedTasks.length > 0 && (
         <CompletedTaskSection
-          tasks={category.completed_tasks}
+          tasks={completedTasks}
           onUpdateTaskStatus={onUpdateTaskStatus}
         />
       )}
-      {category.trashed_tasks && category.trashed_tasks.length > 0 && (
+      {trashTasks.length > 0 && (
         <TrashSection
-          tasks={category.trashed_tasks}
+          tasks={trashTasks}
           onUpdateTaskStatus={onUpdateTaskStatus}
         />
       )}
