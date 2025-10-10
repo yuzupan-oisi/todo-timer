@@ -142,84 +142,14 @@ const Workspace: React.FC = () => {
       const updatedTask = await patch<Task>(endpoint, {})
 
       if (updatedTask) {
-        setCategories((prevCategories) => {
-          const newCategories = JSON.parse(JSON.stringify(prevCategories))
-
-          let originalCategory: Category | undefined
-          let originalTask: Task | undefined
-          let originalStatus: Task['status'] | undefined
-
-          for (const category of newCategories) {
-            const taskInTodo = category.tasks.find((t: Task) => t.id === taskId)
-            if (taskInTodo) {
-              originalCategory = category
-              originalTask = taskInTodo
-              originalStatus = 'todo'
-              break
-            }
-            const taskInCompleted = category.completed_tasks.find(
-              (t: Task) => t.id === taskId,
-            )
-            if (taskInCompleted) {
-              originalCategory = category
-              originalTask = taskInCompleted
-              originalStatus = 'completed'
-              break
-            }
-            const taskInTrashed = category.trashed_tasks.find(
-              (t: Task) => t.id === taskId,
-            )
-            if (taskInTrashed) {
-              originalCategory = category
-              originalTask = taskInTrashed
-              originalStatus = 'trash'
-              break
-            }
-          }
-
-          if (!originalCategory || !originalTask || !originalStatus) {
-            return prevCategories
-          }
-
-          return newCategories.map((cat: Category) => {
-            if (cat.id !== originalCategory!.id) {
-              return cat
-            }
-
-            // Remove from original list
-            if (originalStatus === 'todo') {
-              cat.tasks = cat.tasks.filter((t: Task) => t.id !== taskId)
-              cat.total_task_count -= 1
-            } else if (originalStatus === 'completed') {
-              cat.completed_tasks = cat.completed_tasks.filter(
-                (t: Task) => t.id !== taskId,
-              )
-              cat.completed_task_count -= 1
-            } else if (originalStatus === 'trash') {
-              cat.trashed_tasks = cat.trashed_tasks.filter(
-                (t: Task) => t.id !== taskId,
-              )
-              cat.trashed_tasks.length -= 1
-            }
-
-            // Add to new list
-            if (newStatus === 'todo') {
-              cat.tasks.push(updatedTask)
-              cat.total_task_count += 1
-            } else if (newStatus === 'completed') {
-              cat.completed_tasks.push(updatedTask)
-              cat.completed_task_count += 1
-            } else if (newStatus === 'trash') {
-              cat.trashed_tasks.push(updatedTask)
-              cat.trashed_tasks.length += 1
-            }
-
-            return cat
-          })
-        })
+        // データを再取得してUIを更新する
+        const data = await get<Category[]>('/api/categories')
+        if (data) {
+          setCategories(data)
+        }
       }
     },
-    [patch],
+    [patch, get],
   )
 
   if (isLoading && categories.length === 0) return <div>ローディング中...</div>

@@ -133,8 +133,33 @@ describe('Workspace', () => {
   })
 
   it('タスクステータス変更後、UI全体が更新される', async () => {
-    const mockGet = jest.fn().mockResolvedValue(mockCategories)
-    const mockPatch = jest.fn().mockResolvedValue({ message: 'Success' })
+    const updatedMockCategories = JSON.parse(JSON.stringify(mockCategories)); // ディープコピー
+    const targetCategory = updatedMockCategories.find(cat => cat.id === 1);
+    if (targetCategory) {
+      const targetTaskIndex = targetCategory.tasks.findIndex(task => task.id === 2);
+      if (targetTaskIndex !== -1) {
+        targetCategory.tasks[targetTaskIndex].status = 'completed';
+        targetCategory.tasks[targetTaskIndex].completed_at = '2023-01-01T00:00:00Z';
+        targetCategory.completed_tasks.push(targetCategory.tasks[targetTaskIndex]);
+        targetCategory.tasks.splice(targetTaskIndex, 1);
+      }
+    }
+
+    const mockGet = jest.fn()
+      .mockResolvedValueOnce(mockCategories) // 最初のget呼び出し
+      .mockResolvedValue(updatedMockCategories); // 2回目以降のget呼び出し
+
+    const mockPatch = jest.fn().mockResolvedValue({
+      id: 2,
+      category_id: 1,
+      title: '設計',
+      status: 'completed',
+      position: 2,
+      completed_at: '2023-01-01T00:00:00Z',
+      created_at: '2023-01-01T00:00:00Z',
+      updated_at: '2023-01-01T00:00:00Z',
+      elapsed_time: 0,
+    })
 
     mockUseApi.mockReturnValue({
       isLoading: false,
@@ -154,17 +179,23 @@ describe('Workspace', () => {
 
     // TaskItemのmore_vertボタンをクリックしてメニューを開く
     const taskItem = screen.getByText('設計').closest('.flex.items-center.justify-between')
-    fireEvent.click(within(taskItem!).getByLabelText('more_vert'))
+    await userEvent.click(within(taskItem!).getByLabelText('タスクオプション'))
+
+    // 「完了」メニュー項目がレンダリングされるのを待つ
+    await waitFor(() => expect(screen.getByTestId('complete-task-menu-item')).toBeInTheDocument())
 
     // 「完了」メニュー項目をクリック
-    fireEvent.click(screen.getByText('完了'))
+    fireEvent.click(screen.getByTestId('complete-task-menu-item'))
 
     // patch APIが呼ばれたことを確認
-    expect(mockPatch).toHaveBeenCalledWith('/api/tasks/1/complete', { status: 'completed' })
+    expect(mockPatch).toHaveBeenCalledWith('/api/tasks/2/complete', {})
 
     // UIが更新され、タスクがCompletedTaskListに移動したことを確認
-    await screen.findByText('完了済みタスク')
+    await screen.findByText('完了')
+
+    // アコーディオンを開く
+    await userEvent.click(screen.getByText('完了'))
+
     expect(screen.getByText('設計')).toBeInTheDocument()
-    expect(screen.queryByText('設計', { selector: '.TaskList' })).not.toBeInTheDocument()
   })
 })

@@ -22,16 +22,16 @@ describe('CompletedTaskItem', () => {
     expect(screen.getByText('00:30')).toBeInTheDocument()
   })
 
-  it('「タスクを戻す」アイコンボタンをクリックするとonRestoreTaskが呼ばれる', async () => {
-    const onRestoreTaskMock = jest.fn()
-    render(<CompletedTaskItem task={mockTask} onRestoreTask={onRestoreTaskMock} />)
+  it('「タスクを元に戻す」アイコンボタンをクリックするとonUpdateTaskStatusが呼ばれる', async () => {
+    const onUpdateTaskStatusMock = jest.fn()
+    render(<CompletedTaskItem task={mockTask} onUpdateTaskStatus={onUpdateTaskStatusMock} />)
 
     // ホバーしてundoアイコンを表示させる
     fireEvent.mouseEnter(screen.getByText(mockTask.title)) // タスク名にホバーすることで親要素にmouseEnterイベントを発生させる
 
     // undoアイコンボタンをクリック
-    fireEvent.click(screen.getByLabelText('undo')) // 仮のaria-label
+    fireEvent.click(screen.getByLabelText('タスクを元に戻す'))
 
-    expect(onRestoreTaskMock).toHaveBeenCalledWith(mockTask.id)
+    expect(onUpdateTaskStatusMock).toHaveBeenCalledWith(mockTask.id, 'todo')
   })
 })

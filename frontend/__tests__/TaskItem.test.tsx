@@ -1,5 +1,6 @@
 import React from 'react'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom'
 import TaskItem from '../components/TaskItem'
 import type { Task } from '../lib/types'
@@ -130,17 +131,20 @@ describe('TaskItem', () => {
       updated_at: new Date().toISOString(),
       elapsed_time: 0,
     }
-    const onCompleteTaskMock = jest.fn()
+    const onUpdateTaskStatusMock = jest.fn()
 
-    render(<TaskItem task={task} onCompleteTask={onCompleteTaskMock} />)
+    render(<TaskItem task={task} onUpdateTaskStatus={onUpdateTaskStatusMock} />)
 
     // more_vertボタンをクリックしてメニューを開く
-    fireEvent.click(screen.getByLabelText('more_vert')) // 仮のaria-label
+    await userEvent.click(screen.getByLabelText('タスクオプション'))
+
+    // ドロップダウンメニューアイテムが表示されるのを待つ
+    await screen.findByText('完了')
 
     // 「完了」メニュー項目をクリック
-    fireEvent.click(screen.getByText('完了')) // 仮のメニュー項目テキスト
+    await userEvent.click(screen.getByTestId('complete-task-menu-item'))
 
-    expect(onCompleteTaskMock).toHaveBeenCalledWith(task.id)
+    expect(onUpdateTaskStatusMock).toHaveBeenCalledWith(task.id, 'completed')
   })
 
   it('「ゴミ箱へ」メニューを選択するとonTrashTaskが呼ばれる', async () => {
@@ -155,16 +159,19 @@ describe('TaskItem', () => {
       updated_at: new Date().toISOString(),
       elapsed_time: 0,
     }
-    const onTrashTaskMock = jest.fn()
+    const onUpdateTaskStatusMock = jest.fn()
 
-    render(<TaskItem task={task} onTrashTask={onTrashTaskMock} />)
+    render(<TaskItem task={task} onUpdateTaskStatus={onUpdateTaskStatusMock} />)
 
     // more_vertボタンをクリックしてメニューを開く
-    fireEvent.click(screen.getByLabelText('more_vert')) // 仮のaria-label
+    await userEvent.click(screen.getByLabelText('タスクオプション'))
+
+    // ドロップダウンメニューアイテムが表示されるのを待つ
+    await screen.findByText('ゴミ箱へ')
 
     // 「ゴミ箱へ」メニュー項目をクリック
-    fireEvent.click(screen.getByText('ゴミ箱へ')) // 仮のメニュー項目テキスト
+    await userEvent.click(screen.getByTestId('trash-task-menu-item'))
 
-    expect(onTrashTaskMock).toHaveBeenCalledWith(task.id)
+    expect(onUpdateTaskStatusMock).toHaveBeenCalledWith(task.id, 'trash')
   })
 })
