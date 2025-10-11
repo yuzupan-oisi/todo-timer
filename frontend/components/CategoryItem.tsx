@@ -5,7 +5,7 @@ import TaskList from './TaskList'
 import { Icon } from '@/components/ui/icon'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import type { Category } from '../lib/types' // Task型もインポート
+import type { Category, Task } from '@/lib/types'
 import { formatTime, separateTasksByStatus } from '@/lib/utils'
 import CompletedTaskSection from './CompletedTaskSection'
 import TrashSection from './TrashSection'
@@ -15,6 +15,7 @@ interface CategoryItemProps {
   isEditing?: boolean
   onCreate?: (name: string) => Promise<void>
   onCancel?: () => void
+  onCreateTask: (title: string, categoryId: number) => Promise<void>
   onUpdateTaskStatus: (taskId: number, newStatus: Task['status']) => Promise<void>
 }
 
@@ -23,8 +24,8 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
   isEditing = false,
   onCreate,
   onCancel,
-  onCreateTask, // 新しいprop
-  onUpdateTaskStatus, // 追加
+  onCreateTask,
+  onUpdateTaskStatus,
 }) => {
   const [inputValue, setInputValue] = useState(category.name)
   const inputRef = useRef<HTMLInputElement>(null)
