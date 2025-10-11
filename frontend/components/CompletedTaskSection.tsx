@@ -13,7 +13,10 @@ import type { Task } from '@/lib/types'
 
 interface CompletedTaskSectionProps {
   tasks: Task[]
-  onUpdateTaskStatus: (taskId: number, newStatus: Task['status']) => Promise<void>
+  onUpdateTaskStatus: (
+    taskId: number,
+    newStatus: Task['status'],
+  ) => Promise<void>
 }
 
 const CompletedTaskSection: React.FC<CompletedTaskSectionProps> = ({

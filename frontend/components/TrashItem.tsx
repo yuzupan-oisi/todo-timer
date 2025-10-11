@@ -7,7 +7,10 @@ import { formatTime } from '@/lib/utils'
 
 interface TrashItemProps {
   task: Task
-  onUpdateTaskStatus: (taskId: number, newStatus: Task['status']) => Promise<void>
+  onUpdateTaskStatus: (
+    taskId: number,
+    newStatus: Task['status'],
+  ) => Promise<void>
 }
 
 const TrashItem: React.FC<TrashItemProps> = ({ task, onUpdateTaskStatus }) => {

@@ -1,4 +1,10 @@
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react'
+import {
+  render,
+  screen,
+  waitFor,
+  fireEvent,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Workspace from '@/components/Workspace'
 import { useApi, type AppError } from '@/hooks/use-api'
@@ -133,21 +139,27 @@ describe('Workspace', () => {
   })
 
   it('タスクステータス変更後、UI全体が更新される', async () => {
-    const updatedMockCategories = JSON.parse(JSON.stringify(mockCategories)); // ディープコピー
-    const targetCategory = updatedMockCategories.find(cat => cat.id === 1);
+    const updatedMockCategories = JSON.parse(JSON.stringify(mockCategories)) // ディープコピー
+    const targetCategory = updatedMockCategories.find((cat) => cat.id === 1)
     if (targetCategory) {
-      const targetTaskIndex = targetCategory.tasks.findIndex(task => task.id === 2);
+      const targetTaskIndex = targetCategory.tasks.findIndex(
+        (task) => task.id === 2,
+      )
       if (targetTaskIndex !== -1) {
-        targetCategory.tasks[targetTaskIndex].status = 'completed';
-        targetCategory.tasks[targetTaskIndex].completed_at = '2023-01-01T00:00:00Z';
-        targetCategory.completed_tasks.push(targetCategory.tasks[targetTaskIndex]);
-        targetCategory.tasks.splice(targetTaskIndex, 1);
+        targetCategory.tasks[targetTaskIndex].status = 'completed'
+        targetCategory.tasks[targetTaskIndex].completed_at =
+          '2023-01-01T00:00:00Z'
+        targetCategory.completed_tasks.push(
+          targetCategory.tasks[targetTaskIndex],
+        )
+        targetCategory.tasks.splice(targetTaskIndex, 1)
       }
     }
 
-    const mockGet = jest.fn()
+    const mockGet = jest
+      .fn()
       .mockResolvedValueOnce(mockCategories) // 最初のget呼び出し
-      .mockResolvedValue(updatedMockCategories); // 2回目以降のget呼び出し
+      .mockResolvedValue(updatedMockCategories) // 2回目以降のget呼び出し
 
     const mockPatch = jest.fn().mockResolvedValue({
       id: 2,
@@ -178,11 +190,15 @@ describe('Workspace', () => {
     expect(screen.queryByText('完了済みタスク')).not.toBeInTheDocument()
 
     // TaskItemのmore_vertボタンをクリックしてメニューを開く
-    const taskItem = screen.getByText('設計').closest('.flex.items-center.justify-between')
+    const taskItem = screen
+      .getByText('設計')
+      .closest('.flex.items-center.justify-between')
     await userEvent.click(within(taskItem!).getByLabelText('タスクオプション'))
 
     // 「完了」メニュー項目がレンダリングされるのを待つ
-    await waitFor(() => expect(screen.getByTestId('complete-task-menu-item')).toBeInTheDocument())
+    await waitFor(() =>
+      expect(screen.getByTestId('complete-task-menu-item')).toBeInTheDocument(),
+    )
 
     // 「完了」メニュー項目をクリック
     fireEvent.click(screen.getByTestId('complete-task-menu-item'))

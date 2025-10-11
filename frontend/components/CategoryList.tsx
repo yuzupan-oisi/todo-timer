@@ -11,7 +11,10 @@ interface CategoryListProps {
   onCategoryCreate: (name: string) => Promise<void>
   onCancelCreate: () => void
   onCreateTask: (title: string, categoryId: number) => Promise<void>
-  onUpdateTaskStatus: (taskId: number, newStatus: Task['status']) => Promise<void>
+  onUpdateTaskStatus: (
+    taskId: number,
+    newStatus: Task['status'],
+  ) => Promise<void>
 }
 
 const CategoryList: React.FC<CategoryListProps> = ({

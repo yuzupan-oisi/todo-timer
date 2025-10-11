@@ -24,7 +24,9 @@ describe('TrashItem', () => {
 
   it('「タスクを元に戻す」アイコンボタンをクリックするとonUpdateTaskStatusが呼ばれる', async () => {
     const onUpdateTaskStatusMock = jest.fn()
-    render(<TrashItem task={mockTask} onUpdateTaskStatus={onUpdateTaskStatusMock} />)
+    render(
+      <TrashItem task={mockTask} onUpdateTaskStatus={onUpdateTaskStatusMock} />,
+    )
 
     // ホバーしてundoアイコンを表示させる
     fireEvent.mouseEnter(screen.getByText(mockTask.title)) // タスク名にホバーすることで親要素にmouseEnterイベントを発生させる

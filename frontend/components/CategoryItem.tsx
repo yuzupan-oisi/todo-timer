@@ -16,7 +16,10 @@ interface CategoryItemProps {
   onCreate?: (name: string) => Promise<void>
   onCancel?: () => void
   onCreateTask: (title: string, categoryId: number) => Promise<void>
-  onUpdateTaskStatus: (taskId: number, newStatus: Task['status']) => Promise<void>
+  onUpdateTaskStatus: (
+    taskId: number,
+    newStatus: Task['status'],
+  ) => Promise<void>
 }
 
 const CategoryItem: React.FC<CategoryItemProps> = ({
@@ -76,7 +79,9 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
   }
 
   // category.tasks を分離
-  const { activeTasks, completedTasks, trashTasks } = separateTasksByStatus(category.tasks)
+  const { activeTasks, completedTasks, trashTasks } = separateTasksByStatus(
+    category.tasks,
+  )
 
   return (
     <div className="bg-category-background border-border min-w-170 border p-2">

@@ -15,7 +15,10 @@ interface TaskItemProps {
   isEditing?: boolean
   onCreate?: (title: string) => Promise<void>
   onCancel?: () => void
-  onUpdateTaskStatus?: (taskId: number, newStatus: Task['status']) => Promise<void>
+  onUpdateTaskStatus?: (
+    taskId: number,
+    newStatus: Task['status'],
+  ) => Promise<void>
 }
 
 const TaskItem: React.FC<TaskItemProps> = ({
@@ -108,10 +111,16 @@ const TaskItem: React.FC<TaskItemProps> = ({
             />
           </DropdownMenuTrigger>
           <DropdownMenuContent>
-            <DropdownMenuItem onSelect={() => handleStatusChange('completed')} data-testid="complete-task-menu-item">
+            <DropdownMenuItem
+              onSelect={() => handleStatusChange('completed')}
+              data-testid="complete-task-menu-item"
+            >
               完了
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => handleStatusChange('trash')} data-testid="trash-task-menu-item">
+            <DropdownMenuItem
+              onSelect={() => handleStatusChange('trash')}
+              data-testid="trash-task-menu-item"
+            >
               ゴミ箱へ
             </DropdownMenuItem>
           </DropdownMenuContent>

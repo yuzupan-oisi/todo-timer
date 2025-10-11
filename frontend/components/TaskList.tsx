@@ -10,7 +10,10 @@ interface TaskListProps {
   categoryId: number // categoryId を追加
   handleCreateTask: (title: string) => Promise<void>
   handleCancelCreateTask: () => void
-  onUpdateTaskStatus: (taskId: number, newStatus: Task['status']) => Promise<void>
+  onUpdateTaskStatus: (
+    taskId: number,
+    newStatus: Task['status'],
+  ) => Promise<void>
 }
 
 const TaskList: React.FC<TaskListProps> = ({

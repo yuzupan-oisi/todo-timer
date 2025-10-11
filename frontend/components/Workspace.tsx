@@ -15,7 +15,10 @@ interface CategoryPanelProps {
   onCategoryCreate: (name: string) => Promise<void>
   onCancelCreateCategory: () => void
   onCreateTask: (title: string, categoryId: number) => Promise<void>
-  onUpdateTaskStatus: (taskId: number, newStatus: Task['status']) => Promise<void>
+  onUpdateTaskStatus: (
+    taskId: number,
+    newStatus: Task['status'],
+  ) => Promise<void>
 }
 
 const CategoryPanel: React.FC<CategoryPanelProps> = ({
@@ -153,8 +156,7 @@ const Workspace: React.FC = () => {
 
             if (isSourceOrTargetCategory) {
               // ステータス変更に対応するため、すべてのリストからタスクを一旦削除する
-              const tasks =
-                category.tasks?.filter((t) => t.id !== taskId) || []
+              const tasks = category.tasks?.filter((t) => t.id !== taskId) || []
               const completed_tasks =
                 category.completed_tasks?.filter((t) => t.id !== taskId) || []
               const trash_tasks =

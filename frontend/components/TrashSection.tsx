@@ -13,10 +13,16 @@ import type { Task } from '@/lib/types'
 
 interface TrashSectionProps {
   tasks: Task[]
-  onUpdateTaskStatus: (taskId: number, newStatus: Task['status']) => Promise<void>
+  onUpdateTaskStatus: (
+    taskId: number,
+    newStatus: Task['status'],
+  ) => Promise<void>
 }
 
-const TrashSection: React.FC<TrashSectionProps> = ({ tasks, onUpdateTaskStatus }) => {
+const TrashSection: React.FC<TrashSectionProps> = ({
+  tasks,
+  onUpdateTaskStatus,
+}) => {
   const [isOpen, setIsOpen] = useState(false)
 
   const handleValueChange = (value: string) => {

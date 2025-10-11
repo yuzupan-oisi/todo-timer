@@ -7,7 +7,10 @@ import { formatTime } from '@/lib/utils'
 
 interface CompletedTaskItemProps {
   task: Task
-  onUpdateTaskStatus: (taskId: number, newStatus: Task['status']) => Promise<void>
+  onUpdateTaskStatus: (
+    taskId: number,
+    newStatus: Task['status'],
+  ) => Promise<void>
 }
 
 const CompletedTaskItem: React.FC<CompletedTaskItemProps> = ({

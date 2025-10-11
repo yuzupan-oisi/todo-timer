@@ -6,7 +6,10 @@ import type { Task } from '@/lib/types'
 
 interface CompletedTaskListProps {
   tasks: Task[]
-  onUpdateTaskStatus: (taskId: number, newStatus: Task['status']) => Promise<void>
+  onUpdateTaskStatus: (
+    taskId: number,
+    newStatus: Task['status'],
+  ) => Promise<void>
 }
 
 const CompletedTaskList: React.FC<CompletedTaskListProps> = ({
@@ -16,7 +19,11 @@ const CompletedTaskList: React.FC<CompletedTaskListProps> = ({
   return (
     <div className="mb-2">
       {tasks.map((task) => (
-        <CompletedTaskItem key={task.id} task={task} onUpdateTaskStatus={onUpdateTaskStatus} />
+        <CompletedTaskItem
+          key={task.id}
+          task={task}
+          onUpdateTaskStatus={onUpdateTaskStatus}
+        />
       ))}
     </div>
   )
