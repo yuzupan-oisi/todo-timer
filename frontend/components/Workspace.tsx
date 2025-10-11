@@ -142,14 +142,57 @@ const Workspace: React.FC = () => {
       const updatedTask = await patch<Task>(endpoint, {})
 
       if (updatedTask) {
-        // データを再取得してUIを更新する
-        const data = await get<Category[]>('/api/categories')
-        if (data) {
-          setCategories(data)
-        }
+        setCategories((prevCategories) =>
+          prevCategories.map((category) => {
+            // このタスクが元々所属していた、あるいは現在所属するカテゴリーを特定する
+            const isSourceOrTargetCategory =
+              category.id === updatedTask.category_id ||
+              category.tasks?.some((t) => t.id === taskId) ||
+              category.completed_tasks?.some((t) => t.id === taskId) ||
+              category.trash_tasks?.some((t) => t.id === taskId)
+
+            if (isSourceOrTargetCategory) {
+              // ステータス変更に対応するため、すべてのリストからタスクを一旦削除する
+              const tasks =
+                category.tasks?.filter((t) => t.id !== taskId) || []
+              const completed_tasks =
+                category.completed_tasks?.filter((t) => t.id !== taskId) || []
+              const trash_tasks =
+                category.trash_tasks?.filter((t) => t.id !== taskId) || []
+
+              let newCategory = {
+                ...category,
+                tasks,
+                completed_tasks,
+                trash_tasks,
+              }
+
+              // 対象のカテゴリーに、更新されたタスクを正しいステータスリストへ追加する
+              if (category.id === updatedTask.category_id) {
+                if (updatedTask.status === 'todo') {
+                  newCategory.tasks.push(updatedTask)
+                } else if (updatedTask.status === 'completed') {
+                  newCategory.completed_tasks.push(updatedTask)
+                } else if (updatedTask.status === 'trash') {
+                  newCategory.trash_tasks.push(updatedTask)
+                }
+              }
+
+              // タスク数を再計算してカテゴリーを返す
+              return {
+                ...newCategory,
+                tasks_count: newCategory.tasks.length,
+                completed_tasks_count: newCategory.completed_tasks.length,
+              }
+            }
+
+            // 変更に関係ないカテゴリーはそのまま返す
+            return category
+          }),
+        )
       }
     },
-    [patch, get],
+    [patch],
   )
 
   if (isLoading && categories.length === 0) return <div>ローディング中...</div>
