@@ -8,7 +8,8 @@ import {
 import { IconButton } from '@/components/ui/icon-button'
 import { Input } from '@/components/ui/input'
 import { formatTime } from '@/lib/utils'
-import type { Task } from '@/lib/types'
+import type { Task, TaskStatus } from '@/lib/types'
+import { TASK_STATUS } from '@/lib/types'
 
 interface TaskItemProps {
   task: Task
@@ -17,7 +18,7 @@ interface TaskItemProps {
   onCancel?: () => void
   onUpdateTaskStatus?: (
     taskId: number,
-    newStatus: Task['status'],
+    newStatus: TaskStatus,
   ) => Promise<void>
 }
 
@@ -112,13 +113,13 @@ const TaskItem: React.FC<TaskItemProps> = ({
           </DropdownMenuTrigger>
           <DropdownMenuContent>
             <DropdownMenuItem
-              onSelect={() => handleStatusChange('completed')}
+              onSelect={() => handleStatusChange(TASK_STATUS.COMPLETED)}
               data-testid="complete-task-menu-item"
             >
               完了
             </DropdownMenuItem>
             <DropdownMenuItem
-              onSelect={() => handleStatusChange('trash')}
+              onSelect={() => handleStatusChange(TASK_STATUS.TRASH)}
               data-testid="trash-task-menu-item"
             >
               ゴミ箱へ

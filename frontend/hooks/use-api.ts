@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useCallback } from 'react'
+import type { Task, TaskStatus } from '../lib/types'
+import { TASK_STATUS } from '../lib/types'
 
 interface ErrorDetail {
   field: (string | number)[]
@@ -99,5 +101,27 @@ export const useApi = () => {
     [request],
   )
 
-  return { isLoading, error, get, post, patch, setError }
+  const updateTaskStatus = useCallback(
+    (taskId: number, newStatus: TaskStatus) => {
+      let endpoint = ''
+      switch (newStatus) {
+        case TASK_STATUS.COMPLETED:
+          endpoint = `/api/tasks/${taskId}/complete`
+          break
+        case TASK_STATUS.TRASH:
+          endpoint = `/api/tasks/${taskId}/trash`
+          break
+        case TASK_STATUS.TODO:
+          endpoint = `/api/tasks/${taskId}/restore`
+          break
+        default:
+          // その他のステータス(doing, paused)は未対応のため何もしない
+          return Promise.resolve(null)
+      }
+      return patch<Task>(endpoint, {})
+    },
+    [patch],
+  )
+
+  return { isLoading, error, get, post, patch, updateTaskStatus, setError }
 }

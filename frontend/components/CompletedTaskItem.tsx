@@ -2,14 +2,15 @@
 
 import React, { useState } from 'react'
 import { IconButton } from '@/components/ui/icon-button'
-import type { Task } from '@/lib/types'
+import type { Task, TaskStatus } from '@/lib/types'
+import { TASK_STATUS } from '@/lib/types'
 import { formatTime } from '@/lib/utils'
 
 interface CompletedTaskItemProps {
   task: Task
   onUpdateTaskStatus: (
     taskId: number,
-    newStatus: Task['status'],
+    newStatus: TaskStatus,
   ) => Promise<void>
 }
 
@@ -20,7 +21,7 @@ const CompletedTaskItem: React.FC<CompletedTaskItemProps> = ({
   const [isHovered, setIsHovered] = useState(false)
 
   const handleRestoreTask = async () => {
-    await onUpdateTaskStatus(task.id, 'todo')
+    await onUpdateTaskStatus(task.id, TASK_STATUS.TODO)
   }
 
   return (

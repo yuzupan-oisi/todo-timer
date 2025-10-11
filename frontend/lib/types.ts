@@ -1,8 +1,18 @@
+export const TASK_STATUS = {
+  TODO: 'todo',
+  DOING: 'doing',
+  PAUSED: 'paused',
+  COMPLETED: 'completed',
+  TRASH: 'trash',
+} as const
+
+export type TaskStatus = (typeof TASK_STATUS)[keyof typeof TASK_STATUS]
+
 export type Task = {
   id: number
   category_id: number
   title: string
-  status: 'todo' | 'doing' | 'paused' | 'completed' | 'trash'
+  status: TaskStatus
   position: number
   completed_at: string | null
   created_at: string

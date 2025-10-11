@@ -5,7 +5,8 @@ import CategoryList from './CategoryList'
 import CurrentTaskDisplay from './CurrentTaskDisplay'
 import Timer from './Timer'
 import { IconButton } from '@/components/ui/icon-button'
-import type { Category, Task } from '../lib/types'
+import type { Category, Task, TaskStatus } from '../lib/types'
+import { TASK_STATUS } from '../lib/types'
 import { useApi } from '@/hooks/use-api'
 
 interface CategoryPanelProps {
@@ -58,7 +59,7 @@ const SidePanel = () => (
 
 const Workspace: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([])
-  const { isLoading, error, get, post, patch, setError } = useApi()
+  const { isLoading, error, get, post, patch, updateTaskStatus, setError } = useApi()
   const [pendingCategory, setPendingCategory] = useState<{ id: string } | null>(
     null,
   )
@@ -127,22 +128,7 @@ const Workspace: React.FC = () => {
 
   const handleUpdateTaskStatus = useCallback(
     async (taskId: number, newStatus: Task['status']) => {
-      let endpoint = ''
-      switch (newStatus) {
-        case 'completed':
-          endpoint = `/api/tasks/${taskId}/complete`
-          break
-        case 'trash':
-          endpoint = `/api/tasks/${taskId}/trash`
-          break
-        case 'todo':
-          endpoint = `/api/tasks/${taskId}/restore`
-          break
-        default:
-          return
-      }
-
-      const updatedTask = await patch<Task>(endpoint, {})
+      const updatedTask = await updateTaskStatus(taskId, newStatus)
 
       if (updatedTask) {
         setCategories((prevCategories) =>
@@ -162,7 +148,7 @@ const Workspace: React.FC = () => {
               const trash_tasks =
                 category.trash_tasks?.filter((t) => t.id !== taskId) || []
 
-              let newCategory = {
+              const newCategory = {
                 ...category,
                 tasks,
                 completed_tasks,
@@ -171,11 +157,11 @@ const Workspace: React.FC = () => {
 
               // 対象のカテゴリーに、更新されたタスクを正しいステータスリストへ追加する
               if (category.id === updatedTask.category_id) {
-                if (updatedTask.status === 'todo') {
+                if (updatedTask.status === TASK_STATUS.TODO) {
                   newCategory.tasks.push(updatedTask)
-                } else if (updatedTask.status === 'completed') {
+                } else if (updatedTask.status === TASK_STATUS.COMPLETED) {
                   newCategory.completed_tasks.push(updatedTask)
-                } else if (updatedTask.status === 'trash') {
+                } else if (updatedTask.status === TASK_STATUS.TRASH) {
                   newCategory.trash_tasks.push(updatedTask)
                 }
               }
