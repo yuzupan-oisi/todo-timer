@@ -49,6 +49,7 @@ def create_category(
             position=db_category.position,
             total_elapsed_time=0.0,
             total_task_count=0,
+            untrashed_task_count=0,
             completed_task_count=0,
             tasks=[],
         )

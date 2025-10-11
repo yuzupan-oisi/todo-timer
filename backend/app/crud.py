@@ -38,6 +38,9 @@ def _get_category_summary_subquery(db: Session):
     カテゴリーごとのタスク数、完了タスク数、合計経過時間の集計サブクエリを生成します。
     """
     total_task_count_sub = func.count(models.Task.id).label("total_task_count")
+    untrashed_task_count_sub = func.count(
+        case((models.Task.status != TaskStatus.trash, models.Task.id))
+    ).label("untrashed_task_count")
     completed_task_count_sub = func.count(
         case((models.Task.status == TaskStatus.completed, models.Task.id))
     ).label("completed_task_count")
@@ -54,6 +57,7 @@ def _get_category_summary_subquery(db: Session):
         db.query(
             models.Category.id.label("category_id"),
             total_task_count_sub,
+            untrashed_task_count_sub,
             completed_task_count_sub,
             total_elapsed_time_sub,
         )
@@ -74,6 +78,7 @@ def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary
         db.query(
             models.Category,
             summary_subquery.c.total_task_count,
+            summary_subquery.c.untrashed_task_count,
             summary_subquery.c.completed_task_count,
             summary_subquery.c.total_elapsed_time,
         )
@@ -88,7 +93,7 @@ def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary
     )
 
     categories_with_summary = []
-    for category, total, completed, elapsed in results:
+    for category, total, untrashed, completed, elapsed in results:
         cat_summary = schemas.CategoryWithSummary(
             id=category.id,
             name=category.name,
@@ -97,6 +102,7 @@ def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary
             updated_at=category.updated_at,
             tasks=[_convert_db_task_to_schema(task) for task in category.tasks],
             total_task_count=total or 0,
+            untrashed_task_count=untrashed or 0,
             completed_task_count=completed or 0,
             total_elapsed_time=float(elapsed or 0.0),
         )

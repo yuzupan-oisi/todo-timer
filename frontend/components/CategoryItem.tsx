@@ -114,7 +114,7 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
           >
             <div className="flex items-center space-x-1">
               <Icon name="done_all" />
-              <span>{`${category.completed_task_count}/${category.total_task_count}`}</span>
+              <span>{`${category.completed_task_count}/${category.untrashed_task_count}`}</span>
             </div>
             <div className="flex items-center space-x-1">
               <Icon name="access_alarms" />
