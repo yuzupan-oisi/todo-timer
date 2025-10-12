@@ -17,6 +17,7 @@ describe('CategoryList', () => {
         completed_tasks: [],
         trash_tasks: [],
         total_task_count: 0,
+        untrashed_task_count: 0,
         completed_task_count: 0,
         total_elapsed_time: 0,
       },
@@ -30,6 +31,7 @@ describe('CategoryList', () => {
         completed_tasks: [],
         trash_tasks: [],
         total_task_count: 0,
+        untrashed_task_count: 0,
         completed_task_count: 0,
         total_elapsed_time: 0,
       },
@@ -41,6 +43,7 @@ describe('CategoryList', () => {
         onCategoryCreate={jest.fn()}
         onCancelCreate={jest.fn()}
         onCreateTask={jest.fn()}
+        onUpdateTaskStatus={jest.fn()}
       />,
     )
     expect(screen.getByText('仕事')).toBeInTheDocument()
@@ -56,6 +59,7 @@ describe('CategoryList', () => {
         onCategoryCreate={jest.fn()}
         onCancelCreate={jest.fn()}
         onCreateTask={jest.fn()}
+        onUpdateTaskStatus={jest.fn()}
       />,
     )
     expect(screen.getByText('カテゴリーがありません。')).toBeInTheDocument()

@@ -5,7 +5,7 @@ import CategoryList from './CategoryList'
 import CurrentTaskDisplay from './CurrentTaskDisplay'
 import Timer from './Timer'
 import { IconButton } from '@/components/ui/icon-button'
-import type { Category, Task, TaskStatus } from '../lib/types'
+import type { Category, Task } from '../lib/types'
 import { TASK_STATUS } from '../lib/types'
 import { useApi } from '@/hooks/use-api'
 
@@ -59,8 +59,7 @@ const SidePanel = () => (
 
 const Workspace: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([])
-  const { isLoading, error, get, post, patch, updateTaskStatus, setError } =
-    useApi()
+  const { isLoading, error, get, post, updateTaskStatus, setError } = useApi()
   const [pendingCategory, setPendingCategory] = useState<{ id: string } | null>(
     null,
   )
@@ -181,7 +180,7 @@ const Workspace: React.FC = () => {
         )
       }
     },
-    [patch, updateTaskStatus],
+    [updateTaskStatus],
   )
 
   if (isLoading && categories.length === 0) return <div>ローディング中...</div>

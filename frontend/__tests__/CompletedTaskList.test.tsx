@@ -29,7 +29,7 @@ const mockTasks: Task[] = [
 
 describe('CompletedTaskList', () => {
   it('完了済みのタスクのリストを表示する', () => {
-    render(<CompletedTaskList tasks={mockTasks} />)
+    render(<CompletedTaskList tasks={mockTasks} onUpdateTaskStatus={jest.fn()} />)
     expect(screen.getByText('完了タスク1')).toBeInTheDocument()
     expect(screen.getByText('完了タスク2')).toBeInTheDocument()
   })

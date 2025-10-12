@@ -16,7 +16,7 @@ const mockTask: Task = {
 
 describe('TrashItem', () => {
   it('タスク情報（タスク名、実施時間）が正しく表示される', () => {
-    render(<TrashItem task={mockTask} />)
+    render(<TrashItem task={mockTask} onUpdateTaskStatus={jest.fn()} />)
 
     expect(screen.getByText('削除済みタスク')).toBeInTheDocument()
     expect(screen.getByText('00:30')).toBeInTheDocument()

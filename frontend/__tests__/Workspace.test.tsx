@@ -9,6 +9,7 @@ import userEvent from '@testing-library/user-event'
 import Workspace from '@/components/Workspace'
 import { useApi, type AppError } from '@/hooks/use-api'
 import { mockCategories } from './__mocks__/data'
+import type { Category, Task } from '@/lib/types'
 
 jest.mock('@/hooks/use-api', () => ({
   useApi: jest.fn(),
@@ -147,10 +148,12 @@ describe('Workspace', () => {
 
   it('タスクステータス変更後、UI全体が更新される', async () => {
     const updatedMockCategories = JSON.parse(JSON.stringify(mockCategories)) // ディープコピー
-    const targetCategory = updatedMockCategories.find((cat) => cat.id === 1)
+    const targetCategory = updatedMockCategories.find(
+      (cat: Category) => cat.id === 1,
+    )
     if (targetCategory) {
       const targetTaskIndex = targetCategory.tasks.findIndex(
-        (task) => task.id === 2,
+        (task: Task) => task.id === 2,
       )
       if (targetTaskIndex !== -1) {
         targetCategory.tasks[targetTaskIndex].status = 'completed'
@@ -218,7 +221,10 @@ describe('Workspace', () => {
     const taskItem = screen
       .getByText('設計')
       .closest('.flex.items-center.justify-between')
-    await userEvent.click(within(taskItem!).getByLabelText('タスクオプション'))
+    if (!taskItem) throw new Error('Task item not found')
+    await userEvent.click(within(taskItem as HTMLElement).getByLabelText(
+      'タスクオプション',
+    ))
 
     // 「完了」メニュー項目がレンダリングされるのを待つ
     await waitFor(() =>
