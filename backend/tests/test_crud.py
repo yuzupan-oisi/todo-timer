@@ -73,7 +73,12 @@ def test_get_categories_with_summary(db_session: Session):
     assert cat_summary.completed_task_count == 1
     # 経過時間は task_a1 のものだけ（1800秒）
     assert cat_summary.total_elapsed_time > 1799 and cat_summary.total_elapsed_time < 1801
-    assert len(cat_summary.tasks) == 3
+    assert len(cat_summary.tasks) == 1
+    assert cat_summary.tasks[0].title == "Task A2 (Todo)"
+    assert len(cat_summary.completed_tasks) == 1
+    assert cat_summary.completed_tasks[0].title == "Task A1 (Completed)"
+    assert len(cat_summary.trash_tasks) == 1
+    assert cat_summary.trash_tasks[0].title == "Task A3 (Trash)" 
 
 
 def test_create_task(db_session: Session):
