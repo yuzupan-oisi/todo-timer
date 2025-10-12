@@ -46,6 +46,9 @@ class Category(CategoryBase):
 
 class CategoryWithSummary(Category):
     total_task_count: int
+    untrashed_task_count: int
     completed_task_count: int
     total_elapsed_time: float
     tasks: List[Task] = []  # カテゴリーに紐づくタスクのリスト
+    completed_tasks: List[Task] = []  # 完了済みタスクのリストを追加
+    trash_tasks: List[Task] = []  # ゴミ箱タスクのリストを追加

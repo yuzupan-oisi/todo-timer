@@ -5,8 +5,8 @@ import TaskList from './TaskList'
 import { Icon } from '@/components/ui/icon'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import type { Category } from '../lib/types' // Task型もインポート
-import { formatTime, separateTasksByStatus } from '@/lib/utils'
+import type { Category, Task } from '@/lib/types'
+import { formatTime } from '@/lib/utils'
 import CompletedTaskSection from './CompletedTaskSection'
 import TrashSection from './TrashSection'
 
@@ -15,7 +15,11 @@ interface CategoryItemProps {
   isEditing?: boolean
   onCreate?: (name: string) => Promise<void>
   onCancel?: () => void
-  onCreateTask: (title: string, categoryId: number) => Promise<void> // 新しいprop
+  onCreateTask: (title: string, categoryId: number) => Promise<void>
+  onUpdateTaskStatus: (
+    taskId: number,
+    newStatus: Task['status'],
+  ) => Promise<void>
 }
 
 const CategoryItem: React.FC<CategoryItemProps> = ({
@@ -23,7 +27,8 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
   isEditing = false,
   onCreate,
   onCancel,
-  onCreateTask, // 新しいprop
+  onCreateTask,
+  onUpdateTaskStatus,
 }) => {
   const [inputValue, setInputValue] = useState(category.name)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -73,11 +78,6 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
     setIsCreatingNewTask(false)
   }
 
-  // タスクをステータスごとに分類
-  const { activeTasks, completedTasks, trashTasks } = separateTasksByStatus(
-    category.tasks,
-  )
-
   return (
     <div className="bg-category-background border-border min-w-170 border p-2">
       <div className="mb-2">
@@ -114,7 +114,7 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
           >
             <div className="flex items-center space-x-1">
               <Icon name="done_all" />
-              <span>{`${category.completed_task_count}/${category.total_task_count}`}</span>
+              <span>{`${category.completed_task_count}/${category.untrashed_task_count}`}</span>
             </div>
             <div className="flex items-center space-x-1">
               <Icon name="access_alarms" />
@@ -124,17 +124,26 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
         </div>
       </div>
       <TaskList
-        tasks={activeTasks}
+        tasks={category.tasks}
         isCreatingNewTask={isCreatingNewTask}
         categoryId={category.id} // categoryId を渡す
         handleCreateTask={handleCreateTask}
         handleCancelCreateTask={handleCancelCreateTask}
+        onUpdateTaskStatus={onUpdateTaskStatus} // 追加
       />
       {/* 完了タスクとゴミ箱タスクが0件でなければセクションを表示 */}
-      {completedTasks.length > 0 && (
-        <CompletedTaskSection tasks={completedTasks} />
+      {category.completed_tasks.length > 0 && (
+        <CompletedTaskSection
+          tasks={category.completed_tasks}
+          onUpdateTaskStatus={onUpdateTaskStatus}
+        />
       )}
-      {trashTasks.length > 0 && <TrashSection tasks={trashTasks} />}
+      {category.trash_tasks.length > 0 && (
+        <TrashSection
+          tasks={category.trash_tasks}
+          onUpdateTaskStatus={onUpdateTaskStatus}
+        />
+      )}
     </div>
   )
 }

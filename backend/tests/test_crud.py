@@ -19,30 +19,42 @@ def test_create_category(db_session: Session):
 
 def test_get_categories_with_summary(db_session: Session):
     """
-    GIVEN: カテゴリー、タスク、タイムログがDBに存在する
+    GIVEN: カテゴリー、タスク（todo, completed, trash）、タイムログがDBに存在する
     WHEN: crud.get_categories_with_summary を呼び出す
-    THEN: 集計情報を含むカテゴリーデータが返される
+    THEN: 集計情報（total, untrashed, completed）を含むカテゴリーデータが正しく返される
     """
     # GIVEN: データセットアップ
     category_a = crud.create_category(
-        db_session, schemas.CategoryCreate(name="Category A", position=1.0)
+        db_session, schemas.CategoryCreate(name="Category A")
     )
+
+    # 1. 完了タスク (タイムログあり)
     task_a1 = crud.create_task(
         db_session,
-        schemas.TaskCreate(title="Task A1", position=1.0, category_id=category_a.id),
+        schemas.TaskCreate(title="Task A1 (Completed)", category_id=category_a.id),
     )
     task_a1.status = TaskStatus.completed
-    db_session.add(task_a1)  # status変更をコミット
-    db_session.commit()
-
-    # タイムログ (合計3600秒 = 60分)
     db_session.add(
         TimeLog(
             task_id=task_a1.id,
-            start_time=datetime.now() - timedelta(minutes=30),
+            start_time=datetime.now() - timedelta(seconds=1800),  # 30分
             end_time=datetime.now(),
         )
     )
+
+    # 2. 未完了タスク
+    crud.create_task(
+        db_session,
+        schemas.TaskCreate(title="Task A2 (Todo)", category_id=category_a.id),
+    )
+
+    # 3. ゴミ箱タスク
+    task_a3 = crud.create_task(
+        db_session,
+        schemas.TaskCreate(title="Task A3 (Trash)", category_id=category_a.id),
+    )
+    task_a3.status = TaskStatus.trash
+
     db_session.commit()
 
     # WHEN
@@ -50,12 +62,25 @@ def test_get_categories_with_summary(db_session: Session):
 
     # THEN
     assert len(categories) == 1
-    assert categories[0].name == "Category A"
-    assert categories[0].total_task_count == 1
-    assert categories[0].completed_task_count == 1
-    assert categories[0].total_elapsed_time == 1800  # 30分 = 1800秒
-    assert len(categories[0].tasks) == 1
-    assert categories[0].tasks[0].title == "Task A1"
+    cat_summary = categories[0]
+
+    assert cat_summary.name == "Category A"
+    # total_task_count は全てのタスク（3つ）をカウントする
+    assert cat_summary.total_task_count == 3
+    # untrashed_task_count はゴミ箱以外のタスク（2つ）をカウントする
+    assert cat_summary.untrashed_task_count == 2
+    # completed_task_count は完了タスク（1つ）をカウントする
+    assert cat_summary.completed_task_count == 1
+    # 経過時間は task_a1 のものだけ（1800秒）
+    assert (
+        cat_summary.total_elapsed_time > 1799 and cat_summary.total_elapsed_time < 1801
+    )
+    assert len(cat_summary.tasks) == 1
+    assert cat_summary.tasks[0].title == "Task A2 (Todo)"
+    assert len(cat_summary.completed_tasks) == 1
+    assert cat_summary.completed_tasks[0].title == "Task A1 (Completed)"
+    assert len(cat_summary.trash_tasks) == 1
+    assert cat_summary.trash_tasks[0].title == "Task A3 (Trash)"
 
 
 def test_create_task(db_session: Session):

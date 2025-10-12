@@ -44,7 +44,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         details.append({"field": error.get("loc"), "message": error.get("msg")})
     logger.info(f"Input validation error: {details}")
     return JSONResponse(
-        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         content={
             "code": "INPUT_VALIDATION_ERROR",
             "message": "入力内容に誤りがあります。",
@@ -61,7 +61,7 @@ async def invalid_input_exception_handler(
         details = [{"field": exc.field, "message": exc.message}]
     logger.info(f"Invalid input: {exc.message}, Details: {details}")
     return JSONResponse(
-        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         content={
             "code": "INPUT_VALIDATION_ERROR",
             "message": exc.message,

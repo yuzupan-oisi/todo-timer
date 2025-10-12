@@ -74,9 +74,11 @@ def test_read_categories_with_summary(client: TestClient, db_session: Session):
     assert data[0]["completed_task_count"] == 1
     # タイムログは合計60分 = 3600秒
     assert data[0]["total_elapsed_time"] == 3600
-    assert len(data[0]["tasks"]) == 2
-    assert data[0]["tasks"][0]["title"] == "Task A1"
-    assert data[0]["tasks"][1]["title"] == "Task A2"
+    assert len(data[0]["tasks"]) == 1
+    assert data[0]["tasks"][0]["title"] == "Task A2"
+    assert len(data[0]["completed_tasks"]) == 1
+    assert data[0]["completed_tasks"][0]["title"] == "Task A1"
+    assert len(data[0]["trash_tasks"]) == 0
 
     # カテゴリーBの検証
     assert data[1]["name"] == "Category B"

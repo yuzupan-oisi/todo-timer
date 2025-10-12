@@ -38,6 +38,9 @@ def _get_category_summary_subquery(db: Session):
     カテゴリーごとのタスク数、完了タスク数、合計経過時間の集計サブクエリを生成します。
     """
     total_task_count_sub = func.count(models.Task.id).label("total_task_count")
+    untrashed_task_count_sub = func.count(
+        case((models.Task.status != TaskStatus.trash, models.Task.id))
+    ).label("untrashed_task_count")
     completed_task_count_sub = func.count(
         case((models.Task.status == TaskStatus.completed, models.Task.id))
     ).label("completed_task_count")
@@ -54,6 +57,7 @@ def _get_category_summary_subquery(db: Session):
         db.query(
             models.Category.id.label("category_id"),
             total_task_count_sub,
+            untrashed_task_count_sub,
             completed_task_count_sub,
             total_elapsed_time_sub,
         )
@@ -74,6 +78,7 @@ def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary
         db.query(
             models.Category,
             summary_subquery.c.total_task_count,
+            summary_subquery.c.untrashed_task_count,
             summary_subquery.c.completed_task_count,
             summary_subquery.c.total_elapsed_time,
         )
@@ -88,15 +93,32 @@ def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary
     )
 
     categories_with_summary = []
-    for category, total, completed, elapsed in results:
+    for category, total, untrashed, completed, elapsed in results:
+        # タスクをステータスごとにフィルタリング
+        all_tasks = [_convert_db_task_to_schema(task) for task in category.tasks]
+        todo_tasks = [
+            task
+            for task in all_tasks
+            if task.status == TaskStatus.todo
+            or task.status == TaskStatus.doing
+            or task.status == TaskStatus.paused
+        ]
+        completed_tasks = [
+            task for task in all_tasks if task.status == TaskStatus.completed
+        ]
+        trash_tasks = [task for task in all_tasks if task.status == TaskStatus.trash]
+
         cat_summary = schemas.CategoryWithSummary(
             id=category.id,
             name=category.name,
             position=category.position,
             created_at=category.created_at,
             updated_at=category.updated_at,
-            tasks=[_convert_db_task_to_schema(task) for task in category.tasks],
+            tasks=todo_tasks,  # todo, doing, paused のタスクを割り当てる
+            completed_tasks=completed_tasks,  # 完了済みタスクを割り当てる
+            trash_tasks=trash_tasks,  # ゴミ箱タスクを割り当てる
             total_task_count=total or 0,
+            untrashed_task_count=untrashed or 0,
             completed_task_count=completed or 0,
             total_elapsed_time=float(elapsed or 0.0),
         )

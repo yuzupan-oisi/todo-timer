@@ -29,7 +29,7 @@ const mockTasks: Task[] = [
 
 describe('TrashList', () => {
   it('ゴミ箱のタスクのリストを表示する', () => {
-    render(<TrashList tasks={mockTasks} />)
+    render(<TrashList tasks={mockTasks} onUpdateTaskStatus={jest.fn()} />)
     expect(screen.getByText('削除済みタスク1')).toBeInTheDocument()
     expect(screen.getByText('削除済みタスク2')).toBeInTheDocument()
   })

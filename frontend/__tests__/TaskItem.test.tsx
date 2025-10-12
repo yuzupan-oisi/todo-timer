@@ -1,5 +1,6 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom'
 import TaskItem from '../components/TaskItem'
 import type { Task } from '../lib/types'
@@ -116,5 +117,61 @@ describe('TaskItem', () => {
       expect(onCreateMock).toHaveBeenCalledWith('新しいタスク')
       expect(onCancelMock).toHaveBeenCalled()
     })
+  })
+
+  it('「完了」メニューを選択するとonCompleteTaskが呼ばれる', async () => {
+    const task: Task = {
+      id: 1,
+      title: 'テストタスク',
+      position: 1,
+      category_id: 1,
+      status: 'todo',
+      completed_at: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      elapsed_time: 0,
+    }
+    const onUpdateTaskStatusMock = jest.fn()
+
+    render(<TaskItem task={task} onUpdateTaskStatus={onUpdateTaskStatusMock} />)
+
+    // more_vertボタンをクリックしてメニューを開く
+    await userEvent.click(screen.getByLabelText('タスクオプション'))
+
+    // ドロップダウンメニューアイテムが表示されるのを待つ
+    await screen.findByText('完了')
+
+    // 「完了」メニュー項目をクリック
+    await userEvent.click(screen.getByTestId('complete-task-menu-item'))
+
+    expect(onUpdateTaskStatusMock).toHaveBeenCalledWith(task.id, 'completed')
+  })
+
+  it('「ゴミ箱へ」メニューを選択するとonTrashTaskが呼ばれる', async () => {
+    const task: Task = {
+      id: 1,
+      title: 'テストタスク',
+      position: 1,
+      category_id: 1,
+      status: 'todo',
+      completed_at: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      elapsed_time: 0,
+    }
+    const onUpdateTaskStatusMock = jest.fn()
+
+    render(<TaskItem task={task} onUpdateTaskStatus={onUpdateTaskStatusMock} />)
+
+    // more_vertボタンをクリックしてメニューを開く
+    await userEvent.click(screen.getByLabelText('タスクオプション'))
+
+    // ドロップダウンメニューアイテムが表示されるのを待つ
+    await screen.findByText('ゴミ箱へ')
+
+    // 「ゴミ箱へ」メニュー項目をクリック
+    await userEvent.click(screen.getByTestId('trash-task-menu-item'))
+
+    expect(onUpdateTaskStatusMock).toHaveBeenCalledWith(task.id, 'trash')
   })
 })

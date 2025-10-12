@@ -10,6 +10,10 @@ interface TaskListProps {
   categoryId: number // categoryId を追加
   handleCreateTask: (title: string) => Promise<void>
   handleCancelCreateTask: () => void
+  onUpdateTaskStatus: (
+    taskId: number,
+    newStatus: Task['status'],
+  ) => Promise<void>
 }
 
 const TaskList: React.FC<TaskListProps> = ({
@@ -18,18 +22,19 @@ const TaskList: React.FC<TaskListProps> = ({
   categoryId, // categoryId を受け取る
   handleCreateTask,
   handleCancelCreateTask,
+  onUpdateTaskStatus,
 }) => {
   // TaskList 内で newPendingTask を生成する
   const defaultNewTask: Task = {
     id: 0,
     title: '',
-    position: 0,
-    category_id: categoryId, // categoryId を使用
     status: 'todo',
-    completed_at: null,
-    created_at: '',
-    updated_at: '',
     elapsed_time: 0,
+    category_id: categoryId, // categoryId を使用
+    position: 0, // 追加
+    completed_at: null, // 追加
+    created_at: new Date().toISOString(), // 追加
+    updated_at: new Date().toISOString(), // 追加
   }
 
   return (
@@ -40,6 +45,7 @@ const TaskList: React.FC<TaskListProps> = ({
           isEditing={true}
           onCreate={handleCreateTask}
           onCancel={handleCancelCreateTask}
+          onUpdateTaskStatus={onUpdateTaskStatus}
         />
       )}
       {tasks.length === 0 && !isCreatingNewTask ? (
@@ -47,7 +53,13 @@ const TaskList: React.FC<TaskListProps> = ({
       ) : (
         [...tasks]
           .reverse()
-          .map((task) => <TaskItem key={task.id} task={task} />)
+          .map((task) => (
+            <TaskItem
+              key={task.id}
+              task={task}
+              onUpdateTaskStatus={onUpdateTaskStatus}
+            />
+          ))
       )}
     </div>
   )

@@ -47,7 +47,7 @@ services:
   backend:
     build: ./backend
     container_name: todo_backend
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    command: uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
     volumes:
       - ./backend:/app
     ports:

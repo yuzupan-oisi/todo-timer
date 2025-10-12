@@ -48,6 +48,7 @@ describe('TaskList', () => {
         categoryId={1}
         handleCreateTask={jest.fn()}
         handleCancelCreateTask={jest.fn()}
+        onUpdateTaskStatus={jest.fn()}
       />,
     )
     expect(screen.getByText('資料作成')).toBeInTheDocument()
@@ -64,6 +65,7 @@ describe('TaskList', () => {
         categoryId={1}
         handleCreateTask={jest.fn()}
         handleCancelCreateTask={jest.fn()}
+        onUpdateTaskStatus={jest.fn()}
       />,
     )
     expect(screen.getByText('タスクがありません')).toBeInTheDocument()
