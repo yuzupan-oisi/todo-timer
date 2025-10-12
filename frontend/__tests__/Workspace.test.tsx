@@ -222,9 +222,9 @@ describe('Workspace', () => {
       .getByText('設計')
       .closest('.flex.items-center.justify-between')
     if (!taskItem) throw new Error('Task item not found')
-    await userEvent.click(within(taskItem as HTMLElement).getByLabelText(
-      'タスクオプション',
-    ))
+    await userEvent.click(
+      within(taskItem as HTMLElement).getByLabelText('タスクオプション'),
+    )
 
     // 「完了」メニュー項目がレンダリングされるのを待つ
     await waitFor(() =>
