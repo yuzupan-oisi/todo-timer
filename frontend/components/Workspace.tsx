@@ -117,7 +117,12 @@ const Workspace: React.FC = () => {
         setCategories((prev) =>
           prev.map((category) =>
             category.id === categoryId
-              ? { ...category, tasks: [...category.tasks, newTask] }
+              ? {
+                  ...category,
+                  tasks: [...category.tasks, newTask],
+                  total_task_count: category.total_task_count + 1,
+                  untrashed_task_count: category.untrashed_task_count + 1,
+                }
               : category,
           ),
         )
@@ -167,10 +172,22 @@ const Workspace: React.FC = () => {
               }
 
               // タスク数を再計算してカテゴリーを返す
+              const updatedTasks = newCategory.tasks
+              const updatedCompletedTasks = newCategory.completed_tasks
+              const updatedTrashTasks = newCategory.trash_tasks
+
               return {
                 ...newCategory,
-                tasks_count: newCategory.tasks.length,
-                completed_tasks_count: newCategory.completed_tasks.length,
+                tasks: updatedTasks,
+                completed_tasks: updatedCompletedTasks,
+                trash_tasks: updatedTrashTasks,
+                total_task_count:
+                  updatedTasks.length +
+                  updatedCompletedTasks.length +
+                  updatedTrashTasks.length,
+                untrashed_task_count:
+                  updatedTasks.length + updatedCompletedTasks.length,
+                completed_task_count: updatedCompletedTasks.length,
               }
             }
 
