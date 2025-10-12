@@ -10,11 +10,12 @@ import Workspace from '@/components/Workspace'
 import { useApi, type AppError } from '@/hooks/use-api'
 import { mockCategories } from './__mocks__/data'
 
-// useApiフックをモック
-jest.mock('@/hooks/use-api')
+jest.mock('@/hooks/use-api', () => ({
+  useApi: jest.fn(),
+}))
 
 // モックされたuseApiの型を定義
-const mockUseApi = useApi as jest.Mock
+const mockUseApi = require('@/hooks/use-api').useApi as jest.Mock
 
 describe('Workspace', () => {
   beforeEach(() => {
@@ -29,7 +30,8 @@ describe('Workspace', () => {
       error: null,
       get: jest.fn().mockResolvedValue(mockCategories),
       post: jest.fn(),
-      updateTaskStatus: jest.fn(),
+      patch: jest.fn(), // patchもモックしておく
+      updateTaskStatus: jest.fn(), // updateTaskStatusもモックしておく
       setError: jest.fn(),
     })
 
@@ -185,16 +187,23 @@ describe('Workspace', () => {
       get: mockGet,
       post: jest.fn(),
       patch: mockPatch, // patchメソッドをモック
-      updateTaskStatus: jest.fn().mockResolvedValue({
-        id: 2,
-        category_id: 1,
-        title: '設計',
-        status: 'completed',
-        position: 2,
-        completed_at: '2023-01-01T00:00:00Z',
-        created_at: '2023-01-01T00:00:00Z',
-        updated_at: '2023-01-01T00:00:00Z',
-        elapsed_time: 0,
+      updateTaskStatus: jest.fn().mockImplementation((taskId, newStatus) => {
+        // updateTaskStatusが呼ばれたら、mockPatchを呼び出すように実装
+        let endpoint = ''
+        switch (newStatus) {
+          case 'completed':
+            endpoint = `/api/tasks/${taskId}/complete`
+            break
+          case 'trash':
+            endpoint = `/api/tasks/${taskId}/trash`
+            break
+          case 'todo':
+            endpoint = `/api/tasks/${taskId}/restore`
+            break
+          default:
+            return Promise.resolve(null)
+        }
+        return mockPatch(endpoint, {})
       }),
       setError: jest.fn(),
     })
