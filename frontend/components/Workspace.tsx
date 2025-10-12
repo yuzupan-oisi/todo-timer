@@ -180,7 +180,7 @@ const Workspace: React.FC = () => {
         )
       }
     },
-    [patch],
+    [patch, updateTaskStatus],
   )
 
   if (isLoading && categories.length === 0) return <div>ローディング中...</div>

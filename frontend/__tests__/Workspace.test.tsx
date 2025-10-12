@@ -29,6 +29,7 @@ describe('Workspace', () => {
       error: null,
       get: jest.fn().mockResolvedValue(mockCategories),
       post: jest.fn(),
+      updateTaskStatus: jest.fn(),
       setError: jest.fn(),
     })
 
@@ -49,6 +50,7 @@ describe('Workspace', () => {
       error: null,
       get: jest.fn().mockResolvedValue([]),
       post: jest.fn(),
+      updateTaskStatus: jest.fn(),
       setError: jest.fn(),
     })
 
@@ -73,6 +75,7 @@ describe('Workspace', () => {
       error: mockError,
       get: jest.fn().mockResolvedValue([]), // データは空
       post: jest.fn(),
+      updateTaskStatus: jest.fn(),
       setError: jest.fn(),
     })
 
@@ -104,12 +107,15 @@ describe('Workspace', () => {
 
       error: mockError,
 
-      get: jest.fn().mockResolvedValue([]),
+            get: jest.fn().mockResolvedValue([]),
 
-      post: jest.fn(),
+            post: jest.fn(),
 
-      setError: jest.fn(),
-    })
+            updateTaskStatus: jest.fn(),
+
+            setError: jest.fn(),
+
+          })
 
     render(<Workspace />)
 
@@ -179,6 +185,17 @@ describe('Workspace', () => {
       get: mockGet,
       post: jest.fn(),
       patch: mockPatch, // patchメソッドをモック
+      updateTaskStatus: jest.fn().mockResolvedValue({
+        id: 2,
+        category_id: 1,
+        title: '設計',
+        status: 'completed',
+        position: 2,
+        completed_at: '2023-01-01T00:00:00Z',
+        created_at: '2023-01-01T00:00:00Z',
+        updated_at: '2023-01-01T00:00:00Z',
+        elapsed_time: 0,
+      }),
       setError: jest.fn(),
     })
 

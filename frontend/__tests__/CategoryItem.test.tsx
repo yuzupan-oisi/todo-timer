@@ -44,6 +44,7 @@ const mockCategory: Category = {
     },
   ],
   total_task_count: 3,
+  untrashed_task_count: 3,
   completed_task_count: 1,
   total_elapsed_time: 1800,
 }
