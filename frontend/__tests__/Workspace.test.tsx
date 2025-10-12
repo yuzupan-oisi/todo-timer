@@ -109,15 +109,14 @@ describe('Workspace', () => {
 
       error: mockError,
 
-            get: jest.fn().mockResolvedValue([]),
+      get: jest.fn().mockResolvedValue([]),
 
-            post: jest.fn(),
+      post: jest.fn(),
 
-            updateTaskStatus: jest.fn(),
+      updateTaskStatus: jest.fn(),
 
-            setError: jest.fn(),
-
-          })
+      setError: jest.fn(),
+    })
 
     render(<Workspace />)
 

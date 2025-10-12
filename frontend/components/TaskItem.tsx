@@ -16,10 +16,7 @@ interface TaskItemProps {
   isEditing?: boolean
   onCreate?: (title: string) => Promise<void>
   onCancel?: () => void
-  onUpdateTaskStatus?: (
-    taskId: number,
-    newStatus: TaskStatus,
-  ) => Promise<void>
+  onUpdateTaskStatus?: (taskId: number, newStatus: TaskStatus) => Promise<void>
 }
 
 const TaskItem: React.FC<TaskItemProps> = ({

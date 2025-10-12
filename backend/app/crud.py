@@ -96,8 +96,16 @@ def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary
     for category, total, untrashed, completed, elapsed in results:
         # タスクをステータスごとにフィルタリング
         all_tasks = [_convert_db_task_to_schema(task) for task in category.tasks]
-        todo_tasks = [task for task in all_tasks if task.status == TaskStatus.todo or task.status == TaskStatus.doing or task.status == TaskStatus.paused]
-        completed_tasks = [task for task in all_tasks if task.status == TaskStatus.completed]
+        todo_tasks = [
+            task
+            for task in all_tasks
+            if task.status == TaskStatus.todo
+            or task.status == TaskStatus.doing
+            or task.status == TaskStatus.paused
+        ]
+        completed_tasks = [
+            task for task in all_tasks if task.status == TaskStatus.completed
+        ]
         trash_tasks = [task for task in all_tasks if task.status == TaskStatus.trash]
 
         cat_summary = schemas.CategoryWithSummary(
@@ -106,9 +114,9 @@ def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary
             position=category.position,
             created_at=category.created_at,
             updated_at=category.updated_at,
-            tasks=todo_tasks, # todo, doing, paused のタスクを割り当てる
-            completed_tasks=completed_tasks, # 完了済みタスクを割り当てる
-            trash_tasks=trash_tasks,       # ゴミ箱タスクを割り当てる
+            tasks=todo_tasks,  # todo, doing, paused のタスクを割り当てる
+            completed_tasks=completed_tasks,  # 完了済みタスクを割り当てる
+            trash_tasks=trash_tasks,  # ゴミ箱タスクを割り当てる
             total_task_count=total or 0,
             untrashed_task_count=untrashed or 0,
             completed_task_count=completed or 0,

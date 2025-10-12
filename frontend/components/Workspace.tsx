@@ -59,7 +59,8 @@ const SidePanel = () => (
 
 const Workspace: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([])
-  const { isLoading, error, get, post, patch, updateTaskStatus, setError } = useApi()
+  const { isLoading, error, get, post, patch, updateTaskStatus, setError } =
+    useApi()
   const [pendingCategory, setPendingCategory] = useState<{ id: string } | null>(
     null,
   )
