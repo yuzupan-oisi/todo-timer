@@ -1,8 +1,12 @@
+# Core dependencies
 fastapi[all]
 uvicorn[standard]
 PyMySQL
 SQLAlchemy
-pytest
 cryptography
-pytest-cov
 ruff
+
+# Test and Dev dependencies
+pytest
+pytest-cov
+freezegun

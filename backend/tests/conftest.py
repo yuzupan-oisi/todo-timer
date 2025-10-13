@@ -144,3 +144,85 @@ def test_task_for_status_change(db_session: Session) -> dict:
         "completed": task_completed,
         "trash": task_trash,
     }
+
+
+@pytest.fixture(scope="function")
+def test_timer_data(db_session: Session) -> dict:
+    """
+    タイマー機能テスト用のデータをDBに作成し、その情報を辞書で返すフィクスチャ。
+    'todo', 'doing', 'paused', 'completed' のタスクと、関連するタイムログを作成する。
+    """
+    from app import crud, schemas
+    from app.models import TaskStatus, TimeLog
+    from datetime import datetime, timedelta
+
+    category = crud.create_category(
+        db_session, schemas.CategoryCreate(name="Timer Test Category", position=1.0)
+    )
+
+    # 1. 未着手のタスク
+    task_todo = crud.create_task(
+        db_session,
+        schemas.TaskCreate(title="Task Todo", position=1.0, category_id=category.id),
+    )
+
+    # 2. 実行中のタスクとそれに対応するタイムログ
+    task_doing = crud.create_task(
+        db_session,
+        schemas.TaskCreate(title="Task Doing", position=2.0, category_id=category.id),
+    )
+    task_doing.status = TaskStatus.doing
+    db_session.commit()
+    time_log_doing = TimeLog(
+        task_id=task_doing.id,
+        start_time=datetime.now() - timedelta(minutes=10),
+        end_time=None,
+        duration_seconds=0,
+        entry_type='auto'
+    )
+    db_session.add(time_log_doing)
+
+    # 3. 一時停止中のタスクとそれに対応するタイムログ
+    task_paused = crud.create_task(
+        db_session,
+        schemas.TaskCreate(title="Task Paused", position=3.0, category_id=category.id),
+    )
+    task_paused.status = TaskStatus.paused
+    db_session.commit()
+    time_log_paused = TimeLog(
+        task_id=task_paused.id,
+        start_time=datetime.now() - timedelta(minutes=30),
+        end_time=datetime.now() - timedelta(minutes=15),
+        duration_seconds=900,
+        entry_type='auto'
+    )
+    db_session.add(time_log_paused)
+
+    # 4. 完了済みのタスク
+    task_completed = crud.create_task(
+        db_session,
+        schemas.TaskCreate(
+            title="Task Completed", position=4.0, category_id=category.id
+        ),
+    )
+    task_completed.status = TaskStatus.completed
+    task_completed.completed_at = datetime.now()
+
+    db_session.commit()
+
+    db_session.refresh(task_todo)
+    db_session.refresh(task_doing)
+    db_session.refresh(task_paused)
+    db_session.refresh(task_completed)
+    db_session.refresh(time_log_doing)
+    db_session.refresh(time_log_paused)
+
+    return {
+        "category": category,
+        "todo": task_todo,
+        "doing": task_doing,
+        "paused": task_paused,
+        "completed": task_completed,
+        "time_log_doing": time_log_doing,
+        "time_log_paused": time_log_paused,
+    }
