@@ -152,7 +152,7 @@ def test_timer_data(db_session: Session) -> dict:
     タイマー機能テスト用のデータをDBに作成し、その情報を辞書で返すフィクスチャ。
     'todo', 'doing', 'paused', 'completed' のタスクと、関連するタイムログを作成する。
     """
-    from app import crud, schemas
+    from app import crud, schemas, models
     from app.models import TaskStatus, TimeLog
     from datetime import datetime, timedelta
 
@@ -177,8 +177,7 @@ def test_timer_data(db_session: Session) -> dict:
         task_id=task_doing.id,
         start_time=datetime.now() - timedelta(minutes=10),
         end_time=None,
-        duration_seconds=0,
-        entry_type='auto'
+        entry_type=models.TimeLogEntryType.timer
     )
     db_session.add(time_log_doing)
 
@@ -194,7 +193,7 @@ def test_timer_data(db_session: Session) -> dict:
         start_time=datetime.now() - timedelta(minutes=30),
         end_time=datetime.now() - timedelta(minutes=15),
         duration_seconds=900,
-        entry_type='auto'
+        entry_type=models.TimeLogEntryType.timer
     )
     db_session.add(time_log_paused)
 

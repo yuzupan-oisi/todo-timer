@@ -17,14 +17,46 @@ class TaskCreate(TaskBase):
 class Task(TaskBase):
     id: int
     category_id: int
-    status: TaskStatus  # Taskモデルにstatusを追加
+    status: TaskStatus
     completed_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime
     elapsed_time: float = 0.0
-    position: float  # positionをTaskBaseからTaskに移動
+    position: float
+    time_logs: List["TimeLog"] = []  # time_logsを追加
 
     model_config = ConfigDict(from_attributes=True)
+
+
+# TimeLog Schemas
+class TimeLogBase(BaseModel):
+    duration_seconds: int = Field(ge=0)
+    memo: Optional[str] = Field(None, max_length=255)
+
+
+class TimeLogCreate(TimeLogBase):
+    task_id: int
+    entry_type: str = "timer"
+    start_time: Optional[datetime] = None
+    end_time: Optional[datetime] = None
+
+
+class TimeLogUpdate(BaseModel):
+    duration_seconds: int = Field(ge=0)
+    memo: Optional[str] = Field(None, max_length=255)
+
+
+class TimeLog(TimeLogBase):
+    id: int
+    task_id: int
+    entry_type: str
+    entry_date: datetime
+    start_time: Optional[datetime] = None
+    end_time: Optional[datetime] = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 
 
 # Category Schemas

@@ -39,6 +39,7 @@ def test_get_categories_with_summary(db_session: Session):
             task_id=task_a1.id,
             start_time=datetime.now() - timedelta(seconds=1800),  # 30分
             end_time=datetime.now(),
+            duration_seconds=1800,
         )
     )
 

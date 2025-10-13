@@ -12,12 +12,8 @@ def _convert_db_task_to_schema(task: models.Task) -> schemas.Task:
     """
     DBモデルのTaskをAPIスキーマのTaskに変換し、経過時間を計算します。
     """
-    total_seconds = 0.0
-    for log in task.time_logs:
-        start = log.start_time
-        end = log.end_time if log.end_time else datetime.now()
-        if start and end:
-            total_seconds += (end - start).total_seconds()
+    # タイムログのduration_secondsを合計して総経過時間を計算
+    total_seconds = sum(log.duration_seconds for log in task.time_logs)
 
     return schemas.Task(
         id=task.id,
@@ -29,6 +25,7 @@ def _convert_db_task_to_schema(task: models.Task) -> schemas.Task:
         created_at=task.created_at,
         updated_at=task.updated_at,
         elapsed_time=total_seconds,
+        time_logs=[schemas.TimeLog.model_validate(log) for log in task.time_logs],
     )
 
 
@@ -44,13 +41,8 @@ def _get_category_summary_subquery(db: Session):
     completed_task_count_sub = func.count(
         case((models.Task.status == TaskStatus.completed, models.Task.id))
     ).label("completed_task_count")
-    # MySQLのTIMESTAMPDIFF関数を直接使用し、秒単位で差分を計算
     total_elapsed_time_sub = func.coalesce(
-        func.sum(
-            func.unix_timestamp(func.coalesce(models.TimeLog.end_time, func.now()))
-            - func.unix_timestamp(models.TimeLog.start_time)
-        ),
-        0,
+        func.sum(models.TimeLog.duration_seconds), 0
     ).label("total_elapsed_time")
 
     return (
@@ -227,3 +219,124 @@ def update_task_status(
     db.commit()
     db.refresh(task)
     return task
+
+
+def start_task(db: Session, task_id: int) -> models.Task:
+    """
+    タスクの計測を開始または再開します。
+    - 他に 'doing' 状態のタスクがあれば 'paused' に更新します。
+    - 対象タスクのステータスを 'doing' に更新します。
+    - 新しいタイムログエントリを作成します。
+    """
+    # 他に 'doing' 状態のタスクがあれば 'paused' にする
+    doing_task = (
+        db.query(models.Task)
+        .filter(models.Task.status == TaskStatus.doing, models.Task.id != task_id)
+        .first()
+    )
+    if doing_task:
+        stop_task(db, doing_task.id)
+
+    # 対象タスクを取得
+    task = db.query(models.Task).filter(models.Task.id == task_id).first()
+    if not task:
+        raise exceptions.ResourceNotFound(f"Task with id {task_id} not found")
+
+    # 完了済みのタスクは開始できない
+    if task.status == TaskStatus.completed:
+        raise exceptions.ResourceConflict(message="完了済みのタスクは開始できません。")
+
+    # タスクのステータスを 'doing' に更新
+    task.status = TaskStatus.doing
+
+    # 新しいタイムログを作成
+    new_time_log = models.TimeLog(
+        task_id=task_id,
+        start_time=datetime.now(),
+        duration_seconds=0,
+        entry_type=models.TimeLogEntryType.timer,
+    )
+    db.add(new_time_log)
+    db.commit()
+    db.refresh(task)
+    return task
+
+
+def stop_task(db: Session, task_id: int) -> models.Task:
+    """
+    タスクの計測を停止します。
+    - タスクのステータスを 'paused' に更新します。
+    - 最新のタイムログの end_time と duration_seconds を更新します。
+    """
+    task = (
+        db.query(models.Task)
+        .options(selectinload(models.Task.time_logs))
+        .filter(models.Task.id == task_id)
+        .first()
+    )
+    if not task:
+        raise exceptions.ResourceNotFound(f"Task with id {task_id} not found")
+
+    # doing状態のタスクでない場合は停止できない
+    if task.status != TaskStatus.doing:
+        raise exceptions.ResourceConflict(message="実行中でないタスクは停止できません。")
+
+    task.status = TaskStatus.paused
+
+    # 最新のタイムログを取得
+    latest_log = (
+        db.query(models.TimeLog)
+        .filter(models.TimeLog.task_id == task_id)
+        .order_by(models.TimeLog.start_time.desc())
+        .first()
+    )
+
+    if latest_log and latest_log.start_time and not latest_log.end_time:
+        latest_log.end_time = datetime.now()
+        duration = latest_log.end_time - latest_log.start_time
+        latest_log.duration_seconds = int(duration.total_seconds())
+
+    db.commit()
+    db.refresh(task)
+    return task
+
+
+def complete_task(db: Session, task_id: int) -> models.Task:
+    """
+    タスクを完了します。
+    - 'doing' 状態であれば、計測を停止します。
+    - タスクのステータスを 'completed' に更新し、完了時刻を記録します。
+    """
+    task = db.query(models.Task).filter(models.Task.id == task_id).first()
+    if not task:
+        raise exceptions.ResourceNotFound(f"Task with id {task_id} not found")
+
+    if task.status == TaskStatus.doing:
+        stop_task(db, task_id)
+        db.refresh(task)  # stop_taskの変更を反映
+
+    task.status = TaskStatus.completed
+    task.completed_at = datetime.now()
+
+    db.commit()
+    db.refresh(task)
+    return task
+
+
+def update_time_log(
+    db: Session, timelog_id: int, time_log_update: schemas.TimeLogUpdate
+) -> models.TimeLog:
+    """
+    タイムログの期間とメモを手動で更新します。
+    """
+    time_log = db.query(models.TimeLog).filter(models.TimeLog.id == timelog_id).first()
+    if not time_log:
+        raise exceptions.ResourceNotFound(f"TimeLog with id {timelog_id} not found")
+
+    time_log.duration_seconds = time_log_update.duration_seconds
+    time_log.memo = time_log_update.memo
+    time_log.entry_type = models.TimeLogEntryType.manual
+
+    db.commit()
+    db.refresh(time_log)
+    return time_log

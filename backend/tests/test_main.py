@@ -38,6 +38,7 @@ def test_read_categories_with_summary(client: TestClient, db_session: Session):
             task_id=task_a1.id,
             start_time=datetime.now() - timedelta(minutes=30),
             end_time=datetime.now(),
+            duration_seconds=1800,
         )
     )
     # task_a2 に30分
@@ -46,6 +47,7 @@ def test_read_categories_with_summary(client: TestClient, db_session: Session):
             task_id=task_a2.id,
             start_time=datetime.now() - timedelta(minutes=30),
             end_time=datetime.now(),
+            duration_seconds=1800,
         )
     )
     db_session.commit()
@@ -491,7 +493,7 @@ def test_start_completed_task(client: TestClient, db_session: Session, test_time
     response = client.patch(f"/api/tasks/{task.id}/start")
 
     # THEN
-    assert response.status_code == 400
+    assert response.status_code == 409
 
 
 @freeze_time("2023-01-01 12:15:00")
@@ -537,7 +539,7 @@ def test_stop_todo_task(client: TestClient, db_session: Session, test_timer_data
     response = client.patch(f"/api/tasks/{task.id}/stop")
 
     # THEN
-    assert response.status_code == 400
+    assert response.status_code == 409
 
 
 @freeze_time("2023-01-01 12:30:00")

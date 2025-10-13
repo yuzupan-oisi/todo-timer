@@ -64,18 +64,45 @@ def create_task(
 
 
 @router.patch(
+    "/api/tasks/{task_id}/start",
+    response_model=schemas.Task,
+    summary="タスクの計測を開始",
+    description="指定されたタスクの計測を開始または再開します。",
+)
+def start_task(task_id: int, db: Session = Depends(get_db)) -> schemas.Task:
+    """
+    タスクの計測を開始するAPIエンドポイント。
+    """
+    db_task = crud.start_task(db=db, task_id=task_id)
+    return crud._convert_db_task_to_schema(db_task)
+
+
+@router.patch(
+    "/api/tasks/{task_id}/stop",
+    response_model=schemas.Task,
+    summary="タスクの計測を停止",
+    description="指定されたタスクの計測を一時停止します。",
+)
+def stop_task(task_id: int, db: Session = Depends(get_db)) -> schemas.Task:
+    """
+    タスクの計測を停止するAPIエンドポイント。
+    """
+    db_task = crud.stop_task(db=db, task_id=task_id)
+    return crud._convert_db_task_to_schema(db_task)
+
+
+@router.patch(
     "/api/tasks/{task_id}/complete",
     response_model=schemas.Task,
     summary="タスクを完了状態にする",
-    description="指定されたタスクのステータスを「完了(completed)」に更新します。",
+    description="指定されたタスクを完了状態にします。計測中の場合はタイマーも停止します。",
 )
 def complete_task(task_id: int, db: Session = Depends(get_db)) -> schemas.Task:
     """
     タスクを完了状態にするAPIエンドポイント。
     """
-    return _update_status_and_get_response(
-        task_id=task_id, new_status=TaskStatus.completed, db=db
-    )
+    db_task = crud.complete_task(db=db, task_id=task_id)
+    return crud._convert_db_task_to_schema(db_task)
 
 
 @router.patch(

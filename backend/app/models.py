@@ -61,6 +61,11 @@ class Task(Base):
     time_logs = relationship("TimeLog", back_populates="task")
 
 
+class TimeLogEntryType(str, enum.Enum):
+    timer = "timer"
+    manual = "manual"
+
+
 class TimeLog(Base):
     __tablename__ = "time_logs"
 
@@ -68,7 +73,15 @@ class TimeLog(Base):
     task_id = Column(
         Integer, ForeignKey("tasks.id", ondelete="CASCADE"), nullable=False
     )
-    start_time = Column(DateTime, nullable=False)
+    duration_seconds = Column(Integer, nullable=False, default=0)
+    entry_type = Column(
+        SQLAlchemyEnum(TimeLogEntryType),
+        nullable=False,
+        default=TimeLogEntryType.timer,
+    )
+    start_time = Column(DateTime, nullable=True)
     end_time = Column(DateTime, nullable=True)
+    entry_date = Column(DateTime, nullable=False, server_default=func.now())
+    memo = Column(String(255), nullable=True)
 
     task = relationship("Task", back_populates="time_logs")
