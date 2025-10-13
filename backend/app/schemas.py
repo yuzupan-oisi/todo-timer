@@ -61,8 +61,6 @@ class TimeLog(TimeLogBase):
     model_config = ConfigDict(from_attributes=True)
 
 
-
-
 # Category Schemas
 class CategoryBase(BaseModel):
     name: str = Field(min_length=1, max_length=255)

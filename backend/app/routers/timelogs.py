@@ -14,7 +14,9 @@ router = APIRouter()
     description="指定されたタイムログの duration_seconds と memo を手動で更新します。",
 )
 def update_time_log(
-    timelog_id: int, time_log_update: schemas.TimeLogUpdate, db: Session = Depends(get_db)
+    timelog_id: int,
+    time_log_update: schemas.TimeLogUpdate,
+    db: Session = Depends(get_db),
 ) -> schemas.TimeLog:
     """
     タイムログを手動で更新するAPIエンドポイント。

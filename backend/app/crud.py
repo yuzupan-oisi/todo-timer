@@ -279,7 +279,9 @@ def stop_task(db: Session, task_id: int) -> models.Task:
 
     # doing状態のタスクでない場合は停止できない
     if task.status != TaskStatus.doing:
-        raise exceptions.ResourceConflict(message="実行中でないタスクは停止できません。")
+        raise exceptions.ResourceConflict(
+            message="実行中でないタスクは停止できません。"
+        )
 
     task.status = TaskStatus.paused
 
