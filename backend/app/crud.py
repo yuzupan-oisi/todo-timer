@@ -12,6 +12,9 @@ def _convert_db_task_to_schema(task: models.Task) -> schemas.Task:
     """
     DBモデルのTaskをAPIスキーマのTaskに変換し、経過時間を計算します。
     """
+    # タイムログのduration_secondsを合計して総経過時間を計算
+    total_seconds = sum(log.duration_seconds for log in task.time_logs)
+
     return schemas.Task(
         id=task.id,
         category_id=task.category_id,
@@ -21,12 +24,13 @@ def _convert_db_task_to_schema(task: models.Task) -> schemas.Task:
         completed_at=task.completed_at,
         created_at=task.created_at,
         updated_at=task.updated_at,
+        elapsed_time=total_seconds, # elapsed_time を再度設定
         time_logs=[schemas.TimeLog.model_validate(log) for log in task.time_logs],
     )
 
 
 # Category CRUD
-def _get_category_summary_subquery():
+def _get_category_summary_subquery(db: Session):
     """
     カテゴリーごとのタスク数、完了タスク数、合計経過時間の集計サブクエリを生成します。
     """
@@ -60,7 +64,7 @@ def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary
     """
     すべてのカテゴリーを、関連するタスクの集計情報と共に取得します。
     """
-    summary_subquery = _get_category_summary_subquery()
+    summary_subquery = _get_category_summary_subquery(db)
 
     results = (
         db.query(

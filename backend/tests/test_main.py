@@ -20,10 +20,16 @@ def test_read_categories_with_summary(client: TestClient, db_session: Session):
         db_session,
         schemas.TaskCreate(title="Task A1", category_id=category_a.id),
     )
+    task_a1.status = TaskStatus.completed
+    db_session.add(task_a1)
+    db_session.commit()
+
     task_a2 = crud.create_task(
         db_session,
         schemas.TaskCreate(title="Task A2", category_id=category_a.id),
     )
+    db_session.add(task_a2)
+    db_session.commit()
 
     # タイムログ (合計3600秒 = 60分)
     # task_a1 に30分
@@ -48,11 +54,11 @@ def test_read_categories_with_summary(client: TestClient, db_session: Session):
 
     # カテゴリーB: タスク1つ (未完了), タイムログなし
     category_b = crud.create_category(
-        db_session, schemas.CategoryCreate(name="Category B", position=2.0)
+        db_session, schemas.CategoryCreate(name="Category B")
     )
     crud.create_task(
         db_session,
-        schemas.TaskCreate(title="Task B1", position=1.0, category_id=category_b.id),
+        schemas.TaskCreate(title="Task B1", category_id=category_b.id),
     )
     db_session.commit()
 

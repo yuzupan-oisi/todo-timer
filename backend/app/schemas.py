@@ -21,12 +21,9 @@ class Task(TaskBase):
     completed_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime
+    elapsed_time: float = 0.0 # フィールドとして戻す
     position: float
     time_logs: List["TimeLog"] = []  # time_logsを追加
-
-    @property
-    def elapsed_time(self) -> float:
-        return sum(log.duration_seconds for log in self.time_logs)
 
     model_config = ConfigDict(from_attributes=True)
 
