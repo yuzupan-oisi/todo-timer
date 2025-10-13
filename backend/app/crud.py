@@ -24,7 +24,7 @@ def _convert_db_task_to_schema(task: models.Task) -> schemas.Task:
         completed_at=task.completed_at,
         created_at=task.created_at,
         updated_at=task.updated_at,
-        elapsed_time=total_seconds, # elapsed_time を再度設定
+        elapsed_time=total_seconds,  # elapsed_time を再度設定
         time_logs=[schemas.TimeLog.model_validate(log) for log in task.time_logs],
     )
 
@@ -219,7 +219,7 @@ def update_task_status(
 
     if new_status == TaskStatus.completed:
         task.completed_at = datetime.now()
-    else: # completed 以外のステータスに変更された場合は completed_at を None にする
+    else:  # completed 以外のステータスに変更された場合は completed_at を None にする
         task.completed_at = None
 
     db.add(task)

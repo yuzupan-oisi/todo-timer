@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app import crud, schemas
 from app.models import TaskStatus, TimeLog
 from datetime import datetime, timedelta
+from freezegun import freeze_time
 
 
 def test_read_categories_with_summary(client: TestClient, db_session: Session):
@@ -115,9 +116,7 @@ def test_read_categories_with_no_tasks(client: TestClient, db_session: Session):
     THEN: タスクのないカテゴリーの集計情報が0で返される
     """
     # GIVEN
-    crud.create_category(
-        db_session, schemas.CategoryCreate(name="Category C")
-    )
+    crud.create_category(db_session, schemas.CategoryCreate(name="Category C"))
     db_session.commit()
 
     # WHEN
@@ -403,9 +402,8 @@ def test_change_status_not_found(client: TestClient, db_session: Session):
     response_restore = client.patch(f"/api/tasks/{invalid_task_id}/restore")
     assert response_restore.status_code == 404
 
-# --- Timer API Tests ---
 
-from freezegun import freeze_time
+# --- Timer API Tests ---
 
 
 @freeze_time("2023-01-01 12:00:00")
@@ -430,7 +428,10 @@ def test_start_new_task(client: TestClient, db_session: Session, test_timer_data
     assert task.status == TaskStatus.doing
 
     time_log = (
-        db_session.query(TimeLog).filter_by(task_id=task.id).order_by(TimeLog.id.desc()).first()
+        db_session.query(TimeLog)
+        .filter_by(task_id=task.id)
+        .order_by(TimeLog.id.desc())
+        .first()
     )
     assert time_log is not None
     assert time_log.start_time == datetime(2023, 1, 1, 12, 0, 0)
@@ -471,16 +472,16 @@ def test_start_task_while_another_is_doing(
     # タスクBの検証
     db_session.refresh(task_b)
     assert task_b.status == TaskStatus.doing
-    time_log_b = (
-        db_session.query(TimeLog).filter_by(task_id=task_b.id).one_or_none()
-    )
+    time_log_b = db_session.query(TimeLog).filter_by(task_id=task_b.id).one_or_none()
     assert time_log_b is not None
     assert time_log_b.start_time == datetime(2023, 1, 1, 13, 0, 0)
     assert time_log_b.end_time is None
     assert time_log_b.duration_seconds == 0
 
 
-def test_start_completed_task(client: TestClient, db_session: Session, test_timer_data: dict):
+def test_start_completed_task(
+    client: TestClient, db_session: Session, test_timer_data: dict
+):
     """
     GIVEN: ステータスが`completed`のタスクが存在する。
     WHEN: 対象タスクの`/start`エンドポイントにリクエストを送信する。
@@ -497,7 +498,9 @@ def test_start_completed_task(client: TestClient, db_session: Session, test_time
 
 
 @freeze_time("2023-01-01 12:15:00")
-def test_stop_doing_task(client: TestClient, db_session: Session, test_timer_data: dict):
+def test_stop_doing_task(
+    client: TestClient, db_session: Session, test_timer_data: dict
+):
     """
     GIVEN: ステータスが`doing`のタスクが存在する。
     WHEN: 対象タスクの`/stop`エンドポイントにリクエストを送信する。
@@ -543,7 +546,9 @@ def test_stop_todo_task(client: TestClient, db_session: Session, test_timer_data
 
 
 @freeze_time("2023-01-01 12:30:00")
-def test_complete_doing_task(client: TestClient, db_session: Session, test_timer_data: dict):
+def test_complete_doing_task(
+    client: TestClient, db_session: Session, test_timer_data: dict
+):
     """
     GIVEN: ステータスが`doing`のタスクが存在する。
     WHEN: 対象タスクの`/complete`エンドポイントにリクエストを送信する。
@@ -575,7 +580,9 @@ def test_complete_doing_task(client: TestClient, db_session: Session, test_timer
 
 
 @freeze_time("2023-01-01 12:00:00")
-def test_complete_todo_task(client: TestClient, db_session: Session, test_timer_data: dict):
+def test_complete_todo_task(
+    client: TestClient, db_session: Session, test_timer_data: dict
+):
     """
     GIVEN: ステータスが`todo`のタスクが存在する。
     WHEN: 対象タスクの`/complete`エンドポイントにリクエストを送信する。
@@ -602,7 +609,9 @@ def test_complete_todo_task(client: TestClient, db_session: Session, test_timer_
     assert time_log_count_after == time_log_count_before
 
 
-def test_update_timelog_manually(client: TestClient, db_session: Session, test_timer_data: dict):
+def test_update_timelog_manually(
+    client: TestClient, db_session: Session, test_timer_data: dict
+):
     """
     GIVEN: タイムログレコードが存在する。
     WHEN: `/api/timelogs/{id}` に有効なデータでPATCHリクエストを送信する。
@@ -645,7 +654,9 @@ def test_update_nonexistent_timelog(client: TestClient):
     assert response.status_code == 404
 
 
-def test_update_timelog_with_invalid_data(client: TestClient, db_session: Session, test_timer_data: dict):
+def test_update_timelog_with_invalid_data(
+    client: TestClient, db_session: Session, test_timer_data: dict
+):
     """
     GIVEN: タイムログレコードが存在する。
     WHEN: `/api/timelogs/{id}` に不正なデータ（負の秒数）でPATCHリクエストを送信する。
@@ -662,7 +673,9 @@ def test_update_timelog_with_invalid_data(client: TestClient, db_session: Sessio
     assert response.status_code == 422
 
 
-def test_adjust_task_time_manually(client: TestClient, db_session: Session, test_timer_data: dict):
+def test_adjust_task_time_manually(
+    client: TestClient, db_session: Session, test_timer_data: dict
+):
     """
     GIVEN: タスクが存在する。
     WHEN: `/api/tasks/{task_id}/adjust_time` に手動調整データを送信する。
@@ -701,4 +714,7 @@ def test_adjust_task_time_manually(client: TestClient, db_session: Session, test
 
     # タスクの合計経過時間が正しく更新されていることを確認
     db_session.refresh(task)
-    assert crud._convert_db_task_to_schema(task).elapsed_time == initial_elapsed_time + adjustment_seconds
+    assert (
+        crud._convert_db_task_to_schema(task).elapsed_time
+        == initial_elapsed_time + adjustment_seconds
+    )

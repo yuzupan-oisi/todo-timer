@@ -121,9 +121,7 @@ def test_task_for_status_change(db_session: Session) -> dict:
 
     task_completed = crud.create_task(
         db_session,
-        schemas.TaskCreate(
-            title="Task Completed", category_id=category.id
-        ),
+        schemas.TaskCreate(title="Task Completed", category_id=category.id),
     )
     task_completed.status = TaskStatus.completed
     task_completed.completed_at = datetime.now()
@@ -177,7 +175,7 @@ def test_timer_data(db_session: Session) -> dict:
         task_id=task_doing.id,
         start_time=datetime.now() - timedelta(minutes=10),
         end_time=None,
-        entry_type=models.TimeLogEntryType.timer
+        entry_type=models.TimeLogEntryType.timer,
     )
     db_session.add(time_log_doing)
 
@@ -193,16 +191,14 @@ def test_timer_data(db_session: Session) -> dict:
         start_time=datetime.now() - timedelta(minutes=30),
         end_time=datetime.now() - timedelta(minutes=15),
         duration_seconds=900,
-        entry_type=models.TimeLogEntryType.timer
+        entry_type=models.TimeLogEntryType.timer,
     )
     db_session.add(time_log_paused)
 
     # 4. 完了済みのタスク
     task_completed = crud.create_task(
         db_session,
-        schemas.TaskCreate(
-            title="Task Completed", category_id=category.id
-        ),
+        schemas.TaskCreate(title="Task Completed", category_id=category.id),
     )
     task_completed.status = TaskStatus.completed
     task_completed.completed_at = datetime.now()

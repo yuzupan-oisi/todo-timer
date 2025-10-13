@@ -93,9 +93,7 @@ def test_create_task(db_session: Session):
     category = crud.create_category(
         db_session, schemas.CategoryCreate(name="Test Category")
     )
-    task_in = schemas.TaskCreate(
-        title="Test Task", category_id=category.id
-    )
+    task_in = schemas.TaskCreate(title="Test Task", category_id=category.id)
     db_task = crud.create_task(db_session, task=task_in)
     assert db_task.title == "Test Task"
     assert db_task.position is not None

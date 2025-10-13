@@ -21,7 +21,7 @@ class Task(TaskBase):
     completed_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime
-    elapsed_time: float = 0.0 # フィールドとして戻す
+    elapsed_time: float = 0.0  # フィールドとして戻す
     position: float
     time_logs: List["TimeLog"] = []  # time_logsを追加
 
