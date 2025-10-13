@@ -340,3 +340,33 @@ def update_time_log(
     db.commit()
     db.refresh(time_log)
     return time_log
+
+
+def adjust_task_time(
+    db: Session,
+    task_id: int,
+    duration_seconds_change: int,
+) -> models.Task:
+    """
+    タスクの計測時間を手動で調整します。
+    新しい手動タイムログエントリを作成します。
+    """
+    task = (
+        db.query(models.Task)
+        .options(selectinload(models.Task.time_logs))
+        .filter(models.Task.id == task_id)
+        .first()
+    )
+    if not task:
+        raise exceptions.ResourceNotFound(f"Task with id {task_id} not found")
+
+    # 新しい手動タイムログエントリを作成
+    new_time_log = models.TimeLog(
+        task_id=task_id,
+        duration_seconds=duration_seconds_change,
+        entry_type=models.TimeLogEntryType.manual,
+    )
+    db.add(new_time_log)
+    db.commit()
+    db.refresh(task)
+    return task

@@ -660,3 +660,45 @@ def test_update_timelog_with_invalid_data(client: TestClient, db_session: Sessio
 
     # THEN
     assert response.status_code == 422
+
+
+def test_adjust_task_time_manually(client: TestClient, db_session: Session, test_timer_data: dict):
+    """
+    GIVEN: タスクが存在する。
+    WHEN: `/api/tasks/{task_id}/adjust_time` に手動調整データを送信する。
+    THEN: 200 OK, 新しい手動タイムログが作成され、タスクの合計経過時間が更新される。
+    """
+    # GIVEN
+    task = test_timer_data["todo"]
+    initial_elapsed_time = crud._convert_db_task_to_schema(task).elapsed_time
+    adjustment_seconds = 3600  # 1時間
+
+    # WHEN
+    response = client.patch(
+        f"/api/tasks/{task.id}/adjust_time",
+        json={
+            "duration_seconds_change": adjustment_seconds,
+        },
+    )
+
+    # THEN
+    assert response.status_code == 200
+    data = response.json()
+    assert data["id"] == task.id
+    assert data["elapsed_time"] == initial_elapsed_time + adjustment_seconds
+
+    # 新しいタイムログが作成されたことを確認
+    new_time_log = (
+        db_session.query(TimeLog)
+        .filter_by(task_id=task.id, entry_type="manual")
+        .order_by(TimeLog.id.desc())
+        .first()
+    )
+    assert new_time_log is not None
+    assert new_time_log.duration_seconds == adjustment_seconds
+    assert new_time_log.start_time is None
+    assert new_time_log.end_time is None
+
+    # タスクの合計経過時間が正しく更新されていることを確認
+    db_session.refresh(task)
+    assert crud._convert_db_task_to_schema(task).elapsed_time == initial_elapsed_time + adjustment_seconds

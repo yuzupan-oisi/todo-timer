@@ -46,6 +46,10 @@ class TimeLogUpdate(BaseModel):
     memo: Optional[str] = Field(None, max_length=255)
 
 
+class TaskTimeAdjustment(BaseModel):
+    duration_seconds_change: int = Field(ge=0)
+
+
 class TimeLog(TimeLogBase):
     id: int
     task_id: int

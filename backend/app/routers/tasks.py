@@ -106,6 +106,28 @@ def complete_task(task_id: int, db: Session = Depends(get_db)) -> schemas.Task:
 
 
 @router.patch(
+    "/api/tasks/{task_id}/adjust_time",
+    response_model=schemas.Task,
+    summary="タスクの計測時間を手動で調整",
+    description="指定されたタスクの計測時間を手動で調整します。新しい手動タイムログエントリが作成されます。",
+)
+def adjust_task_time(
+    task_id: int,
+    adjustment: schemas.TaskTimeAdjustment,
+    db: Session = Depends(get_db),
+) -> schemas.Task:
+    """
+    タスクの計測時間を手動で調整するAPIエンドポイント。
+    """
+    db_task = crud.adjust_task_time(
+        db=db,
+        task_id=task_id,
+        duration_seconds_change=adjustment.duration_seconds_change,
+    )
+    return crud._convert_db_task_to_schema(db_task)
+
+
+@router.patch(
     "/api/tasks/{task_id}/trash",
     response_model=schemas.Task,
     summary="タスクをゴミ箱に移動する",
