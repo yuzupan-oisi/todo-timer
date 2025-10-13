@@ -111,18 +111,18 @@ def test_task_for_status_change(db_session: Session) -> dict:
     from datetime import datetime
 
     category = crud.create_category(
-        db_session, schemas.CategoryCreate(name="Test Category", position=1.0)
+        db_session, schemas.CategoryCreate(name="Test Category")
     )
 
     task_todo = crud.create_task(
         db_session,
-        schemas.TaskCreate(title="Task Todo", position=1.0, category_id=category.id),
+        schemas.TaskCreate(title="Task Todo", category_id=category.id),
     )
 
     task_completed = crud.create_task(
         db_session,
         schemas.TaskCreate(
-            title="Task Completed", position=2.0, category_id=category.id
+            title="Task Completed", category_id=category.id
         ),
     )
     task_completed.status = TaskStatus.completed
@@ -130,7 +130,7 @@ def test_task_for_status_change(db_session: Session) -> dict:
 
     task_trash = crud.create_task(
         db_session,
-        schemas.TaskCreate(title="Task Trash", position=3.0, category_id=category.id),
+        schemas.TaskCreate(title="Task Trash", category_id=category.id),
     )
     task_trash.status = TaskStatus.trash
 
@@ -157,19 +157,19 @@ def test_timer_data(db_session: Session) -> dict:
     from datetime import datetime, timedelta
 
     category = crud.create_category(
-        db_session, schemas.CategoryCreate(name="Timer Test Category", position=1.0)
+        db_session, schemas.CategoryCreate(name="Timer Test Category")
     )
 
     # 1. 未着手のタスク
     task_todo = crud.create_task(
         db_session,
-        schemas.TaskCreate(title="Task Todo", position=1.0, category_id=category.id),
+        schemas.TaskCreate(title="Task Todo", category_id=category.id),
     )
 
     # 2. 実行中のタスクとそれに対応するタイムログ
     task_doing = crud.create_task(
         db_session,
-        schemas.TaskCreate(title="Task Doing", position=2.0, category_id=category.id),
+        schemas.TaskCreate(title="Task Doing", category_id=category.id),
     )
     task_doing.status = TaskStatus.doing
     db_session.commit()
@@ -184,7 +184,7 @@ def test_timer_data(db_session: Session) -> dict:
     # 3. 一時停止中のタスクとそれに対応するタイムログ
     task_paused = crud.create_task(
         db_session,
-        schemas.TaskCreate(title="Task Paused", position=3.0, category_id=category.id),
+        schemas.TaskCreate(title="Task Paused", category_id=category.id),
     )
     task_paused.status = TaskStatus.paused
     db_session.commit()
@@ -201,7 +201,7 @@ def test_timer_data(db_session: Session) -> dict:
     task_completed = crud.create_task(
         db_session,
         schemas.TaskCreate(
-            title="Task Completed", position=4.0, category_id=category.id
+            title="Task Completed", category_id=category.id
         ),
     )
     task_completed.status = TaskStatus.completed

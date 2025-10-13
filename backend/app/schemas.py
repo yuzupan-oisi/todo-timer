@@ -21,9 +21,12 @@ class Task(TaskBase):
     completed_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime
-    elapsed_time: float = 0.0
     position: float
     time_logs: List["TimeLog"] = []  # time_logsを追加
+
+    @property
+    def elapsed_time(self) -> float:
+        return sum(log.duration_seconds for log in self.time_logs)
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -47,7 +50,7 @@ class TimeLogUpdate(BaseModel):
 
 
 class TaskTimeAdjustment(BaseModel):
-    duration_seconds_change: int = Field(ge=0)
+    duration_seconds_change: int
 
 
 class TimeLog(TimeLogBase):
@@ -75,7 +78,6 @@ class Category(CategoryBase):
     created_at: datetime
     updated_at: datetime
     position: float  # positionをCategoryBaseからCategoryに移動
-    total_elapsed_time: float = 0.0
 
 
 class CategoryWithSummary(Category):

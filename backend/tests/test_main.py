@@ -14,22 +14,16 @@ def test_read_categories_with_summary(client: TestClient, db_session: Session):
     # GIVEN
     # カテゴリーA: タスク2つ (完了1, 未完了1), タイムログ合計60分
     category_a = crud.create_category(
-        db_session, schemas.CategoryCreate(name="Category A", position=1.0)
+        db_session, schemas.CategoryCreate(name="Category A")
     )
     task_a1 = crud.create_task(
         db_session,
-        schemas.TaskCreate(title="Task A1", position=1.0, category_id=category_a.id),
+        schemas.TaskCreate(title="Task A1", category_id=category_a.id),
     )
-    task_a1.status = TaskStatus.completed
-    db_session.add(task_a1)
-    db_session.commit()
-
     task_a2 = crud.create_task(
         db_session,
-        schemas.TaskCreate(title="Task A2", position=2.0, category_id=category_a.id),
+        schemas.TaskCreate(title="Task A2", category_id=category_a.id),
     )
-    db_session.add(task_a2)
-    db_session.commit()
 
     # タイムログ (合計3600秒 = 60分)
     # task_a1 に30分
@@ -116,7 +110,7 @@ def test_read_categories_with_no_tasks(client: TestClient, db_session: Session):
     """
     # GIVEN
     crud.create_category(
-        db_session, schemas.CategoryCreate(name="Category C", position=1.0)
+        db_session, schemas.CategoryCreate(name="Category C")
     )
     db_session.commit()
 
@@ -145,15 +139,15 @@ def test_read_tasks(client: TestClient, db_session: Session):
     """
     # GIVEN
     category = crud.create_category(
-        db_session, schemas.CategoryCreate(name="Test Category", position=1.0)
+        db_session, schemas.CategoryCreate(name="Test Category")
     )
     crud.create_task(
         db_session,
-        schemas.TaskCreate(title="Task A", position=1.0, category_id=category.id),
+        schemas.TaskCreate(title="Task A", category_id=category.id),
     )
     crud.create_task(
         db_session,
-        schemas.TaskCreate(title="Task B", position=2.0, category_id=category.id),
+        schemas.TaskCreate(title="Task B", category_id=category.id),
     )
 
     # WHEN
@@ -175,7 +169,7 @@ def test_create_task_success(client: TestClient, db_session: Session):
     """
     # GIVEN
     category = crud.create_category(
-        db_session, schemas.CategoryCreate(name="Test Category", position=1.0)
+        db_session, schemas.CategoryCreate(name="Test Category")
     )
     task_data = {"title": "New Task", "category_id": category.id}
 
@@ -269,7 +263,7 @@ def test_create_task_validation_error(client: TestClient, db_session: Session):
     """
     # GIVEN
     category = crud.create_category(
-        db_session, schemas.CategoryCreate(name="Test Category", position=1.0)
+        db_session, schemas.CategoryCreate(name="Test Category")
     )
     task_data = {"title": "", "category_id": category.id}
 

@@ -12,9 +12,6 @@ def _convert_db_task_to_schema(task: models.Task) -> schemas.Task:
     """
     DBモデルのTaskをAPIスキーマのTaskに変換し、経過時間を計算します。
     """
-    # タイムログのduration_secondsを合計して総経過時間を計算
-    total_seconds = sum(log.duration_seconds for log in task.time_logs)
-
     return schemas.Task(
         id=task.id,
         category_id=task.category_id,
@@ -24,13 +21,12 @@ def _convert_db_task_to_schema(task: models.Task) -> schemas.Task:
         completed_at=task.completed_at,
         created_at=task.created_at,
         updated_at=task.updated_at,
-        elapsed_time=total_seconds,
         time_logs=[schemas.TimeLog.model_validate(log) for log in task.time_logs],
     )
 
 
 # Category CRUD
-def _get_category_summary_subquery(db: Session):
+def _get_category_summary_subquery():
     """
     カテゴリーごとのタスク数、完了タスク数、合計経過時間の集計サブクエリを生成します。
     """
@@ -64,7 +60,7 @@ def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary
     """
     すべてのカテゴリーを、関連するタスクの集計情報と共に取得します。
     """
-    summary_subquery = _get_category_summary_subquery(db)
+    summary_subquery = _get_category_summary_subquery()
 
     results = (
         db.query(
@@ -87,18 +83,25 @@ def get_categories_with_summary(db: Session) -> List[schemas.CategoryWithSummary
     categories_with_summary = []
     for category, total, untrashed, completed, elapsed in results:
         # タスクをステータスごとにフィルタリング
-        all_tasks = [_convert_db_task_to_schema(task) for task in category.tasks]
-        todo_tasks = [
-            task
-            for task in all_tasks
-            if task.status == TaskStatus.todo
-            or task.status == TaskStatus.doing
-            or task.status == TaskStatus.paused
-        ]
-        completed_tasks = [
-            task for task in all_tasks if task.status == TaskStatus.completed
-        ]
-        trash_tasks = [task for task in all_tasks if task.status == TaskStatus.trash]
+        grouped_tasks = {
+            TaskStatus.todo: [],
+            TaskStatus.doing: [],
+            TaskStatus.paused: [],
+            TaskStatus.completed: [],
+            TaskStatus.trash: [],
+        }
+        for task in category.tasks:
+            schema_task = _convert_db_task_to_schema(task)
+            if schema_task.status in grouped_tasks:
+                grouped_tasks[schema_task.status].append(schema_task)
+
+        todo_tasks = (
+            grouped_tasks[TaskStatus.todo]
+            + grouped_tasks[TaskStatus.doing]
+            + grouped_tasks[TaskStatus.paused]
+        )
+        completed_tasks = grouped_tasks[TaskStatus.completed]
+        trash_tasks = grouped_tasks[TaskStatus.trash]
 
         cat_summary = schemas.CategoryWithSummary(
             id=category.id,
@@ -212,7 +215,7 @@ def update_task_status(
 
     if new_status == TaskStatus.completed:
         task.completed_at = datetime.now()
-    elif new_status == TaskStatus.todo:
+    else: # completed 以外のステータスに変更された場合は completed_at を None にする
         task.completed_at = None
 
     db.add(task)
@@ -235,7 +238,7 @@ def start_task(db: Session, task_id: int) -> models.Task:
         .first()
     )
     if doing_task:
-        stop_task(db, doing_task.id)
+        _stop_task_internal(db, doing_task.id)
 
     # 対象タスクを取得
     task = db.query(models.Task).filter(models.Task.id == task_id).first()
@@ -262,9 +265,9 @@ def start_task(db: Session, task_id: int) -> models.Task:
     return task
 
 
-def stop_task(db: Session, task_id: int) -> models.Task:
+def _stop_task_internal(db: Session, task_id: int) -> models.Task:
     """
-    タスクの計測を停止します。
+    タスクの計測を停止します。（コミットとリフレッシュは行わない）
     - タスクのステータスを 'paused' に更新します。
     - 最新のタイムログの end_time と duration_seconds を更新します。
     """
@@ -293,11 +296,21 @@ def stop_task(db: Session, task_id: int) -> models.Task:
         .first()
     )
 
-    if latest_log and latest_log.start_time and not latest_log.end_time:
+    if latest_log and not latest_log.end_time:
         latest_log.end_time = datetime.now()
         duration = latest_log.end_time - latest_log.start_time
         latest_log.duration_seconds = int(duration.total_seconds())
 
+    return task
+
+
+def stop_task(db: Session, task_id: int) -> models.Task:
+    """
+    タスクの計測を停止します。
+    - タスクのステータスを 'paused' に更新します。
+    - 最新のタイムログの end_time と duration_seconds を更新します。
+    """
+    task = _stop_task_internal(db, task_id)
     db.commit()
     db.refresh(task)
     return task
@@ -314,8 +327,7 @@ def complete_task(db: Session, task_id: int) -> models.Task:
         raise exceptions.ResourceNotFound(f"Task with id {task_id} not found")
 
     if task.status == TaskStatus.doing:
-        stop_task(db, task_id)
-        db.refresh(task)  # stop_taskの変更を反映
+        _stop_task_internal(db, task_id)
 
     task.status = TaskStatus.completed
     task.completed_at = datetime.now()
