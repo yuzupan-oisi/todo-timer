@@ -10,10 +10,10 @@ def test_create_category(db_session: Session):
     WHEN: crud.create_category を呼び出す
     THEN: 新しいカテゴリーが作成され、DBに保存される
     """
-    category_in = schemas.CategoryCreate(name="Test Category", position=1.0)
+    category_in = schemas.CategoryCreate(name="Test Category")
     db_category = crud.create_category(db_session, category=category_in)
     assert db_category.name == "Test Category"
-    assert db_category.position == 1.0
+    assert db_category.position is not None
     assert db_category.id is not None
 
 
@@ -39,6 +39,7 @@ def test_get_categories_with_summary(db_session: Session):
             task_id=task_a1.id,
             start_time=datetime.now() - timedelta(seconds=1800),  # 30分
             end_time=datetime.now(),
+            duration_seconds=1800,
         )
     )
 
@@ -90,14 +91,12 @@ def test_create_task(db_session: Session):
     THEN: 新しいタスクが作成され、DBに保存される
     """
     category = crud.create_category(
-        db_session, schemas.CategoryCreate(name="Test Category", position=1.0)
+        db_session, schemas.CategoryCreate(name="Test Category")
     )
-    task_in = schemas.TaskCreate(
-        title="Test Task", position=1.0, category_id=category.id
-    )
+    task_in = schemas.TaskCreate(title="Test Task", category_id=category.id)
     db_task = crud.create_task(db_session, task=task_in)
     assert db_task.title == "Test Task"
-    assert db_task.position == 1.0
+    assert db_task.position is not None
     assert db_task.category_id == category.id
     assert db_task.id is not None
 
@@ -109,15 +108,15 @@ def test_get_tasks(db_session: Session):
     THEN: 2つのタスクがリストで返される
     """
     category = crud.create_category(
-        db_session, schemas.CategoryCreate(name="Test Category", position=1.0)
+        db_session, schemas.CategoryCreate(name="Test Category")
     )
     crud.create_task(
         db_session,
-        schemas.TaskCreate(title="Task 1", position=1.0, category_id=category.id),
+        schemas.TaskCreate(title="Task 1", category_id=category.id),
     )
     crud.create_task(
         db_session,
-        schemas.TaskCreate(title="Task 2", position=2.0, category_id=category.id),
+        schemas.TaskCreate(title="Task 2", category_id=category.id),
     )
 
     tasks = crud.get_tasks(db_session)
