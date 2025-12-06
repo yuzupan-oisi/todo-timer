@@ -1,33 +1,53 @@
 'use client'
 
 import React from 'react'
-import { IconButton } from '@/components/ui/icon-button'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
 
-const TimePart = ({ value }: { value: string }) => (
-  <div className="flex flex-col items-center gap-1">
-    <IconButton iconName="keyboard_arrow_up" className="z-10 w-full" />
-    <span className="text-6xl font-bold tabular-nums">{value}</span>
-    <IconButton iconName="keyboard_arrow_down" className="z-10 w-full" />
-  </div>
-)
+type TimerDisplayProps = {
+  elapsedTime: number
+  timerState: 'idle' | 'running' | 'paused'
+  manualInput: string
+  onManualTimeChange: (event: React.ChangeEvent<HTMLInputElement>) => void
+  onManualTimeSubmit: () => void
+}
 
-const Colon = () => (
-  <div className="flex flex-col items-center justify-center px-2">
-    {/* Spacer for alignment with buttons */}
-    <div className="h-6" />
-    <span className="text-6xl font-bold">:</span>
-    <div className="h-6" />
-  </div>
-)
+// 秒を HH:MM:SS 形式にフォーマットするヘルパー関数
+const formatTime = (totalSeconds: number) => {
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const seconds = totalSeconds % 60
+  return [hours, minutes, seconds]
+    .map((val) => val.toString().padStart(2, '0'))
+    .join(':')
+}
 
-const TimerDisplay = () => (
-  <div className="border-border flex items-center justify-center border p-2">
-    <TimePart value="00" />
-    <Colon />
-    <TimePart value="00" />
-    <Colon />
-    <TimePart value="00" />
-  </div>
-)
+const TimerDisplay: React.FC<TimerDisplayProps> = ({
+  elapsedTime,
+  timerState,
+  manualInput,
+  onManualTimeChange,
+  onManualTimeSubmit,
+}) => {
+  return (
+    <div className="flex flex-col items-center justify-center space-y-4 rounded-lg bg-muted p-6">
+      <div className="text-6xl font-bold tracking-tighter">
+        {formatTime(elapsedTime)}
+      </div>
+      {timerState !== 'running' && (
+        <div className="flex w-full max-w-sm items-center space-x-2">
+          <Input
+            type="text"
+            placeholder="例: 1:25:00"
+            value={manualInput}
+            onChange={onManualTimeChange}
+            className="flex-1"
+          />
+          <Button onClick={onManualTimeSubmit}>更新</Button>
+        </div>
+      )}
+    </div>
+  )
+}
 
 export default TimerDisplay

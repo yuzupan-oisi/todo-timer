@@ -7,12 +7,14 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { IconButton } from '@/components/ui/icon-button'
 import { Input } from '@/components/ui/input'
-import { formatTime } from '@/lib/utils'
+import { cn, formatTime } from '@/lib/utils'
 import type { Task, TaskStatus } from '@/lib/types'
 import { TASK_STATUS } from '@/lib/types'
 
 interface TaskItemProps {
   task: Task
+  isSelected: boolean
+  onSelect: (taskId: number) => void
   isEditing?: boolean
   onCreate?: (title: string) => Promise<void>
   onCancel?: () => void
@@ -21,6 +23,8 @@ interface TaskItemProps {
 
 const TaskItem: React.FC<TaskItemProps> = ({
   task,
+  isSelected,
+  onSelect,
   isEditing = false,
   onCreate,
   onCancel,
@@ -66,12 +70,34 @@ const TaskItem: React.FC<TaskItemProps> = ({
     }
   }
 
+  const handleSelect = () => {
+    if (!isEditing) {
+      onSelect(task.id)
+    }
+  }
+
   return (
-    <div className="hover:bg-item-hover-background flex items-center justify-between space-x-4 p-1">
+    <div
+      className={cn(
+        'flex cursor-pointer items-center justify-between space-x-4 p-1 hover:bg-primary-50',
+        {
+          'bg-primary-100': isSelected,
+        },
+      )}
+      onClick={handleSelect}
+      data-testid={`task-item-${task.id}`}
+    >
       {/* 左寄せ */}
       <div className="flex grow items-center space-x-2">
         {/* play_arrow アイコンボタン */}
-        <IconButton iconName="play_arrow" disabled={isEditing} />
+        <IconButton
+          iconName="play_arrow"
+          disabled={isEditing}
+          onClick={(e) => {
+            e.stopPropagation()
+            handleSelect()
+          }}
+        />
         {/* タスク名表示 */}
         {isEditing ? (
           <Input
@@ -95,7 +121,9 @@ const TaskItem: React.FC<TaskItemProps> = ({
       <div className="flex items-center space-x-2">
         {/* 時間表示 */}
         <span
-          className={`text-primary-500 text-base font-medium ${isEditing ? 'opacity-50' : ''}`}
+          className={cn('text-base font-medium text-primary-500', {
+            'opacity-50': isEditing,
+          })}
         >
           {formatTime(task.elapsed_time)}
         </span>
