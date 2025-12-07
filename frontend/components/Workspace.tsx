@@ -189,8 +189,9 @@ const Workspace: React.FC = () => {
             let tasks =
               category.tasks?.filter((t) => t.id !== updatedTask.id) || []
             let completed_tasks =
-              category.completed_tasks?.filter((t) => t.id !== updatedTask.id) ||
-              []
+              category.completed_tasks?.filter(
+                (t) => t.id !== updatedTask.id,
+              ) || []
             let trash_tasks =
               category.trash_tasks?.filter((t) => t.id !== updatedTask.id) || []
 
@@ -250,7 +251,10 @@ const Workspace: React.FC = () => {
 
       const endpoint =
         currentTask.status === TASK_STATUS.DOING ? 'stop' : 'start'
-      const updatedTask = await patch<Task>(`/api/tasks/${taskId}/${endpoint}`, {})
+      const updatedTask = await patch<Task>(
+        `/api/tasks/${taskId}/${endpoint}`,
+        {},
+      )
 
       if (updatedTask) {
         handleTaskUpdate(updatedTask)

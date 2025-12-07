@@ -46,7 +46,7 @@ const CategoryList: React.FC<CategoryListProps> = ({
           onUpdateTaskStatus={onUpdateTaskStatus}
           selectedTaskId={selectedTaskId}
           onTaskSelect={onTaskSelect}
-  onToggleTimer={onToggleTimer}
+          onToggleTimer={onToggleTimer}
           isAnyTaskRunning={isAnyTaskRunning}
         />
       )}

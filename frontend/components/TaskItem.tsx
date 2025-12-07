@@ -95,7 +95,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
   return (
     <div
       className={cn(
-        'flex cursor-pointer items-center justify-between space-x-4 p-1 hover:bg-primary-50',
+        'hover:bg-primary-50 flex cursor-pointer items-center justify-between space-x-4 p-1',
         {
           'bg-primary-100': isSelected,
           'cursor-not-allowed opacity-60':
@@ -110,9 +110,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
         {/* play_arrow アイコンボタン */}
         <IconButton
           iconName={isRunning ? 'pause' : 'play_arrow'}
-          disabled={
-            isEditing || (isAnyTaskRunning && !isRunning && !isEditing)
-          }
+          disabled={isEditing || (isAnyTaskRunning && !isRunning && !isEditing)}
           onClick={handlePlayClick}
         />
         {/* タスク名表示 */}
@@ -138,7 +136,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
       <div className="flex items-center space-x-2">
         {/* 時間表示 */}
         <span
-          className={cn('text-base font-medium text-primary-500', {
+          className={cn('text-primary-500 text-base font-medium', {
             'opacity-50': isEditing,
           })}
         >

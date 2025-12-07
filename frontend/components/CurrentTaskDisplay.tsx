@@ -19,7 +19,7 @@ const CurrentTaskDisplay: React.FC<CurrentTaskDisplayProps> = ({
 
   return (
     <div className="bg-muted p-4">
-      <p className="text-sm text-muted-foreground">{categoryName}</p>
+      <p className="text-muted-foreground text-sm">{categoryName}</p>
       <p className="ml-4 text-lg font-bold">{taskTitle}</p>
     </div>
   )

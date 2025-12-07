@@ -36,7 +36,7 @@ const CompletedTaskItem: React.FC<CompletedTaskItemProps> = ({
   return (
     <div
       className={cn(
-        'flex cursor-pointer items-center justify-between p-1 hover:bg-primary-50',
+        'hover:bg-primary-50 flex cursor-pointer items-center justify-between p-1',
         {
           'bg-primary-100': isSelected,
           'cursor-not-allowed opacity-60': isAnyTaskRunning,

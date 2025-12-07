@@ -243,7 +243,6 @@ describe('Workspace', () => {
     // アコーディオンを開く
     await userEvent.click(screen.getByText('完了'))
 
-
     await screen.findByText('設計')
   })
 })
