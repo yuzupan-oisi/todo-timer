@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { Button } from '@/components/ui/button'
+import { IconButton } from '@/components/ui/icon-button'
 
 type TimerControlsProps = {
   timerState: 'idle' | 'running' | 'paused'
@@ -19,32 +19,29 @@ const TimerControls: React.FC<TimerControlsProps> = ({
   return (
     <div className="flex items-center justify-center gap-4">
       {timerState === 'running' ? (
-        <Button
+        <IconButton
+          iconName="pause"
+          iconSize="lg"
           onClick={onStop}
           variant="outline"
-          className="w-24"
           aria-label="Stop timer"
-        >
-          停止
-        </Button>
+        />
       ) : (
-        <Button
+        <IconButton
+          iconName="play_arrow"
+          iconSize="lg"
           onClick={onStart}
           variant="default"
-          className="w-24"
           aria-label="Start timer"
-        >
-          開始
-        </Button>
+        />
       )}
-      <Button
+      <IconButton
+        iconName="check"
+        iconSize="lg"
         onClick={onComplete}
         variant="secondary"
-        className="w-24"
         aria-label="Complete task"
-      >
-        完了
-      </Button>
+      />
     </div>
   )
 }

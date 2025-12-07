@@ -1,51 +1,107 @@
 'use client'
 
 import React from 'react'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
+import { IconButton } from '@/components/ui/icon-button'
+
+type TimePartProps = {
+  value: string
+  onIncrement: () => void
+  onDecrement: () => void
+  isDisabled: boolean
+}
+
+const TimePart: React.FC<TimePartProps> = ({
+  value,
+  onIncrement,
+  onDecrement,
+  isDisabled,
+}) => (
+  <div className="flex flex-col items-center gap-1">
+    <IconButton
+      iconName="keyboard_arrow_up"
+      className="z-10 w-full"
+      onClick={onIncrement}
+      disabled={isDisabled}
+      aria-label="Increment time"
+    />
+    <span className="text-6xl font-bold tabular-nums">{value}</span>
+    <IconButton
+      iconName="keyboard_arrow_down"
+      className="z-10 w-full"
+      onClick={onDecrement}
+      disabled={isDisabled}
+      aria-label="Decrement time"
+    />
+  </div>
+)
+
+const Colon = () => (
+  <div className="flex flex-col items-center justify-center px-2">
+    <div className="h-10" /> {/* Adjusted for IconButton height */}
+    <span className="text-6xl font-bold">:</span>
+    <div className="h-10" /> {/* Adjusted for IconButton height */}
+  </div>
+)
 
 type TimerDisplayProps = {
   elapsedTime: number
   timerState: 'idle' | 'running' | 'paused'
-  manualInput: string
-  onManualTimeChange: (event: React.ChangeEvent<HTMLInputElement>) => void
-  onManualTimeSubmit: () => void
-}
-
-// 秒を HH:MM:SS 形式にフォーマットするヘルパー関数
-const formatTime = (totalSeconds: number) => {
-  const hours = Math.floor(totalSeconds / 3600)
-  const minutes = Math.floor((totalSeconds % 3600) / 60)
-  const seconds = totalSeconds % 60
-  return [hours, minutes, seconds]
-    .map((val) => val.toString().padStart(2, '0'))
-    .join(':')
+  onTimeAdjust: (newElapsedTime: number) => void // 新しいProp
 }
 
 const TimerDisplay: React.FC<TimerDisplayProps> = ({
   elapsedTime,
   timerState,
-  manualInput,
-  onManualTimeChange,
-  onManualTimeSubmit,
+  onTimeAdjust,
 }) => {
+  const hours = Math.floor(elapsedTime / 3600)
+  const minutes = Math.floor((elapsedTime % 3600) / 60)
+  const seconds = elapsedTime % 60
+
+  const handleHourChange = (amount: number) => {
+    let newHours = hours + amount
+    if (newHours < 0) newHours = 0
+    onTimeAdjust(newHours * 3600 + minutes * 60 + seconds)
+  }
+
+  const handleMinuteChange = (amount: number) => {
+    let newMinutes = minutes + amount
+    let newElapsedTime = hours * 3600 + newMinutes * 60 + seconds
+    if (newElapsedTime < 0) newElapsedTime = 0
+    onTimeAdjust(newElapsedTime)
+  }
+
+  const handleSecondChange = (amount: number) => {
+    let newSeconds = seconds + amount
+    let newElapsedTime = hours * 3600 + minutes * 60 + newSeconds
+    if (newElapsedTime < 0) newElapsedTime = 0
+    onTimeAdjust(newElapsedTime)
+  }
+
+  const isAdjustDisabled = timerState === 'running'
+
   return (
-    <div className="flex flex-col items-center justify-center space-y-4 rounded-lg bg-muted p-6">
-      <div className="text-6xl font-bold tracking-tighter">
-        {formatTime(elapsedTime)}
-      </div>
-      {timerState !== 'running' && (
-        <div className="flex w-full max-w-sm items-center space-x-2">
-          <Input
-            type="text"
-            placeholder="例: 1:25:00"
-            value={manualInput}
-            onChange={onManualTimeChange}
-            className="flex-1"
-          />
-          <Button onClick={onManualTimeSubmit}>更新</Button>
-        </div>
-      )}
+    <div className="border-border flex items-center justify-center rounded-lg border bg-muted p-2">
+      <TimePart
+        value={hours.toString().padStart(2, '0')}
+        onIncrement={() => handleHourChange(1)}
+        onDecrement={() => handleHourChange(-1)}
+        isDisabled={isAdjustDisabled}
+      />
+      <Colon />
+      <TimePart
+        value={minutes.toString().padStart(2, '0')}
+        onIncrement={() => handleMinuteChange(1)}
+        onDecrement={() => handleMinuteChange(-1)}
+        isDisabled={isAdjustDisabled}
+      />
+      <Colon />
+      <TimePart
+        value={seconds.toString().padStart(2, '0')}
+        onIncrement={() => handleSecondChange(1)}
+        onDecrement={() => handleSecondChange(-1)}
+        isDisabled={isAdjustDisabled}
+      />
     </div>
   )
 }

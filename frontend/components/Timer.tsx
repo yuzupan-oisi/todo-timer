@@ -15,23 +15,6 @@ type TimerProps = {
 
 type TimerState = 'idle' | 'running' | 'paused'
 
-// 秒数を "HH:MM:SS" 形式の文字列から合計秒数に変換する
-const parseTimeToSeconds = (timeStr: string): number => {
-  const parts = timeStr.split(':').map(Number)
-  let seconds = 0
-  if (parts.length === 3) {
-    // HH:MM:SS
-    seconds = parts[0] * 3600 + parts[1] * 60 + parts[2]
-  } else if (parts.length === 2) {
-    // MM:SS
-    seconds = parts[0] * 60 + parts[1]
-  } else if (parts.length === 1) {
-    // SS
-    seconds = parts[0]
-  }
-  return isNaN(seconds) ? 0 : seconds
-}
-
 const Timer: React.FC<TimerProps> = ({
   selectedTask,
   onTaskUpdate,
@@ -40,7 +23,6 @@ const Timer: React.FC<TimerProps> = ({
   const { patch, put, error } = useApi()
   const [timerState, setTimerState] = useState<TimerState>('idle')
   const [elapsedTime, setElapsedTime] = useState(0)
-  const [manualInput, setManualInput] = useState('')
 
   // selectedTaskが変更されたときの処理
   useEffect(() => {
@@ -107,18 +89,20 @@ const Timer: React.FC<TimerProps> = ({
     handleApiCall(patch(`/api/tasks/${selectedTask.id}/complete`, {}))
   }, [selectedTask, handleApiCall, patch])
 
-  const handleManualTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setManualInput(e.target.value)
-  }
-
-  const handleManualTimeSubmit = useCallback(() => {
-    if (!selectedTask) return
-    const total_duration_seconds = parseTimeToSeconds(manualInput)
-    handleApiCall(
-      put(`/api/tasks/${selectedTask.id}/duration`, { total_duration_seconds }),
-    )
-    setManualInput('')
-  }, [selectedTask, manualInput, handleApiCall, put])
+  const handleTimeAdjust = useCallback(
+    (newElapsedTime: number) => {
+      if (!selectedTask) return
+      // APIを呼び出して永続化
+      handleApiCall(
+        put(`/api/tasks/${selectedTask.id}/duration`, {
+          total_duration_seconds: newElapsedTime,
+        }),
+      )
+      // UIに即時反映
+      setElapsedTime(newElapsedTime)
+    },
+    [selectedTask, handleApiCall, put],
+  )
 
   return (
     <div className="space-y-4">
@@ -126,9 +110,7 @@ const Timer: React.FC<TimerProps> = ({
       <TimerDisplay
         elapsedTime={elapsedTime}
         timerState={timerState}
-        manualInput={manualInput}
-        onManualTimeChange={handleManualTimeChange}
-        onManualTimeSubmit={handleManualTimeSubmit}
+        onTimeAdjust={handleTimeAdjust}
       />
       <TimerControls
         timerState={timerState}
