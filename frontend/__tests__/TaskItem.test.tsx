@@ -19,7 +19,7 @@ describe('TaskItem', () => {
       elapsed_time: 3600, // 1 hour
     }
 
-    render(<TaskItem task={task} />)
+    render(<TaskItem task={task} isSelected={false} onSelect={jest.fn()} />)
 
     expect(screen.getByText('テストタスク')).toBeInTheDocument()
     expect(screen.getByText('01:00')).toBeInTheDocument()
@@ -45,6 +45,8 @@ describe('TaskItem', () => {
           isEditing={true}
           onCreate={jest.fn()}
           onCancel={jest.fn()}
+          isSelected={false}
+          onSelect={jest.fn()}
         />,
       )
       expect(screen.getByRole('textbox')).toBeInTheDocument()
@@ -58,6 +60,8 @@ describe('TaskItem', () => {
           isEditing={true}
           onCreate={onCreateMock}
           onCancel={jest.fn()}
+          isSelected={false}
+          onSelect={jest.fn()}
         />,
       )
       const input = screen.getByRole('textbox')
@@ -74,6 +78,8 @@ describe('TaskItem', () => {
           isEditing={true}
           onCreate={jest.fn()}
           onCancel={onCancelMock}
+          isSelected={false}
+          onSelect={jest.fn()}
         />,
       )
       const input = screen.getByRole('textbox')
@@ -89,6 +95,8 @@ describe('TaskItem', () => {
           isEditing={true}
           onCreate={onCreateMock}
           onCancel={jest.fn()}
+          isSelected={false}
+          onSelect={jest.fn()}
         />,
       )
       const input = screen.getByRole('textbox')
@@ -106,6 +114,8 @@ describe('TaskItem', () => {
           isEditing={true}
           onCreate={onCreateMock}
           onCancel={onCancelMock}
+          isSelected={false}
+          onSelect={jest.fn()}
         />,
       )
       const input = screen.getByRole('textbox')
@@ -133,7 +143,14 @@ describe('TaskItem', () => {
     }
     const onUpdateTaskStatusMock = jest.fn()
 
-    render(<TaskItem task={task} onUpdateTaskStatus={onUpdateTaskStatusMock} />)
+    render(
+      <TaskItem
+        task={task}
+        onUpdateTaskStatus={onUpdateTaskStatusMock}
+        isSelected={false}
+        onSelect={jest.fn()}
+      />,
+    )
 
     // more_vertボタンをクリックしてメニューを開く
     await userEvent.click(screen.getByLabelText('タスクオプション'))
@@ -161,7 +178,14 @@ describe('TaskItem', () => {
     }
     const onUpdateTaskStatusMock = jest.fn()
 
-    render(<TaskItem task={task} onUpdateTaskStatus={onUpdateTaskStatusMock} />)
+    render(
+      <TaskItem
+        task={task}
+        onUpdateTaskStatus={onUpdateTaskStatusMock}
+        isSelected={false}
+        onSelect={jest.fn()}
+      />,
+    )
 
     // more_vertボタンをクリックしてメニューを開く
     await userEvent.click(screen.getByLabelText('タスクオプション'))

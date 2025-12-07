@@ -16,7 +16,7 @@ const mockTask: Task = {
 
 describe('CompletedTaskItem', () => {
   it('タスク情報（タスク名、実施時間）が正しく表示される', () => {
-    render(<CompletedTaskItem task={mockTask} onUpdateTaskStatus={jest.fn()} />)
+    render(<CompletedTaskItem task={mockTask} onUpdateTaskStatus={jest.fn()} isSelected={false} onSelect={jest.fn()} isAnyTaskRunning={false} />)
 
     expect(screen.getByText('完了タスク')).toBeInTheDocument()
     expect(screen.getByText('00:30')).toBeInTheDocument()
@@ -28,6 +28,9 @@ describe('CompletedTaskItem', () => {
       <CompletedTaskItem
         task={mockTask}
         onUpdateTaskStatus={onUpdateTaskStatusMock}
+        isSelected={false}
+        onSelect={jest.fn()}
+        isAnyTaskRunning={false}
       />,
     )
 

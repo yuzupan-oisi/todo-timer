@@ -17,7 +17,7 @@ const mockTask: Task = {
 
 describe('TrashItem', () => {
   it('タスク情報（タスク名、実施時間）が正しく表示される', () => {
-    render(<TrashItem task={mockTask} onUpdateTaskStatus={jest.fn()} />)
+    render(<TrashItem task={mockTask} onUpdateTaskStatus={jest.fn()} isSelected={false} onSelect={jest.fn()} isAnyTaskRunning={false} />)
 
     expect(screen.getByText('削除済みタスク')).toBeInTheDocument()
     expect(screen.getByText('00:30')).toBeInTheDocument()
@@ -26,7 +26,13 @@ describe('TrashItem', () => {
   it('「タスクを元に戻す」アイコンボタンをクリックするとonUpdateTaskStatusが呼ばれる', async () => {
     const onUpdateTaskStatusMock = jest.fn()
     render(
-      <TrashItem task={mockTask} onUpdateTaskStatus={onUpdateTaskStatusMock} />,
+      <TrashItem
+        task={mockTask}
+        onUpdateTaskStatus={onUpdateTaskStatusMock}
+        isSelected={false}
+        onSelect={jest.fn()}
+        isAnyTaskRunning={false}
+      />,
     )
 
     // ホバーしてundoアイコンを表示させる

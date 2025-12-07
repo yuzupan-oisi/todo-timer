@@ -59,6 +59,10 @@ describe('CategoryItem', () => {
         category={mockCategory}
         onCreateTask={jest.fn()}
         onUpdateTaskStatus={jest.fn()}
+        onTaskSelect={jest.fn()}
+        onToggleTimer={jest.fn()}
+        selectedTaskId={null}
+        isAnyTaskRunning={false}
       />,
     )
 
@@ -94,6 +98,10 @@ describe('CategoryItem', () => {
           onCancel={jest.fn()}
           onCreateTask={jest.fn()}
           onUpdateTaskStatus={jest.fn()}
+          onTaskSelect={jest.fn()}
+          onToggleTimer={jest.fn()}
+          selectedTaskId={null}
+          isAnyTaskRunning={false}
         />,
       )
       expect(screen.getByRole('textbox')).toBeInTheDocument()
@@ -109,6 +117,10 @@ describe('CategoryItem', () => {
           onCancel={jest.fn()}
           onCreateTask={jest.fn()}
           onUpdateTaskStatus={jest.fn()}
+          onTaskSelect={jest.fn()}
+          onToggleTimer={jest.fn()}
+          selectedTaskId={null}
+          isAnyTaskRunning={false}
         />,
       )
       const input = screen.getByRole('textbox')
@@ -127,6 +139,10 @@ describe('CategoryItem', () => {
           onCancel={onCancelMock}
           onCreateTask={jest.fn()}
           onUpdateTaskStatus={jest.fn()}
+          onTaskSelect={jest.fn()}
+          onToggleTimer={jest.fn()}
+          selectedTaskId={null}
+          isAnyTaskRunning={false}
         />,
       )
       const input = screen.getByRole('textbox')
@@ -144,6 +160,10 @@ describe('CategoryItem', () => {
           onCancel={jest.fn()}
           onCreateTask={jest.fn()}
           onUpdateTaskStatus={jest.fn()}
+          onTaskSelect={jest.fn()}
+          onToggleTimer={jest.fn()}
+          selectedTaskId={null}
+          isAnyTaskRunning={false}
         />,
       )
       const input = screen.getByRole('textbox')
@@ -163,6 +183,10 @@ describe('CategoryItem', () => {
           onCancel={onCancelMock}
           onCreateTask={jest.fn()}
           onUpdateTaskStatus={jest.fn()}
+          onTaskSelect={jest.fn()}
+          onToggleTimer={jest.fn()}
+          selectedTaskId={null}
+          isAnyTaskRunning={false}
         />,
       )
       const input = screen.getByRole('textbox')
