@@ -8,6 +8,7 @@ type TimerControlsProps = {
   onStart: () => void
   onStop: () => void
   onComplete: () => void
+  isTaskSelected: boolean
 }
 
 const TimerControls: React.FC<TimerControlsProps> = ({
@@ -15,6 +16,7 @@ const TimerControls: React.FC<TimerControlsProps> = ({
   onStart,
   onStop,
   onComplete,
+  isTaskSelected,
 }) => {
   return (
     <div className="flex items-center justify-center gap-4">
@@ -23,8 +25,9 @@ const TimerControls: React.FC<TimerControlsProps> = ({
           iconName="pause"
           iconSize="lg"
           onClick={onStop}
-          variant="outline"
+          variant="default"
           aria-label="Stop timer"
+          disabled={!isTaskSelected}
         />
       ) : (
         <IconButton
@@ -33,14 +36,16 @@ const TimerControls: React.FC<TimerControlsProps> = ({
           onClick={onStart}
           variant="default"
           aria-label="Start timer"
+          disabled={!isTaskSelected}
         />
       )}
       <IconButton
         iconName="check"
         iconSize="lg"
         onClick={onComplete}
-        variant="secondary"
+        variant="default"
         aria-label="Complete task"
+        disabled={!isTaskSelected}
       />
     </div>
   )

@@ -30,7 +30,7 @@ class Task(TaskBase):
 
 # TimeLog Schemas
 class TimeLogBase(BaseModel):
-    duration_seconds: int = Field(ge=0)
+    duration_seconds: int
     memo: Optional[str] = Field(None, max_length=255)
 
 

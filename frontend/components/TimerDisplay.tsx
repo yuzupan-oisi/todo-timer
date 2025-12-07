@@ -81,7 +81,7 @@ const TimerDisplay: React.FC<TimerDisplayProps> = ({
   const isAdjustDisabled = timerState === 'running'
 
   return (
-    <div className="border-border flex items-center justify-center rounded-lg border bg-muted p-2">
+    <div className="border-border flex items-center justify-center border bg-muted p-2">
       <TimePart
         value={hours.toString().padStart(2, '0')}
         onIncrement={() => handleHourChange(1)}

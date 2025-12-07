@@ -197,8 +197,12 @@ const Workspace: React.FC = () => {
           return category
         }),
       )
+
+      if (updatedTask.status === TASK_STATUS.COMPLETED && updatedTask.id === selectedTaskId) {
+        setSelectedTaskId(null)
+      }
     },
-    [],
+    [selectedTaskId, setSelectedTaskId],
   )
 
   const handleUpdateTaskStatus = useCallback(

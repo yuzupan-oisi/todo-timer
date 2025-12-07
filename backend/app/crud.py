@@ -368,6 +368,7 @@ def adjust_task_time(
     """
     タスクの計測時間を手動で調整します。
     新しい手動タイムログエントリを作成します。
+    合計経過時間が負にならないように調整します。
     """
     task = (
         db.query(models.Task)
@@ -377,6 +378,17 @@ def adjust_task_time(
     )
     if not task:
         raise exceptions.ResourceNotFound(f"Task with id {task_id} not found")
+
+    # 現在の合計時間を計算
+    current_total_seconds = sum(log.duration_seconds for log in task.time_logs)
+
+    # 変更後の合計時間が負になる場合は、変更量を調整して0にする
+    if current_total_seconds + duration_seconds_change < 0:
+        duration_seconds_change = -current_total_seconds
+
+    # 変更量が0の場合は、ログを作成する必要はない
+    if duration_seconds_change == 0:
+        return task
 
     # 新しい手動タイムログエントリを作成
     new_time_log = models.TimeLog(

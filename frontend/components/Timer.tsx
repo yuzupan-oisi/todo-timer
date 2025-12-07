@@ -6,6 +6,7 @@ import { useApi } from '@/hooks/use-api'
 import TimerDisplay from './TimerDisplay'
 import TimerControls from './TimerControls'
 import CurrentTaskDisplay from './CurrentTaskDisplay'
+import { cn } from '@/lib/utils'
 
 type TimerProps = {
   selectedTask: Task | null
@@ -20,14 +21,16 @@ const Timer: React.FC<TimerProps> = ({
   onTaskUpdate,
   categories,
 }) => {
-  const { patch, put, error } = useApi()
+  const { patch, error } = useApi()
   const [timerState, setTimerState] = useState<TimerState>('idle')
-  const [elapsedTime, setElapsedTime] = useState(0)
+  const [elapsedTime, setElapsedTime] = useState(0) // DBと同期している時間
+  const [displayTime, setDisplayTime] = useState(0) // UI表示用の時間
 
-  // selectedTaskが変更されたときの処理
+  // selectedTaskが変更されたら、elapsedTime と displayTime をリセット
   useEffect(() => {
     if (selectedTask) {
       setElapsedTime(selectedTask.elapsed_time)
+      setDisplayTime(selectedTask.elapsed_time)
       switch (selectedTask.status) {
         case TASK_STATUS.DOING:
           setTimerState('running')
@@ -42,21 +45,21 @@ const Timer: React.FC<TimerProps> = ({
     } else {
       setTimerState('idle')
       setElapsedTime(0)
+      setDisplayTime(0)
     }
   }, [selectedTask])
 
-  // タイマーの実行処理
+  // タイマー実行中は elapsedTime と displayTime の両方を更新
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null
     if (timerState === 'running') {
       interval = setInterval(() => {
         setElapsedTime((prev) => prev + 1)
+        setDisplayTime((prev) => prev + 1) // 表示も同期させる
       }, 1000)
     }
     return () => {
-      if (interval) {
-        clearInterval(interval)
-      }
+      if (interval) clearInterval(interval)
     }
   }, [timerState])
 
@@ -85,38 +88,51 @@ const Timer: React.FC<TimerProps> = ({
     handleApiCall(patch(`/api/tasks/${selectedTask.id}/complete`, {}))
   }, [selectedTask, handleApiCall, patch])
 
-  const handleTimeAdjust = useCallback(
-    (newElapsedTime: number) => {
-      if (!selectedTask) return
+  // UIからの時間変更は displayTime のみ更新
+  const handleDisplayTimeChange = (newTime: number) => {
+    // タイマー実行中は調整不可
+    if (timerState === 'running') return
+    setDisplayTime(newTime)
+  }
 
-      const durationChange = newElapsedTime - selectedTask.elapsed_time
-      if (durationChange === 0) return
+  // displayTime の変更をデバウンスしてAPIを呼び出す
+  useEffect(() => {
+    // 最初のレンダリング時や、値がDBと同期しているときは何もしない
+    if (!selectedTask || displayTime === selectedTask.elapsed_time) {
+      return
+    }
 
-      // APIを呼び出して永続化
-      handleApiCall(
-        patch(`/api/tasks/${selectedTask.id}/adjust_time`, {
-          duration_seconds_change: durationChange,
-        }),
-      )
-      // UIに即時反映
-      setElapsedTime(newElapsedTime)
-    },
-    [selectedTask, handleApiCall, patch],
-  )
+    const handler = setTimeout(() => {
+      const durationChange = displayTime - selectedTask.elapsed_time
+
+      if (durationChange !== 0) {
+        handleApiCall(
+          patch(`/api/tasks/${selectedTask.id}/adjust_time`, {
+            duration_seconds_change: durationChange,
+          }),
+        )
+      }
+    }, 1000) // 1秒のデバウンス
+
+    return () => {
+      clearTimeout(handler)
+    }
+  }, [displayTime, selectedTask, handleApiCall, patch])
 
   return (
-    <div className="space-y-4">
+    <div className={cn('space-y-4', { 'opacity-50': !selectedTask })}>
       <CurrentTaskDisplay task={selectedTask} categories={categories} />
       <TimerDisplay
-        elapsedTime={elapsedTime}
+        elapsedTime={displayTime}
         timerState={timerState}
-        onTimeAdjust={handleTimeAdjust}
+        onTimeAdjust={handleDisplayTimeChange}
       />
       <TimerControls
         timerState={timerState}
         onStart={handleStartTimer}
         onStop={handleStopTimer}
         onComplete={handleCompleteTimer}
+        isTaskSelected={!!selectedTask}
       />
     </div>
   )
