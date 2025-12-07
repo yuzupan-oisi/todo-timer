@@ -12,6 +12,7 @@ interface CategoryPanelProps {
   categories: Category[]
   pendingCategory: { id: string } | null
   selectedTaskId: number | null
+  isAnyTaskRunning: boolean
   onAddNewCategory: () => void
   onCategoryCreate: (name: string) => Promise<void>
   onCancelCreateCategory: () => void
@@ -21,18 +22,21 @@ interface CategoryPanelProps {
     newStatus: Task['status'],
   ) => Promise<void>
   onTaskSelect: (taskId: number) => void
+  onToggleTimer: (taskId: number) => void
 }
 
 const CategoryPanel: React.FC<CategoryPanelProps> = ({
   categories,
   pendingCategory,
   selectedTaskId,
+  isAnyTaskRunning,
   onAddNewCategory,
   onCategoryCreate,
   onCancelCreateCategory,
   onCreateTask,
   onUpdateTaskStatus,
   onTaskSelect,
+  onToggleTimer,
 }) => (
   <div className="bg-theme-background border-border grow overflow-y-auto border-r">
     <div className="flex items-start gap-2 p-4">
@@ -40,16 +44,19 @@ const CategoryPanel: React.FC<CategoryPanelProps> = ({
         iconName="library_add"
         className="mt-2"
         onClick={onAddNewCategory}
+        disabled={isAnyTaskRunning}
       />
       <CategoryList
         categories={categories}
         pendingCategory={pendingCategory}
         selectedTaskId={selectedTaskId}
+        isAnyTaskRunning={isAnyTaskRunning}
         onCategoryCreate={onCategoryCreate}
         onCancelCreate={onCancelCreateCategory}
         onCreateTask={onCreateTask}
         onUpdateTaskStatus={onUpdateTaskStatus}
         onTaskSelect={onTaskSelect}
+        onToggleTimer={onToggleTimer}
       />
     </div>
   </div>
@@ -57,15 +64,36 @@ const CategoryPanel: React.FC<CategoryPanelProps> = ({
 
 const Workspace: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([])
-  const { isLoading, error, get, post, updateTaskStatus, setError } = useApi()
+  const { isLoading, error, get, post, patch, updateTaskStatus, setError } =
+    useApi()
   const [pendingCategory, setPendingCategory] = useState<{ id: string } | null>(
     null,
   )
   const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null)
 
-  const handleTaskSelect = useCallback((taskId: number) => {
-    setSelectedTaskId((prev) => (prev === taskId ? null : taskId))
-  }, [])
+  const isAnyTaskRunning = useMemo(() => {
+    return categories.some((category) =>
+      category.tasks.some((task) => task.status === TASK_STATUS.DOING),
+    )
+  }, [categories])
+
+  const handleTaskSelect = useCallback(
+    (taskId: number) => {
+      // 他のタスクが実行中の場合は、新しいタスクを選択させない
+      // ただし、すでに選択されているタスクの選択を解除することは許可する
+      const taskToSelect = categories
+        .flatMap((c) => c.tasks)
+        .find((t) => t.id === taskId)
+      if (isAnyTaskRunning && selectedTaskId !== taskId) {
+        // 実行中のタスク自体は選択できるようにする
+        if (taskToSelect?.status !== TASK_STATUS.DOING) {
+          return
+        }
+      }
+      setSelectedTaskId((prev) => (prev === taskId ? null : taskId))
+    },
+    [isAnyTaskRunning, categories, selectedTaskId],
+  )
 
   const selectedTask = useMemo(() => {
     if (!selectedTaskId) return null
@@ -158,9 +186,11 @@ const Workspace: React.FC = () => {
             category.trash_tasks?.some((t) => t.id === updatedTask.id)
 
           if (isSourceOrTargetCategory) {
-            let tasks = category.tasks?.filter((t) => t.id !== updatedTask.id) || []
+            let tasks =
+              category.tasks?.filter((t) => t.id !== updatedTask.id) || []
             let completed_tasks =
-              category.completed_tasks?.filter((t) => t.id !== updatedTask.id) || []
+              category.completed_tasks?.filter((t) => t.id !== updatedTask.id) ||
+              []
             let trash_tasks =
               category.trash_tasks?.filter((t) => t.id !== updatedTask.id) || []
 
@@ -179,18 +209,15 @@ const Workspace: React.FC = () => {
                   break
               }
             }
-            
+
             return {
               ...category,
               tasks,
               completed_tasks,
               trash_tasks,
               total_task_count:
-                tasks.length +
-                completed_tasks.length +
-                trash_tasks.length,
-              untrashed_task_count:
-                tasks.length + completed_tasks.length,
+                tasks.length + completed_tasks.length + trash_tasks.length,
+              untrashed_task_count: tasks.length + completed_tasks.length,
               completed_task_count: completed_tasks.length,
             }
           }
@@ -198,11 +225,39 @@ const Workspace: React.FC = () => {
         }),
       )
 
-      if (updatedTask.status === TASK_STATUS.COMPLETED && updatedTask.id === selectedTaskId) {
+      if (
+        updatedTask.status === TASK_STATUS.COMPLETED &&
+        updatedTask.id === selectedTaskId
+      ) {
         setSelectedTaskId(null)
       }
     },
     [selectedTaskId, setSelectedTaskId],
+  )
+
+  const handleToggleTimer = useCallback(
+    async (taskId: number) => {
+      let currentTask: Task | null = null
+      for (const category of categories) {
+        const task = category.tasks.find((t) => t.id === taskId)
+        if (task) {
+          currentTask = task
+          break
+        }
+      }
+
+      if (!currentTask) return
+
+      const endpoint =
+        currentTask.status === TASK_STATUS.DOING ? 'stop' : 'start'
+      const updatedTask = await patch<Task>(`/api/tasks/${taskId}/${endpoint}`, {})
+
+      if (updatedTask) {
+        handleTaskUpdate(updatedTask)
+        setSelectedTaskId(taskId)
+      }
+    },
+    [categories, patch, handleTaskUpdate],
   )
 
   const handleUpdateTaskStatus = useCallback(
@@ -224,12 +279,14 @@ const Workspace: React.FC = () => {
           categories={categories}
           pendingCategory={pendingCategory}
           selectedTaskId={selectedTaskId}
+          isAnyTaskRunning={isAnyTaskRunning}
           onAddNewCategory={handleAddNewCategory}
           onCategoryCreate={handleCreateCategory}
           onCancelCreateCategory={handleCancelCreateCategory}
           onCreateTask={handleCreateTask}
           onUpdateTaskStatus={handleUpdateTaskStatus}
           onTaskSelect={handleTaskSelect}
+          onToggleTimer={handleToggleTimer}
         />
         <div className="bg-side-panel-background w-[400px] shrink-0 space-y-4 overflow-y-auto p-4">
           <Timer

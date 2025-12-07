@@ -10,11 +10,17 @@ interface CompletedTaskListProps {
     taskId: number,
     newStatus: Task['status'],
   ) => Promise<void>
+  onTaskSelect: (taskId: number) => void
+  selectedTaskId: number | null
+  isAnyTaskRunning: boolean
 }
 
 const CompletedTaskList: React.FC<CompletedTaskListProps> = ({
   tasks,
   onUpdateTaskStatus,
+  onTaskSelect,
+  selectedTaskId,
+  isAnyTaskRunning,
 }) => {
   return (
     <div className="mb-2">
@@ -23,6 +29,9 @@ const CompletedTaskList: React.FC<CompletedTaskListProps> = ({
           key={task.id}
           task={task}
           onUpdateTaskStatus={onUpdateTaskStatus}
+          isSelected={task.id === selectedTaskId}
+          onSelect={onTaskSelect}
+          isAnyTaskRunning={isAnyTaskRunning}
         />
       ))}
     </div>

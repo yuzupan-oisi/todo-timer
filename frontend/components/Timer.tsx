@@ -97,8 +97,12 @@ const Timer: React.FC<TimerProps> = ({
 
   // displayTime の変更をデバウンスしてAPIを呼び出す
   useEffect(() => {
-    // 最初のレンダリング時や、値がDBと同期しているときは何もしない
-    if (!selectedTask || displayTime === selectedTask.elapsed_time) {
+    // 最初のレンダリング時や、値がDBと同期しているとき、またはタイマー実行中はadjust_timeを呼ばない
+    if (
+      !selectedTask ||
+      displayTime === selectedTask.elapsed_time ||
+      timerState === 'running'
+    ) {
       return
     }
 
@@ -117,7 +121,7 @@ const Timer: React.FC<TimerProps> = ({
     return () => {
       clearTimeout(handler)
     }
-  }, [displayTime, selectedTask, handleApiCall, patch])
+  }, [displayTime, selectedTask, handleApiCall, patch, timerState])
 
   return (
     <div className={cn('space-y-4', { 'opacity-50': !selectedTask })}>

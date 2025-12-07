@@ -15,7 +15,9 @@ interface TaskListProps {
     newStatus: Task['status'],
   ) => Promise<void>
   onTaskSelect: (taskId: number) => void
+  onToggleTimer: (taskId: number) => void
   selectedTaskId: number | null
+  isAnyTaskRunning: boolean
 }
 
 const TaskList: React.FC<TaskListProps> = ({
@@ -26,7 +28,9 @@ const TaskList: React.FC<TaskListProps> = ({
   handleCancelCreateTask,
   onUpdateTaskStatus,
   onTaskSelect,
+  onToggleTimer,
   selectedTaskId,
+  isAnyTaskRunning,
 }) => {
   // TaskList 内で newPendingTask を生成する
   const defaultNewTask: Task = {
@@ -52,6 +56,8 @@ const TaskList: React.FC<TaskListProps> = ({
           onUpdateTaskStatus={onUpdateTaskStatus}
           isSelected={false}
           onSelect={() => {}}
+          onToggleTimer={onToggleTimer}
+          isAnyTaskRunning={isAnyTaskRunning}
         />
       )}
       {tasks.length === 0 && !isCreatingNewTask ? (
@@ -66,6 +72,8 @@ const TaskList: React.FC<TaskListProps> = ({
               onUpdateTaskStatus={onUpdateTaskStatus}
               isSelected={task.id === selectedTaskId}
               onSelect={onTaskSelect}
+              onToggleTimer={onToggleTimer}
+              isAnyTaskRunning={isAnyTaskRunning}
             />
           ))
       )}

@@ -10,9 +10,18 @@ interface TrashListProps {
     taskId: number,
     newStatus: Task['status'],
   ) => Promise<void>
+  onTaskSelect: (taskId: number) => void
+  selectedTaskId: number | null
+  isAnyTaskRunning: boolean
 }
 
-const TrashList: React.FC<TrashListProps> = ({ tasks, onUpdateTaskStatus }) => {
+const TrashList: React.FC<TrashListProps> = ({
+  tasks,
+  onUpdateTaskStatus,
+  onTaskSelect,
+  selectedTaskId,
+  isAnyTaskRunning,
+}) => {
   return (
     <div>
       {tasks.map((task) => (
@@ -20,6 +29,9 @@ const TrashList: React.FC<TrashListProps> = ({ tasks, onUpdateTaskStatus }) => {
           key={task.id}
           task={task}
           onUpdateTaskStatus={onUpdateTaskStatus}
+          isSelected={task.id === selectedTaskId}
+          onSelect={onTaskSelect}
+          isAnyTaskRunning={isAnyTaskRunning}
         />
       ))}
     </div>
