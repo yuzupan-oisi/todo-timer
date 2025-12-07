@@ -17,11 +17,15 @@ interface CompletedTaskSectionProps {
     taskId: number,
     newStatus: Task['status'],
   ) => Promise<void>
+  onTaskSelect: (taskId: number) => void
+  selectedTaskId: number | null
 }
 
 const CompletedTaskSection: React.FC<CompletedTaskSectionProps> = ({
   tasks,
   onUpdateTaskStatus,
+  onTaskSelect,
+  selectedTaskId,
 }) => {
   const [isOpen, setIsOpen] = useState(false)
 
@@ -49,6 +53,8 @@ const CompletedTaskSection: React.FC<CompletedTaskSectionProps> = ({
             <CompletedTaskList
               tasks={tasks}
               onUpdateTaskStatus={onUpdateTaskStatus}
+              onTaskSelect={onTaskSelect}
+              selectedTaskId={selectedTaskId}
             />
           </AccordionContent>
         </AccordionItem>

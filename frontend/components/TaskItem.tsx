@@ -71,7 +71,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
   }
 
   const handleSelect = () => {
-    if (!isEditing) {
+    if (!isEditing && onSelect) {
       onSelect(task.id)
     }
   }

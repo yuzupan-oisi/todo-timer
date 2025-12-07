@@ -20,6 +20,8 @@ interface CategoryItemProps {
     taskId: number,
     newStatus: Task['status'],
   ) => Promise<void>
+  onTaskSelect: (taskId: number) => void
+  selectedTaskId: number | null
 }
 
 const CategoryItem: React.FC<CategoryItemProps> = ({
@@ -29,6 +31,8 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
   onCancel,
   onCreateTask,
   onUpdateTaskStatus,
+  onTaskSelect,
+  selectedTaskId,
 }) => {
   const [inputValue, setInputValue] = useState(category.name)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -130,6 +134,8 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
         handleCreateTask={handleCreateTask}
         handleCancelCreateTask={handleCancelCreateTask}
         onUpdateTaskStatus={onUpdateTaskStatus} // 追加
+        onTaskSelect={onTaskSelect}
+        selectedTaskId={selectedTaskId}
       />
       {/* 完了タスクとゴミ箱タスクが0件でなければセクションを表示 */}
       {category.completed_tasks.length > 0 && (

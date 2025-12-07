@@ -66,12 +66,8 @@ const Timer: React.FC<TimerProps> = ({
       if (updatedTask) {
         onTaskUpdate(updatedTask)
       }
-      if (error) {
-        // TODO: Display error message to the user
-        console.error(error)
-      }
     },
-    [onTaskUpdate, error],
+    [onTaskUpdate],
   )
 
   const handleStartTimer = useCallback(() => {
@@ -92,16 +88,20 @@ const Timer: React.FC<TimerProps> = ({
   const handleTimeAdjust = useCallback(
     (newElapsedTime: number) => {
       if (!selectedTask) return
+
+      const durationChange = newElapsedTime - selectedTask.elapsed_time
+      if (durationChange === 0) return
+
       // APIを呼び出して永続化
       handleApiCall(
-        put(`/api/tasks/${selectedTask.id}/duration`, {
-          total_duration_seconds: newElapsedTime,
+        patch(`/api/tasks/${selectedTask.id}/adjust_time`, {
+          duration_seconds_change: durationChange,
         }),
       )
       // UIに即時反映
       setElapsedTime(newElapsedTime)
     },
-    [selectedTask, handleApiCall, put],
+    [selectedTask, handleApiCall, patch],
   )
 
   return (

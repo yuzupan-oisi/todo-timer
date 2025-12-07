@@ -8,6 +8,7 @@ import { DEFAULT_CATEGORY } from '../lib/types'
 interface CategoryListProps {
   categories: Category[]
   pendingCategory: { id: string } | null
+  selectedTaskId: number | null
   onCategoryCreate: (name: string) => Promise<void>
   onCancelCreate: () => void
   onCreateTask: (title: string, categoryId: number) => Promise<void>
@@ -15,15 +16,18 @@ interface CategoryListProps {
     taskId: number,
     newStatus: Task['status'],
   ) => Promise<void>
+  onTaskSelect: (taskId: number) => void
 }
 
 const CategoryList: React.FC<CategoryListProps> = ({
   categories,
   pendingCategory,
+  selectedTaskId,
   onCategoryCreate,
   onCancelCreate,
   onCreateTask,
   onUpdateTaskStatus,
+  onTaskSelect,
 }) => {
   return (
     <div className="flex items-start gap-2">
@@ -36,6 +40,8 @@ const CategoryList: React.FC<CategoryListProps> = ({
           onCancel={onCancelCreate}
           onCreateTask={onCreateTask}
           onUpdateTaskStatus={onUpdateTaskStatus}
+          selectedTaskId={selectedTaskId}
+          onTaskSelect={onTaskSelect}
         />
       )}
       {categories.length === 0 && !pendingCategory ? (
@@ -49,6 +55,8 @@ const CategoryList: React.FC<CategoryListProps> = ({
               category={category}
               onCreateTask={onCreateTask}
               onUpdateTaskStatus={onUpdateTaskStatus}
+              selectedTaskId={selectedTaskId}
+              onTaskSelect={onTaskSelect}
             />
           ))
       )}
