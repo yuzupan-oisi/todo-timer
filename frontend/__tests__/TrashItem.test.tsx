@@ -1,6 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import TrashItem from '@/components/TrashItem'
 import { Task } from '@/lib/types'
+import { cn } from '../lib/utils'
 
 const mockTask: Task = {
   id: 1,

@@ -4,7 +4,7 @@ import React, { useState } from 'react'
 import { IconButton } from '@/components/ui/icon-button'
 import type { Task, TaskStatus } from '@/lib/types'
 import { TASK_STATUS } from '@/lib/types'
-import { formatTime } from '@/lib/utils'
+import { formatTime, cn } from '@/lib/utils'
 
 interface TrashItemProps {
   task: Task

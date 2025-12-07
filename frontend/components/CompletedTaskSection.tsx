@@ -45,6 +45,7 @@ const CompletedTaskSection: React.FC<CompletedTaskSectionProps> = ({
       <Accordion
         type="single"
         collapsible
+        defaultValue="item-1" // ここを追加
         onValueChange={handleValueChange}
         disabled={isAnyTaskRunning}
       >

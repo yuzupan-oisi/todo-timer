@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import TrashList from '@/components/TrashList'
 import { Task } from '@/lib/types'
+import { cn } from '../lib/utils'
 
 const mockTasks: Task[] = [
   {
