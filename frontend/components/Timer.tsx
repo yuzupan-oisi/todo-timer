@@ -21,15 +21,13 @@ const Timer: React.FC<TimerProps> = ({
   onTaskUpdate,
   categories,
 }) => {
-  const { patch, error } = useApi()
+  const { patch } = useApi()
   const [timerState, setTimerState] = useState<TimerState>('idle')
-  const [elapsedTime, setElapsedTime] = useState(0) // DBと同期している時間
   const [displayTime, setDisplayTime] = useState(0) // UI表示用の時間
 
   // selectedTaskが変更されたら、elapsedTime と displayTime をリセット
   useEffect(() => {
     if (selectedTask) {
-      setElapsedTime(selectedTask.elapsed_time)
       setDisplayTime(selectedTask.elapsed_time)
       switch (selectedTask.status) {
         case TASK_STATUS.DOING:
@@ -44,7 +42,6 @@ const Timer: React.FC<TimerProps> = ({
       }
     } else {
       setTimerState('idle')
-      setElapsedTime(0)
       setDisplayTime(0)
     }
   }, [selectedTask])
@@ -54,7 +51,6 @@ const Timer: React.FC<TimerProps> = ({
     let interval: NodeJS.Timeout | null = null
     if (timerState === 'running') {
       interval = setInterval(() => {
-        setElapsedTime((prev) => prev + 1)
         setDisplayTime((prev) => prev + 1) // 表示も同期させる
       }, 1000)
     }

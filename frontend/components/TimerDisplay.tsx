@@ -65,14 +65,14 @@ const TimerDisplay: React.FC<TimerDisplayProps> = ({
   }
 
   const handleMinuteChange = (amount: number) => {
-    let newMinutes = minutes + amount
+    const newMinutes = minutes + amount
     let newElapsedTime = hours * 3600 + newMinutes * 60 + seconds
     if (newElapsedTime < 0) newElapsedTime = 0
     onTimeAdjust(newElapsedTime)
   }
 
   const handleSecondChange = (amount: number) => {
-    let newSeconds = seconds + amount
+    const newSeconds = seconds + amount
     let newElapsedTime = hours * 3600 + minutes * 60 + newSeconds
     if (newElapsedTime < 0) newElapsedTime = 0
     onTimeAdjust(newElapsedTime)

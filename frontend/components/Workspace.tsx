@@ -186,13 +186,13 @@ const Workspace: React.FC = () => {
             category.trash_tasks?.some((t) => t.id === updatedTask.id)
 
           if (isSourceOrTargetCategory) {
-            let tasks =
+            const tasks =
               category.tasks?.filter((t) => t.id !== updatedTask.id) || []
-            let completed_tasks =
+            const completed_tasks =
               category.completed_tasks?.filter(
                 (t) => t.id !== updatedTask.id,
               ) || []
-            let trash_tasks =
+            const trash_tasks =
               category.trash_tasks?.filter((t) => t.id !== updatedTask.id) || []
 
             if (category.id === updatedTask.category_id) {
