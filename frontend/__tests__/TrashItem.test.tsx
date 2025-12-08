@@ -1,6 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import TrashItem from '@/components/TrashItem'
 import { Task } from '@/lib/types'
+import { cn } from '../lib/utils'
 
 const mockTask: Task = {
   id: 1,
@@ -16,7 +17,15 @@ const mockTask: Task = {
 
 describe('TrashItem', () => {
   it('タスク情報（タスク名、実施時間）が正しく表示される', () => {
-    render(<TrashItem task={mockTask} onUpdateTaskStatus={jest.fn()} />)
+    render(
+      <TrashItem
+        task={mockTask}
+        onUpdateTaskStatus={jest.fn()}
+        isSelected={false}
+        onSelect={jest.fn()}
+        isAnyTaskRunning={false}
+      />,
+    )
 
     expect(screen.getByText('削除済みタスク')).toBeInTheDocument()
     expect(screen.getByText('00:30')).toBeInTheDocument()
@@ -25,7 +34,13 @@ describe('TrashItem', () => {
   it('「タスクを元に戻す」アイコンボタンをクリックするとonUpdateTaskStatusが呼ばれる', async () => {
     const onUpdateTaskStatusMock = jest.fn()
     render(
-      <TrashItem task={mockTask} onUpdateTaskStatus={onUpdateTaskStatusMock} />,
+      <TrashItem
+        task={mockTask}
+        onUpdateTaskStatus={onUpdateTaskStatusMock}
+        isSelected={false}
+        onSelect={jest.fn()}
+        isAnyTaskRunning={false}
+      />,
     )
 
     // ホバーしてundoアイコンを表示させる

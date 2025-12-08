@@ -17,11 +17,17 @@ interface CompletedTaskSectionProps {
     taskId: number,
     newStatus: Task['status'],
   ) => Promise<void>
+  onTaskSelect: (taskId: number) => void
+  selectedTaskId: number | null
+  isAnyTaskRunning: boolean
 }
 
 const CompletedTaskSection: React.FC<CompletedTaskSectionProps> = ({
   tasks,
   onUpdateTaskStatus,
+  onTaskSelect,
+  selectedTaskId,
+  isAnyTaskRunning,
 }) => {
   const [isOpen, setIsOpen] = useState(false)
 
@@ -36,7 +42,13 @@ const CompletedTaskSection: React.FC<CompletedTaskSectionProps> = ({
 
   return (
     <div className="px-2">
-      <Accordion type="single" collapsible onValueChange={handleValueChange}>
+      <Accordion
+        type="single"
+        collapsible
+        defaultValue="item-1" // ここを追加
+        onValueChange={handleValueChange}
+        disabled={isAnyTaskRunning}
+      >
         <AccordionItem value="item-1">
           <AccordionTrigger>
             <CompletedTaskHeader
@@ -49,6 +61,9 @@ const CompletedTaskSection: React.FC<CompletedTaskSectionProps> = ({
             <CompletedTaskList
               tasks={tasks}
               onUpdateTaskStatus={onUpdateTaskStatus}
+              onTaskSelect={onTaskSelect}
+              selectedTaskId={selectedTaskId}
+              isAnyTaskRunning={isAnyTaskRunning}
             />
           </AccordionContent>
         </AccordionItem>

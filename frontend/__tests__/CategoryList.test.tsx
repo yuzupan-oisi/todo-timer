@@ -44,6 +44,10 @@ describe('CategoryList', () => {
         onCancelCreate={jest.fn()}
         onCreateTask={jest.fn()}
         onUpdateTaskStatus={jest.fn()}
+        selectedTaskId={null}
+        isAnyTaskRunning={false}
+        onTaskSelect={jest.fn()}
+        onToggleTimer={jest.fn()}
       />,
     )
     expect(screen.getByText('仕事')).toBeInTheDocument()
@@ -60,6 +64,10 @@ describe('CategoryList', () => {
         onCancelCreate={jest.fn()}
         onCreateTask={jest.fn()}
         onUpdateTaskStatus={jest.fn()}
+        selectedTaskId={null}
+        isAnyTaskRunning={false}
+        onTaskSelect={jest.fn()}
+        onToggleTimer={jest.fn()}
       />,
     )
     expect(screen.getByText('カテゴリーがありません。')).toBeInTheDocument()

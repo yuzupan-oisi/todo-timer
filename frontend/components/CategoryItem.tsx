@@ -20,6 +20,10 @@ interface CategoryItemProps {
     taskId: number,
     newStatus: Task['status'],
   ) => Promise<void>
+  onTaskSelect: (taskId: number) => void
+  onToggleTimer: (taskId: number) => void
+  selectedTaskId: number | null
+  isAnyTaskRunning: boolean
 }
 
 const CategoryItem: React.FC<CategoryItemProps> = ({
@@ -29,6 +33,10 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
   onCancel,
   onCreateTask,
   onUpdateTaskStatus,
+  onTaskSelect,
+  onToggleTimer,
+  selectedTaskId,
+  isAnyTaskRunning,
 }) => {
   const [inputValue, setInputValue] = useState(category.name)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -102,7 +110,7 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
               variant="ghost"
               size="sm"
               onClick={handleAddTaskClick}
-              disabled={isEditing}
+              disabled={isEditing || isAnyTaskRunning}
             >
               <Icon name="add_task" />
               タスクを追加
@@ -130,18 +138,28 @@ const CategoryItem: React.FC<CategoryItemProps> = ({
         handleCreateTask={handleCreateTask}
         handleCancelCreateTask={handleCancelCreateTask}
         onUpdateTaskStatus={onUpdateTaskStatus} // 追加
+        onTaskSelect={onTaskSelect}
+        onToggleTimer={onToggleTimer}
+        selectedTaskId={selectedTaskId}
+        isAnyTaskRunning={isAnyTaskRunning}
       />
       {/* 完了タスクとゴミ箱タスクが0件でなければセクションを表示 */}
       {category.completed_tasks.length > 0 && (
         <CompletedTaskSection
           tasks={category.completed_tasks}
           onUpdateTaskStatus={onUpdateTaskStatus}
+          onTaskSelect={onTaskSelect}
+          selectedTaskId={selectedTaskId}
+          isAnyTaskRunning={isAnyTaskRunning}
         />
       )}
       {category.trash_tasks.length > 0 && (
         <TrashSection
           tasks={category.trash_tasks}
           onUpdateTaskStatus={onUpdateTaskStatus}
+          onTaskSelect={onTaskSelect}
+          selectedTaskId={selectedTaskId}
+          isAnyTaskRunning={isAnyTaskRunning}
         />
       )}
     </div>

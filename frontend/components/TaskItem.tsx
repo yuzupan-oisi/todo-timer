@@ -7,27 +7,36 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { IconButton } from '@/components/ui/icon-button'
 import { Input } from '@/components/ui/input'
-import { formatTime } from '@/lib/utils'
+import { cn, formatTime } from '@/lib/utils'
 import type { Task, TaskStatus } from '@/lib/types'
 import { TASK_STATUS } from '@/lib/types'
 
 interface TaskItemProps {
   task: Task
+  isSelected: boolean
+  onSelect: (taskId: number) => void
   isEditing?: boolean
   onCreate?: (title: string) => Promise<void>
   onCancel?: () => void
   onUpdateTaskStatus?: (taskId: number, newStatus: TaskStatus) => Promise<void>
+  onToggleTimer?: (taskId: number) => void
+  isAnyTaskRunning?: boolean
 }
 
 const TaskItem: React.FC<TaskItemProps> = ({
   task,
+  isSelected,
+  onSelect,
   isEditing = false,
   onCreate,
   onCancel,
   onUpdateTaskStatus,
+  onToggleTimer,
+  isAnyTaskRunning = false,
 }) => {
   const [inputValue, setInputValue] = useState(task.title)
   const inputRef = useRef<HTMLInputElement>(null)
+  const isRunning = task.status === TASK_STATUS.DOING
 
   useEffect(() => {
     if (isEditing && inputRef.current) {
@@ -66,12 +75,44 @@ const TaskItem: React.FC<TaskItemProps> = ({
     }
   }
 
+  const handleSelect = () => {
+    // 他のタスクが実行中で、このタスクが選択されていない場合は何もしない
+    if (isAnyTaskRunning && !isSelected && !isRunning) {
+      return
+    }
+    if (!isEditing && onSelect) {
+      onSelect(task.id)
+    }
+  }
+
+  const handlePlayClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (!isEditing && onToggleTimer) {
+      onToggleTimer(task.id)
+    }
+  }
+
   return (
-    <div className="hover:bg-item-hover-background flex items-center justify-between space-x-4 p-1">
+    <div
+      className={cn(
+        'hover:bg-primary-50 flex cursor-pointer items-center justify-between space-x-4 p-1',
+        {
+          'bg-primary-100': isSelected,
+          'cursor-not-allowed opacity-60':
+            isAnyTaskRunning && !isRunning && !isEditing,
+        },
+      )}
+      onClick={handleSelect}
+      data-testid={`task-item-${task.id}`}
+    >
       {/* 左寄せ */}
       <div className="flex grow items-center space-x-2">
         {/* play_arrow アイコンボタン */}
-        <IconButton iconName="play_arrow" disabled={isEditing} />
+        <IconButton
+          iconName={isRunning ? 'pause' : 'play_arrow'}
+          disabled={isEditing || (isAnyTaskRunning && !isRunning && !isEditing)}
+          onClick={handlePlayClick}
+        />
         {/* タスク名表示 */}
         {isEditing ? (
           <Input
@@ -95,7 +136,9 @@ const TaskItem: React.FC<TaskItemProps> = ({
       <div className="flex items-center space-x-2">
         {/* 時間表示 */}
         <span
-          className={`text-primary-500 text-base font-medium ${isEditing ? 'opacity-50' : ''}`}
+          className={cn('text-primary-500 text-base font-medium', {
+            'opacity-50': isEditing,
+          })}
         >
           {formatTime(task.elapsed_time)}
         </span>
@@ -105,7 +148,9 @@ const TaskItem: React.FC<TaskItemProps> = ({
             <IconButton
               iconName="more_vert"
               aria-label="タスクオプション"
-              disabled={isEditing}
+              disabled={
+                isEditing || (isAnyTaskRunning && !isRunning && !isEditing)
+              }
             />
           </DropdownMenuTrigger>
           <DropdownMenuContent>

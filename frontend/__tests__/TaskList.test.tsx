@@ -49,6 +49,10 @@ describe('TaskList', () => {
         handleCreateTask={jest.fn()}
         handleCancelCreateTask={jest.fn()}
         onUpdateTaskStatus={jest.fn()}
+        onTaskSelect={jest.fn()}
+        onToggleTimer={jest.fn()}
+        selectedTaskId={null}
+        isAnyTaskRunning={false}
       />,
     )
     expect(screen.getByText('資料作成')).toBeInTheDocument()
@@ -66,6 +70,10 @@ describe('TaskList', () => {
         handleCreateTask={jest.fn()}
         handleCancelCreateTask={jest.fn()}
         onUpdateTaskStatus={jest.fn()}
+        onTaskSelect={jest.fn()}
+        onToggleTimer={jest.fn()}
+        selectedTaskId={null}
+        isAnyTaskRunning={false}
       />,
     )
     expect(screen.getByText('タスクがありません')).toBeInTheDocument()

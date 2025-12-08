@@ -101,6 +101,13 @@ export const useApi = () => {
     [request],
   )
 
+  const put = useCallback(
+    <T>(endpoint: string, body: any) => {
+      return request<T>(endpoint, { method: 'PUT', body })
+    },
+    [request],
+  )
+
   const updateTaskStatus = useCallback(
     (taskId: number, newStatus: TaskStatus) => {
       let endpoint = ''
@@ -123,5 +130,5 @@ export const useApi = () => {
     [patch],
   )
 
-  return { isLoading, error, get, post, patch, updateTaskStatus, setError }
+  return { isLoading, error, get, post, patch, put, updateTaskStatus, setError }
 }

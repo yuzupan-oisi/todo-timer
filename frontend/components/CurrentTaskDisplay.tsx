@@ -1,12 +1,28 @@
 'use client'
 
 import React from 'react'
+import { Task, Category } from '@/lib/types'
 
-const CurrentTaskDisplay = () => (
-  <div>
-    <p className="text-muted-foreground text-sm">Category Name</p>
-    <p className="ml-4 text-lg font-bold">Task Name</p>
-  </div>
-)
+type CurrentTaskDisplayProps = {
+  task: Task | null
+  categories: Category[]
+}
+
+const CurrentTaskDisplay: React.FC<CurrentTaskDisplayProps> = ({
+  task,
+  categories,
+}) => {
+  const categoryName = task
+    ? categories.find((c) => c.id === task.category_id)?.name || 'カテゴリなし'
+    : '-'
+  const taskTitle = task ? task.title : 'タスクを選択してください'
+
+  return (
+    <div className="bg-muted p-4">
+      <p className="text-muted-foreground text-sm">{categoryName}</p>
+      <p className="ml-4 text-lg font-bold">{taskTitle}</p>
+    </div>
+  )
+}
 
 export default CurrentTaskDisplay
